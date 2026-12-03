@@ -82,11 +82,34 @@
         .container {
             max-width: 900px;
             margin: 0 auto;
-            padding: 40px 20px;
+            padding: 20px;
             position: relative;
-            z-index: 10; /* Di atas awan dan bukit */
+            z-index: 10;
             text-align: center;
             width: 100%;
+        }
+
+        /* --- PEMUTAR MUSIK --- */
+        .music-player {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 2px solid #6c5ce7;
+        }
+        
+        .music-player span {
+            font-weight: 700;
+            color: #6c5ce7;
+        }
+
+        audio {
+            height: 30px;
+            outline: none;
         }
 
         /* HEADER / JUDUL */
@@ -108,7 +131,7 @@
 
         h1 {
             font-size: 3rem;
-            color: #6c5ce7; /* Warna ungu cerah */
+            color: #6c5ce7;
             text-shadow: 
                 3px 3px 0px #fff,
                 -1px -1px 0px #fff,  
@@ -143,7 +166,7 @@
             background: white;
             border-radius: 30px;
             padding: 30px 20px;
-            box-shadow: 0 10px 0px rgba(0, 0, 0, 0.1); /* Efek 3D */
+            box-shadow: 0 10px 0px rgba(0, 0, 0, 0.1);
             transition: transform 0.2s, box-shadow 0.2s;
             border: 4px solid #fff;
             display: flex;
@@ -171,7 +194,7 @@
             font-size: 0.95rem;
             color: #636e72;
             margin-bottom: 20px;
-            flex-grow: 1; /* Agar tombol sejajar di bawah */
+            flex-grow: 1;
         }
 
         /* TOMBOL GAYA GAME */
@@ -186,18 +209,92 @@
             transition: all 0.1s;
             width: 100%;
             text-align: center;
+            border: none;
+            cursor: pointer;
         }
 
         .btn:active {
-            transform: translateY(4px); /* Efek ditekan */
+            transform: translateY(4px);
             box-shadow: none !important;
         }
 
-        /* Warna Tombol Berbeda-beda */
         .btn-video { background: #ff7675; box-shadow: 0 6px 0 #d63031; }
         .btn-game { background: #6c5ce7; box-shadow: 0 6px 0 #4834d4; }
         .btn-kelas { background: #00b894; box-shadow: 0 6px 0 #009432; }
         .btn-soal { background: #fdcb6e; box-shadow: 0 6px 0 #f39c12; color: #6c5ce7; }
+
+        /* --- MODAL POP-UP VIDEO --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.8); 
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 6px solid #ff7675;
+        }
+
+        .modal-content h2 {
+            color: #ff7675;
+            margin-bottom: 15px;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%; /* Rasio 16:9 */
+            height: 0;
+            overflow: hidden;
+            border-radius: 10px;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            background-color: #ff7675;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #d63031;
+            border: 3px solid #fff;
+            transition: 0.2s;
+        }
+
+        .close-btn:hover {
+            background-color: #d63031;
+            transform: scale(1.1);
+        }
 
         /* FOOTER */
         footer {
@@ -220,11 +317,12 @@
             text-decoration: underline;
         }
 
-        /* Responsif untuk layar HP */
+        /* Responsif */
         @media (max-width: 600px) {
             h1 { font-size: 2.2rem; }
             .mascot { font-size: 4rem; }
             .card { padding: 20px 15px; }
+            .close-btn { right: 0; top: -50px; }
         }
     </style>
 </head>
@@ -238,9 +336,18 @@
 
     <div class="container">
         
+        <!-- PEMUTAR MUSIK -->
+        <div class="music-player">
+            <span>🎵 Musik Ceria:</span>
+            <!-- LINK LAGU CERIA ANAK-ANAK -->
+            <audio id="bgMusic" controls autoplay loop>
+                <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9f1f7f4e5b.mp3?filename=happy-kids-112196.mp3" type="audio/mpeg">
+                Browser kamu tidak mendukung elemen audio.
+            </audio>
+        </div>
+
         <!-- HEADER -->
         <header>
-            <!-- Maskot sekarang hanya Bumi -->
             <div class="mascot">🌍</div>
             <h1>Petualangan Bumi</h1>
             <div class="subtitle">Ayo belajar sambil bermain bersama Molie!</div>
@@ -254,7 +361,7 @@
                 <div class="card-icon">🎬</div>
                 <h3>Video Seru</h3>
                 <p>Tonton video animasi petualangan ke bawah tanah bumi!</p>
-                <a href="https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/view?usp=sharing" target="_blank" class="btn btn-video">Tonton Yuk!</a>
+                <button onclick="bukaVideo()" class="btn btn-video">Tonton Yuk!</button>
             </div>
 
             <!-- Game -->
@@ -270,7 +377,6 @@
                 <div class="card-icon">💻</div>
                 <h3>Kelas Digital</h3>
                 <p>Masuk ke kelas online untuk melihat materi tambahan.</p>
-                <!-- Ganti '#' dengan link Google Classroom -->
                 <a href="#" target="_blank" class="btn btn-kelas">Masuk Kelas</a>
             </div>
 
@@ -279,7 +385,6 @@
                 <div class="card-icon">📝</div>
                 <h3>Bank Soal</h3>
                 <p>Uji kepintaranmu dengan menjawab soal-soal seru ini!</p>
-                <!-- Ganti '#' dengan link Google Form/Quizizz -->
                 <a href="#" target="_blank" class="btn btn-soal">Kerjakan</a>
             </div>
 
@@ -288,10 +393,74 @@
         <!-- FOOTER -->
         <footer>
             <p>Dibuat dengan ❤️ untuk Petualangan Bumi</p>
-            <p>Email: <a href="mailto:email@contoh.com">email@contoh.com</a> | Sosmed: <a href="#">Instagram</a></p>
+            <p>
+                Email: <a href="mailto:dairyfindi@gmail.com">dairyfindi@gmail.com</a> | 
+                Instagram: <a href="https://instagram.com/_.innddyy" target="_blank">@_.innddyy</a>
+            </p>
         </footer>
 
     </div>
+
+    <!-- MODAL POP-UP VIDEO -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <div class="close-btn" onclick="tutupVideo()">X</div>
+            <h2>Video Animasi Petualangan</h2>
+            <div class="video-container">
+                <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT JAVASCRIPT -->
+    <script>
+        // --- 1. LOGIKA AUTOPLAY MUSIK ---
+        // Browser memblokir autoplay suara, jadi kita paksa main saat user klik pertama kali di mana saja
+        const bgMusic = document.getElementById('bgMusic');
+        
+        function playMusicOnInteraction() {
+            if (bgMusic.paused) {
+                bgMusic.play().catch(error => {
+                    console.log("Autoplay dicegah oleh browser, menunggu interaksi user.");
+                });
+            }
+            // Hapus event listener setelah sekali klik agar tidak mengganggu
+            document.removeEventListener('click', playMusicOnInteraction);
+            document.removeEventListener('touchstart', playMusicOnInteraction);
+        }
+
+        // Dengerin klik pertama di seluruh halaman
+        document.addEventListener('click', playMusicOnInteraction);
+        document.addEventListener('touchstart', playMusicOnInteraction);
+
+
+        // --- 2. LOGIKA POP-UP VIDEO ---
+        const driveVideoUrl = "https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview";
+
+        function bukaVideo() {
+            document.getElementById('videoModal').style.display = 'flex';
+            document.getElementById('videoFrame').src = driveVideoUrl;
+            
+            // Pause musik saat video dibuka
+            if (bgMusic) { bgMusic.pause(); }
+        }
+
+        function tutupVideo() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('videoFrame').src = "";
+            
+            // (Opsional) Lanjutkan musik saat video ditutup
+            // bgMusic.play(); 
+        }
+
+        // Tutup modal kalau klik di luar kotak
+        window.onclick = function(event) {
+            let modal = document.getElementById('videoModal');
+            if (event.target == modal) {
+                tutupVideo();
+            }
+        }
+    </script>
 
 </body>
 </html>
