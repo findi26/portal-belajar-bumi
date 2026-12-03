@@ -17,7 +17,6 @@
         }
 
         body {
-            /* Latar belakang gradasi langit */
             background: linear-gradient(to bottom, #8fd3f4 0%, #d4f1f9 60%, #e6f9d4 100%);
             color: #4a4a4a;
             display: flex;
@@ -52,21 +51,14 @@
 
         .hills {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 150px;
+            bottom: 0; left: 0; width: 100%; height: 150px;
             background: #7ac142;
             border-radius: 50% 50% 0 0 / 100% 100% 0 0;
             z-index: 0;
         }
-        
         .hills-2 {
             position: fixed;
-            bottom: 0;
-            left: -10%;
-            width: 120%;
-            height: 100px;
+            bottom: 0; left: -10%; width: 120%; height: 100px;
             background: #5fa82f;
             border-radius: 50% 50% 0 0 / 100% 100% 0 0;
             z-index: 1;
@@ -82,48 +74,21 @@
         .container {
             max-width: 900px;
             margin: 0 auto;
-            padding: 20px;
+            padding: 40px 20px;
             position: relative;
             z-index: 10;
             text-align: center;
             width: 100%;
         }
 
-        /* --- PEMUTAR MUSIK --- */
-        .music-player {
-            background: rgba(255, 255, 255, 0.8);
-            padding: 10px 20px;
-            border-radius: 30px;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            border: 2px solid #6c5ce7;
-        }
-        
-        .music-player span {
-            font-weight: 700;
-            color: #6c5ce7;
-        }
-
-        audio {
-            height: 30px;
-            outline: none;
-        }
-
-        /* HEADER / JUDUL */
-        header {
-            margin-bottom: 30px;
-        }
-
+        /* HEADER */
+        header { margin-bottom: 30px; }
         .mascot {
             font-size: 5rem;
             margin-bottom: -10px;
             display: inline-block;
             animation: bounce 2s infinite;
         }
-
         @keyframes bounce {
             0%, 100% { transform: translateY(0); }
             50% { transform: translateY(-15px); }
@@ -132,21 +97,13 @@
         h1 {
             font-size: 3rem;
             color: #6c5ce7;
-            text-shadow: 
-                3px 3px 0px #fff,
-                -1px -1px 0px #fff,  
-                1px -1px 0px #fff,
-                -1px 1px 0px #fff,
-                1px 1px 0px #fff,
-                4px 4px 0px rgba(0,0,0,0.1);
+            text-shadow: 3px 3px 0px #fff, -1px -1px 0px #fff, 1px -1px 0px #fff, -1px 1px 0px #fff, 1px 1px 0px #fff, 4px 4px 0px rgba(0,0,0,0.1);
             margin-bottom: 10px;
             line-height: 1.2;
         }
-
         .subtitle {
             font-size: 1.2rem;
-            color: #fff;
-            background-color: rgba(255, 255, 255, 0.4);
+            background-color: rgba(255, 255, 255, 0.6);
             display: inline-block;
             padding: 10px 20px;
             border-radius: 20px;
@@ -154,7 +111,7 @@
             color: #2d3436;
         }
 
-        /* MAIN / MENU KARTU */
+        /* MENU KARTU */
         main {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -173,31 +130,15 @@
             flex-direction: column;
             align-items: center;
         }
-
         .card:hover {
             transform: translateY(-5px);
             box-shadow: 0 15px 0px rgba(0, 0, 0, 0.15);
         }
+        .card-icon { font-size: 3.5rem; margin-bottom: 15px; }
+        .card h3 { font-size: 1.4rem; color: #2d3436; margin-bottom: 10px; }
+        .card p { font-size: 0.95rem; color: #636e72; margin-bottom: 20px; flex-grow: 1; }
 
-        .card-icon {
-            font-size: 3.5rem;
-            margin-bottom: 15px;
-        }
-
-        .card h3 {
-            font-size: 1.4rem;
-            color: #2d3436;
-            margin-bottom: 10px;
-        }
-
-        .card p {
-            font-size: 0.95rem;
-            color: #636e72;
-            margin-bottom: 20px;
-            flex-grow: 1;
-        }
-
-        /* TOMBOL GAYA GAME */
+        /* TOMBOL */
         .btn {
             display: inline-block;
             padding: 15px 25px;
@@ -212,89 +153,11 @@
             border: none;
             cursor: pointer;
         }
-
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: none !important;
-        }
-
+        .btn:active { transform: translateY(4px); box-shadow: none !important; }
         .btn-video { background: #ff7675; box-shadow: 0 6px 0 #d63031; }
         .btn-game { background: #6c5ce7; box-shadow: 0 6px 0 #4834d4; }
         .btn-kelas { background: #00b894; box-shadow: 0 6px 0 #009432; }
         .btn-soal { background: #fdcb6e; box-shadow: 0 6px 0 #f39c12; color: #6c5ce7; }
-
-        /* --- MODAL POP-UP VIDEO --- */
-        .modal {
-            display: none; 
-            position: fixed; 
-            z-index: 1000; 
-            left: 0;
-            top: 0;
-            width: 100%; 
-            height: 100%; 
-            background-color: rgba(0,0,0,0.8); 
-            backdrop-filter: blur(5px);
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-content {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 20px;
-            width: 90%;
-            max-width: 800px;
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            border: 6px solid #ff7675;
-        }
-
-        .modal-content h2 {
-            color: #ff7675;
-            margin-bottom: 15px;
-        }
-
-        .video-container {
-            position: relative;
-            padding-bottom: 56.25%; /* Rasio 16:9 */
-            height: 0;
-            overflow: hidden;
-            border-radius: 10px;
-        }
-
-        .video-container iframe {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border: none;
-        }
-
-        .close-btn {
-            position: absolute;
-            top: -20px;
-            right: -20px;
-            background-color: #ff7675;
-            color: white;
-            font-size: 1.5rem;
-            font-weight: bold;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #d63031;
-            border: 3px solid #fff;
-            transition: 0.2s;
-        }
-
-        .close-btn:hover {
-            background-color: #d63031;
-            transform: scale(1.1);
-        }
 
         /* FOOTER */
         footer {
@@ -306,22 +169,43 @@
             font-weight: 600;
             box-shadow: 0 5px 15px rgba(0,0,0,0.05);
         }
+        footer a { color: #6c5ce7; text-decoration: none; font-weight: bold; }
+        footer a:hover { text-decoration: underline; }
 
-        footer a {
-            color: #6c5ce7;
-            text-decoration: none;
-            font-weight: bold;
+        /* --- MODAL POP-UP VIDEO --- */
+        .modal {
+            display: none; position: fixed; z-index: 1000; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            align-items: center; justify-content: center;
         }
-
-        footer a:hover {
-            text-decoration: underline;
+        .modal-content {
+            background-color: #fff; padding: 20px; border-radius: 20px;
+            width: 90%; max-width: 800px; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 6px solid #ff7675;
         }
+        .modal-content h2 { color: #ff7675; margin-bottom: 15px; }
+        .video-container {
+            position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px;
+        }
+        .video-container iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        
+        /* Tombol Silang (X) sekarang pakai tag button agar bisa bunyi */
+        .close-btn {
+            position: absolute; top: -20px; right: -20px; background-color: #ff7675;
+            color: white; font-size: 1.5rem; font-weight: bold; width: 40px; height: 40px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 0 #d63031; border: 3px solid #fff; transition: 0.2s;
+        }
+        .close-btn:hover { background-color: #d63031; transform: scale(1.1); }
+        .close-btn:active { transform: scale(0.9); box-shadow: none; }
 
         /* Responsif */
         @media (max-width: 600px) {
             h1 { font-size: 2.2rem; }
             .mascot { font-size: 4rem; }
-            .card { padding: 20px 15px; }
             .close-btn { right: 0; top: -50px; }
         }
     </style>
@@ -336,16 +220,6 @@
 
     <div class="container">
         
-        <!-- PEMUTAR MUSIK -->
-        <div class="music-player">
-            <span>🎵 Musik Ceria:</span>
-            <!-- LINK LAGU CERIA ANAK-ANAK -->
-            <audio id="bgMusic" controls autoplay loop>
-                <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9f1f7f4e5b.mp3?filename=happy-kids-112196.mp3" type="audio/mpeg">
-                Browser kamu tidak mendukung elemen audio.
-            </audio>
-        </div>
-
         <!-- HEADER -->
         <header>
             <div class="mascot">🌍</div>
@@ -355,7 +229,6 @@
 
         <!-- MAIN (Menu Media) -->
         <main>
-            
             <!-- Video -->
             <div class="card">
                 <div class="card-icon">🎬</div>
@@ -387,7 +260,6 @@
                 <p>Uji kepintaranmu dengan menjawab soal-soal seru ini!</p>
                 <a href="#" target="_blank" class="btn btn-soal">Kerjakan</a>
             </div>
-
         </main>
 
         <!-- FOOTER -->
@@ -404,7 +276,8 @@
     <!-- MODAL POP-UP VIDEO -->
     <div id="videoModal" class="modal">
         <div class="modal-content">
-            <div class="close-btn" onclick="tutupVideo()">X</div>
+            <!-- Tombol close sudah diubah menjadi <button> -->
+            <button class="close-btn" onclick="tutupVideo()">X</button>
             <h2>Video Animasi Petualangan</h2>
             <div class="video-container">
                 <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
@@ -414,24 +287,39 @@
 
     <!-- SCRIPT JAVASCRIPT -->
     <script>
-        // --- 1. LOGIKA AUTOPLAY MUSIK ---
-        // Browser memblokir autoplay suara, jadi kita paksa main saat user klik pertama kali di mana saja
-        const bgMusic = document.getElementById('bgMusic');
-        
-        function playMusicOnInteraction() {
-            if (bgMusic.paused) {
-                bgMusic.play().catch(error => {
-                    console.log("Autoplay dicegah oleh browser, menunggu interaksi user.");
-                });
+        // --- 1. LOGIKA SUARA KLIK LUCU (WEB AUDIO API) ---
+        let audioCtx;
+
+        function playPopSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
             }
-            // Hapus event listener setelah sekali klik agar tidak mengganggu
-            document.removeEventListener('click', playMusicOnInteraction);
-            document.removeEventListener('touchstart', playMusicOnInteraction);
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime); 
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
+
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
         }
 
-        // Dengerin klik pertama di seluruh halaman
-        document.addEventListener('click', playMusicOnInteraction);
-        document.addEventListener('touchstart', playMusicOnInteraction);
+        // Pasang suara "Pop" ke SEMUA tombol dan link
+        document.querySelectorAll('button, a').forEach(element => {
+            element.addEventListener('click', playPopSound);
+        });
 
 
         // --- 2. LOGIKA POP-UP VIDEO ---
@@ -440,20 +328,14 @@
         function bukaVideo() {
             document.getElementById('videoModal').style.display = 'flex';
             document.getElementById('videoFrame').src = driveVideoUrl;
-            
-            // Pause musik saat video dibuka
-            if (bgMusic) { bgMusic.pause(); }
         }
 
         function tutupVideo() {
             document.getElementById('videoModal').style.display = 'none';
             document.getElementById('videoFrame').src = "";
-            
-            // (Opsional) Lanjutkan musik saat video ditutup
-            // bgMusic.play(); 
         }
 
-        // Tutup modal kalau klik di luar kotak
+        // Tutup video kalau area gelap diklik
         window.onclick = function(event) {
             let modal = document.getElementById('videoModal');
             if (event.target == modal) {
