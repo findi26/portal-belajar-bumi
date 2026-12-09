@@ -1,241 +1,498 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Belajar Bumi — Flip-Book & Cuplikan Materi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #F4F8FB;
-    }
-    .font-display {
-      font-family: 'Fredoka', sans-serif;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Bumi - Media Belajar Seru</title>
+    <!-- Menggunakan font lucu dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Reset CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #8fd3f4 0%, #d4f1f9 60%, #e6f9d4 100%);
+            color: #4a4a4a;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- DEKORASI AWAN & BUKIT --- */
+        .cloud {
+            background: #fff;
+            border-radius: 100px;
+            position: absolute;
+            opacity: 0.8;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .cloud-1 { width: 100px; height: 40px; top: 10%; left: 10%; }
+        .cloud-1::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud-1::after { width: 40px; height: 40px; top: -15px; left: 50px; }
+        
+        .cloud-2 { width: 120px; height: 50px; top: 20%; right: 15%; animation-delay: 2s; }
+        .cloud-2::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+        .cloud-2::after { width: 50px; height: 50px; top: -20px; left: 60px; }
+
+        .hills {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%; height: 150px;
+            background: #7ac142;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            z-index: 0;
+        }
+        .hills-2 {
+            position: fixed;
+            bottom: 0; left: -10%; width: 120%; height: 100px;
+            background: #5fa82f;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            z-index: 1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0); }
+        }
+
+        /* --- KONTEN UTAMA --- */
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* HEADER */
+        header { margin-bottom: 30px; }
+        .mascot {
+            font-size: 5rem;
+            margin-bottom: -10px;
+            display: inline-block;
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #6c5ce7;
+            text-shadow: 3px 3px 0px #fff, -1px -1px 0px #fff, 1px -1px 0px #fff, -1px 1px 0px #fff, 1px 1px 0px #fff, 4px 4px 0px rgba(0,0,0,0.1);
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            background-color: rgba(255, 255, 255, 0.75);
+            display: inline-block;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-weight: 600;
+            color: #2d3436;
+        }
+
+        /* --- BAGIAN BARU: SPOILER VIDEO ALA RUANGGURU --- */
+        .spoiler-box {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            margin: 30px auto 35px;
+            box-shadow: 0 10px 0px rgba(0, 0, 0, 0.1);
+            border: 4px solid #fff;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 25px;
+            align-items: center;
+            text-align: left;
+        }
+        .spoiler-badge {
+            display: inline-block;
+            background: #ff7675;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 50px;
+            margin-bottom: 10px;
+        }
+        .spoiler-info h2 {
+            font-size: 1.65rem;
+            color: #2d3436;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .spoiler-info p {
+            font-size: 0.98rem;
+            color: #636e72;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+        .spoiler-frame {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #1e272e;
+            border: 4px solid #8fd3f4;
+        }
+        .spoiler-frame iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: none;
+        }
+
+        /* MENU KARTU */
+        main {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 22px;
+            margin-top: 15px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 28px 18px;
+            box-shadow: 0 10px 0px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 4px solid #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 0px rgba(0, 0, 0, 0.15);
+        }
+        .card-icon { font-size: 3.3rem; margin-bottom: 12px; }
+        .card h3 { font-size: 1.35rem; color: #2d3436; margin-bottom: 8px; }
+        .card p { font-size: 0.92rem; color: #636e72; margin-bottom: 18px; flex-grow: 1; }
+
+        /* TOMBOL */
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.1s;
+            width: 100%;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:active { transform: translateY(4px); box-shadow: none !important; }
+        .btn-video { background: #ff7675; box-shadow: 0 6px 0 #d63031; }
+        .btn-poster { background: #0984e3; box-shadow: 0 6px 0 #0652dd; }
+        .btn-game { background: #6c5ce7; box-shadow: 0 6px 0 #4834d4; }
+        .btn-kelas { background: #00b894; box-shadow: 0 6px 0 #009432; }
+        .btn-soal { background: #fdcb6e; box-shadow: 0 6px 0 #f39c12; color: #6c5ce7; }
+
+        /* --- BAGIAN BARU: POSTER FLIP-BOOK HEYZINE --- */
+        .poster-section {
+            background: white;
+            border-radius: 30px;
+            padding: 28px 22px;
+            margin-top: 35px;
+            box-shadow: 0 10px 0px rgba(0, 0, 0, 0.1);
+            border: 4px solid #fff;
+        }
+        .poster-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+        .poster-header h2 {
+            font-size: 1.6rem;
+            color: #0984e3;
+        }
+        .poster-header p {
+            font-size: 0.95rem;
+            color: #636e72;
+        }
+        .btn-tab-baru {
+            width: auto;
+            padding: 11px 22px;
+            font-size: 0.95rem;
+        }
+        .flipbook-wrapper {
+            width: 100%;
+            height: 560px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid #d4f1f9;
+            background: #f8fafc;
+        }
+        .flipbook-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* FOOTER */
+        footer {
+            margin-top: 45px;
+            background-color: rgba(255, 255, 255, 0.85);
+            padding: 20px;
+            border-radius: 30px;
+            color: #2d3436;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        footer a { color: #6c5ce7; text-decoration: none; font-weight: bold; }
+        footer a:hover { text-decoration: underline; }
+
+        /* --- MODAL POP-UP VIDEO --- */
+        .modal {
+            display: none; position: fixed; z-index: 1000; 
+            left: 0; top: 0; width: 100%; height: 100%; 
+            background-color: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background-color: #fff; padding: 20px; border-radius: 20px;
+            width: 90%; max-width: 800px; position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 6px solid #ff7675;
+        }
+        .modal-content h2 { color: #ff7675; margin-bottom: 15px; }
+        .video-container {
+            position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px;
+        }
+        .video-container iframe {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+        }
+        
+        .close-btn {
+            position: absolute; top: -20px; right: -20px; background-color: #ff7675;
+            color: white; font-size: 1.5rem; font-weight: bold; width: 40px; height: 40px;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 0 #d63031; border: 3px solid #fff; transition: 0.2s;
+        }
+        .close-btn:hover { background-color: #d63031; transform: scale(1.1); }
+        .close-btn:active { transform: scale(0.9); box-shadow: none; }
+
+        /* Responsif */
+        @media (max-width: 768px) {
+            .spoiler-box {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .flipbook-wrapper {
+                height: 440px;
+            }
+        }
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            .mascot { font-size: 4rem; }
+            .close-btn { right: 0; top: -50px; }
+        }
+    </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body>
 
-  <!-- NAVBAR -->
-  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-sky-200">
-          <i data-lucide="globe" class="w-6 h-6"></i>
-        </div>
-        <div>
-          <span class="font-display text-xl font-bold tracking-tight text-slate-900">Portal<span class="text-sky-600">Bumi</span></span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">Flip-Book IPA</span>
-        </div>
-      </div>
+    <!-- Dekorasi Latar -->
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="hills"></div>
+    <div class="hills-2"></div>
 
-      <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
-        <a href="#spoiler" class="hover:text-sky-600 transition">Cuplikan Video</a>
-        <a href="#flipbook-materi" class="hover:text-sky-600 transition">Poster Flip-Book</a>
-        <a href="#kuis-cepat" class="hover:text-sky-600 transition">Kuis Cepat</a>
-      </div>
+    <div class="container">
+        
+        <!-- HEADER -->
+        <header>
+            <div class="mascot">🌍</div>
+            <h1>Petualangan Bumi</h1>
+            <div class="subtitle">Ayo belajar sambil bermain bersama Molie!</div>
+        </header>
 
-      <a href="#flipbook-materi" class="inline-flex items-center gap-2 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-sm font-bold px-4 py-2.5 rounded-full shadow-md shadow-orange-200 transition transform hover:-translate-y-0.5">
-        <i data-lucide="book-open" class="w-4 h-4"></i>
-        Baca Poster
-      </a>
-    </div>
-  </nav>
+        <!-- TAMBAHAN 1: CUPLIKAN SPOILER VIDEO DI ATAS -->
+        <section class="spoiler-box">
+            <div class="spoiler-info">
+                <span class="spoiler-badge">🎬 CUPLIKAN MATERI</span>
+                <h2>Intip Rahasia Lapisan Bumi!</h2>
+                <p>Sebelum mulai bermain dan mengerjakan soal, yuk tonton dulu cuplikan singkat perjalanan ke dalam perut Bumi bersama Molie!</p>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button onclick="bukaVideo()" class="btn btn-video" style="width: auto; padding: 12px 22px;">Layar Penuh</button>
+                    <a href="#bagian-poster" class="btn btn-poster" style="width: auto; padding: 12px 22px;">Lihat Poster</a>
+                </div>
+            </div>
+            <div class="spoiler-frame">
+                <!-- Preview video langsung dari Google Drive kamu -->
+                <iframe src="https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+        </section>
 
-  <!-- HERO SECTION & SPOILER VIDEO -->
-  <section id="spoiler" class="relative overflow-hidden bg-gradient-to-br from-sky-600 via-cyan-600 to-teal-500 text-white pt-10 pb-20 lg:pt-14 lg:pb-24">
-    <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-0 left-10 w-72 h-72 bg-amber-300/20 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-
-        <!-- Teks Pengantar -->
-        <div class="lg:col-span-5 space-y-5">
-          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
-            <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
-            Struktur Lapisan Bumi • Interaktif
-          </div>
-
-          <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-            Belajar Struktur Bumi Makin <span class="text-amber-300">Seru & Visual!</span>
-          </h1>
-
-          <p class="text-sky-50 text-base leading-relaxed">
-            Intip dulu cuplikan singkatnya lewat video spoiler, lalu balik halaman poster infografis di *flip-book* interaktif di bawah ini.
-          </p>
-
-          <div class="flex flex-wrap gap-3 pt-1">
-            <a href="#flipbook-materi" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm px-5 py-3 rounded-2xl shadow-lg transition">
-              <i data-lucide="layers" class="w-4 h-4"></i>
-              Buka Flip-Book Poster
-            </a>
-            <a href="https://heyzine.com/flip-book/cb8424eb91.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white font-bold text-sm px-4 py-3 rounded-2xl transition">
-              <i data-lucide="external-link" class="w-4 h-4"></i>
-              Tab Baru
-            </a>
-          </div>
-        </div>
-
-        <!-- Cuplikan Video Spoiler -->
-        <div class="lg:col-span-7">
-          <div class="bg-white p-2.5 sm:p-3.5 rounded-3xl shadow-2xl shadow-sky-900/30 border border-white/40">
-            <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video">
-              <video id="spoilerVideo" class="w-full h-full object-cover" autoplay muted loop playsinline>
-                <source src="assets/video/spoiler-bumi.mp4" type="video/mp4">
-                Browser kamu belum mendukung pemutar video ini.
-              </video>
-
-              <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-slate-900/75 backdrop-blur-md text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/15">
-                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                SPOILER CUPLIKAN
-              </div>
-
-              <button onclick="toggleMute()" id="muteBtn" class="absolute bottom-3 right-3 bg-slate-900/80 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full backdrop-blur-md flex items-center gap-1.5 border border-white/20 transition">
-                <i data-lucide="volume-x" id="muteIcon" class="w-4 h-4 text-amber-400"></i>
-                <span id="muteText">Aktifkan Suara</span>
-              </button>
+        <!-- MAIN (Menu Media Asli + Kartu Poster) -->
+        <main>
+            <!-- Video -->
+            <div class="card">
+                <div class="card-icon">🎬</div>
+                <h3>Video Seru</h3>
+                <p>Tonton video animasi petualangan ke bawah tanah bumi!</p>
+                <button onclick="bukaVideo()" class="btn btn-video">Tonton Yuk!</button>
             </div>
 
-            <div class="pt-3 px-2 pb-1 flex flex-wrap items-center justify-between gap-2 text-slate-700">
-              <div>
-                <p class="text-xs font-bold text-slate-900">Cuplikan Singkat Materi Lapisan Bumi</p>
-                <p class="text-[11px] text-slate-500">Preview pengantar sebelum menjelajahi poster lengkap</p>
-              </div>
-              <button onclick="openFullVideo()" class="text-xs font-bold text-sky-600 hover:text-sky-700 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-lg transition">
-                Mode Layar Besar
-              </button>
+            <!-- Kartu Poster Baru -->
+            <div class="card">
+                <div class="card-icon">📖</div>
+                <h3>Poster Materi</h3>
+                <p>Baca poster infografis lapisan Bumi lewat buku interaktif!</p>
+                <a href="#bagian-poster" class="btn btn-poster">Baca Poster!</a>
             </div>
-          </div>
-        </div>
 
-      </div>
+            <!-- Game -->
+            <div class="card">
+                <div class="card-icon">🎮</div>
+                <h3>Main Game</h3>
+                <p>Bantu Molie menyelesaikan misi seret, urut, dan kelompok.</p>
+                <a href="https://findi26.github.io/petualangan-bumi/" target="_blank" class="btn btn-game">Mulai Main!</a>
+            </div>
+
+            <!-- Kelas Digital -->
+            <div class="card">
+                <div class="card-icon">💻</div>
+                <h3>Kelas Digital</h3>
+                <p>Masuk ke kelas online untuk melihat materi tambahan.</p>
+                <a href="#" target="_blank" class="btn btn-kelas">Masuk Kelas</a>
+            </div>
+
+            <!-- Bank Soal -->
+            <div class="card">
+                <div class="card-icon">📝</div>
+                <h3>Bank Soal</h3>
+                <p>Uji kepintaranmu dengan menjawab soal-soal seru ini!</p>
+                <a href="#" target="_blank" class="btn btn-soal">Kerjakan</a>
+            </div>
+        </main>
+
+        <!-- TAMBAHAN 2: POSTER FLIP-BOOK HEYZINE -->
+        <section id="bagian-poster" class="poster-section">
+            <div class="poster-header">
+                <div>
+                    <h2>📖 Poster Lapisan Bumi (Flip-Book)</h2>
+                    <p>Geser atau klik tepi halaman untuk membalik poster Kerak, Mantel, Inti Luar, dan Inti Dalam Bumi!</p>
+                </div>
+                <a href="https://heyzine.com/flip-book/cb8424eb91.html" target="_blank" rel="noopener noreferrer" class="btn btn-poster btn-tab-baru">
+                    Buka Fullscreen ↗
+                </a>
+            </div>
+            <div class="flipbook-wrapper">
+                <iframe 
+                    src="https://heyzine.com/flip-book/cb8424eb91.html" 
+                    title="Poster Lapisan Bumi Flip-Book"
+                    allowfullscreen="true" 
+                    scrolling="no" 
+                    allow="clipboard-write; autoplay; fullscreen">
+                </iframe>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <p>Dibuat dengan ❤️ untuk Petualangan Bumi</p>
+            <p>
+                Email: <a href="mailto:dairyfindi@gmail.com">dairyfindi@gmail.com</a> | 
+                Instagram: <a href="https://instagram.com/_.innddyy" target="_blank">@_.innddyy</a>
+            </p>
+        </footer>
+
     </div>
-  </section>
 
-  <!-- EMBED POSTER HEYZINE FLIP-BOOK -->
-  <section id="flipbook-materi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20 pb-16">
-    <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
-      <!-- Header Panel Flip-Book -->
-      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 to-sky-50/50">
-        <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-md mb-1">
-            Poster Infografis Interaktif
-          </span>
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
-            Koleksi Poster Lapisan Bumi (Heyzine Flip-Book)
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500">
-            Geser atau klik sisi halaman poster untuk membalik materi Kerak, Mantel, Inti Luar, dan Inti Dalam Bumi.
-          </p>
+    <!-- MODAL POP-UP VIDEO -->
+    <div id="videoModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="tutupVideo()">X</button>
+            <h2>Video Animasi Petualangan</h2>
+            <div class="video-container">
+                <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
         </div>
-
-        <a href="https://heyzine.com/flip-book/cb8424eb91.html" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md shadow-sky-200 transition">
-          <i data-lucide="maximize-2" class="w-4 h-4"></i>
-          Buka Fullscreen di Heyzine
-        </a>
-      </div>
-
-      <!-- Area Embed Iframe -->
-      <div class="p-3 sm:p-6 bg-slate-100/70">
-        <div class="w-full h-[520px] sm:h-[650px] lg:h-[720px] rounded-2xl overflow-hidden shadow-inner border border-slate-200 bg-white">
-          <iframe
-            src="https://heyzine.com/flip-book/cb8424eb91.html"
-            title="Poster Lapisan Bumi Flip-Book"
-            class="w-full h-full border-0"
-            allowfullscreen="true"
-            scrolling="no"
-            allow="clipboard-write; autoplay; fullscreen">
-          </iframe>
-        </div>
-      </div>
-
-      <!-- Ringkasan Cepat 4 Lapisan di Bawah Flip-Book -->
-      <div class="px-5 sm:px-6 pb-6 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-          <p class="font-display font-bold text-emerald-900 text-sm">1. Kerak Bumi</p>
-          <p class="text-xs text-emerald-700 mt-0.5">Lapisan terluar (5–70 km), kerak benua & samudra.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100">
-          <p class="font-display font-bold text-orange-900 text-sm">2. Mantel Bumi</p>
-          <p class="text-xs text-orange-700 mt-0.5">Batuan panas ±2.900 km (±1.800°C), penggerak lempeng.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-          <p class="font-display font-bold text-indigo-900 text-sm">3. Inti Luar</p>
-          <p class="text-xs text-indigo-700 mt-0.5">Logam cair besi & nikel (4.000–5.000°C), medan magnet.</p>
-        </div>
-        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100">
-          <p class="font-display font-bold text-rose-900 text-sm">4. Inti Dalam</p>
-          <p class="text-xs text-rose-700 mt-0.5">Pusat terpanas (±6.000°C) namun padat karena tekanan tinggi.</p>
-        </div>
-      </div>
     </div>
-  </section>
 
-  <!-- MINI KUIS -->
-  <section id="kuis-cepat" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-    <div class="bg-gradient-to-r from-indigo-600 to-sky-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="space-y-2 max-w-xl">
-          <span class="inline-block bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">KUIS CEPAT</span>
-          <h3 class="font-display text-2xl font-bold">Mengapa Inti Luar Bumi Berwujud Cair?</h3>
-          <p class="text-sky-100 text-sm">Coba tebak dulu sebelum klik tombol fakta di samping!</p>
-          <div id="quizAnswer" class="hidden mt-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 text-sm text-white">
-            <strong>Jawaban:</strong> Karena suhunya sangat tinggi (4.000–5.000°C) sehingga besi dan nikel meleleh menjadi cairan, dengan tekanan yang tidak sebesar inti dalam.
-          </div>
-        </div>
-        <button onclick="document.getElementById('quizAnswer').classList.toggle('hidden')" class="shrink-0 bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm px-6 py-3.5 rounded-2xl shadow-lg transition transform hover:scale-105">
-          Buka Faktanya!
-        </button>
-      </div>
-    </div>
-  </section>
+    <!-- SCRIPT JAVASCRIPT -->
+    <script>
+        // --- 1. LOGIKA SUARA KLIK LUCU (WEB AUDIO API) ---
+        let audioCtx;
 
-  <!-- MODAL VIDEO FULL -->
-  <div id="videoModal" class="fixed inset-0 z-50 hidden bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeFullVideo()">
-    <div class="max-w-4xl w-full bg-black rounded-3xl overflow-hidden shadow-2xl border border-white/15" onclick="event.stopPropagation()">
-      <div class="px-5 py-3 bg-slate-900 text-white flex items-center justify-between">
-        <span class="font-display font-bold text-sm">Cuplikan Materi: Struktur Lapisan Bumi</span>
-        <button onclick="closeFullVideo()" class="text-slate-400 hover:text-white">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <video id="modalVideoPlayer" class="w-full aspect-video" controls>
-        <source src="assets/video/spoiler-bumi.mp4" type="video/mp4">
-      </video>
-    </div>
-  </div>
+        function playPopSound() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
 
-  <script>
-    lucide.createIcons();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
 
-    function toggleMute() {
-      const video = document.getElementById('spoilerVideo');
-      const icon = document.getElementById('muteIcon');
-      const text = document.getElementById('muteText');
-      video.muted = !video.muted;
-      if (video.muted) {
-        icon.setAttribute('data-lucide', 'volume-x');
-        text.textContent = 'Aktifkan Suara';
-      } else {
-        icon.setAttribute('data-lucide', 'volume-2');
-        text.textContent = 'Matikan Suara';
-      }
-      lucide.createIcons();
-    }
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(800, audioCtx.currentTime); 
+            oscillator.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.1);
 
-    function openFullVideo() {
-      document.getElementById('videoModal').classList.remove('hidden');
-      document.getElementById('modalVideoPlayer').play();
-    }
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
 
-    function closeFullVideo() {
-      document.getElementById('modalVideoPlayer').pause();
-      document.getElementById('videoModal').classList.add('hidden');
-    }
-  </script>
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.1);
+        }
+
+        // Pasang suara "Pop" ke SEMUA tombol dan link
+        document.querySelectorAll('button, a').forEach(element => {
+            element.addEventListener('click', playPopSound);
+        });
+
+        // --- 2. LOGIKA POP-UP VIDEO ---
+        const driveVideoUrl = "https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview";
+
+        function bukaVideo() {
+            document.getElementById('videoModal').style.display = 'flex';
+            document.getElementById('videoFrame').src = driveVideoUrl;
+        }
+
+        function tutupVideo() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('videoFrame').src = "";
+        }
+
+        window.onclick = function(event) {
+            let modal = document.getElementById('videoModal');
+            if (event.target == modal) {
+                tutupVideo();
+            }
+        }
+    </script>
+
 </body>
 </html>
