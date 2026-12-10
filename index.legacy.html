@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kelas Digital Petualangan Bawah Tanah Bumi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F8FB;
+    }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Efek Tombol 3D Interaktif ala Edutainment */
+    .btn-3d {
+      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+      border-bottom-width: 1px !important;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- NAVBAR MODERN ALA RUANGGURU -->
+  <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-3">
+      
+      <!-- Brand -->
+      <a href="#kelas-digital" class="flex items-center gap-3 shrink-0 group">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-sky-500 via-cyan-500 to-teal-400 flex items-center justify-center text-white shadow-md shadow-sky-200 group-hover:scale-105 transition">
+          <i data-lucide="globe" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display text-lg sm:text-xl font-bold tracking-tight text-slate-900">
+              Kelas<span class="text-sky-600">Digital</span>
+            </span>
+            <span class="hidden sm:inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-200">
+              IPA Kelas VII
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block">Petualangan Bawah Tanah Bumi</p>
+        </div>
+      </a>
+
+      <!-- Menu Navigasi Desktop (Pill Container) -->
+      <div class="hidden lg:flex items-center bg-slate-100/90 p-1.5 rounded-full border border-slate-200/70 gap-1">
+        <a href="#kelas-digital" class="px-4 py-1.5 rounded-full text-xs font-bold text-sky-700 bg-white shadow-sm transition">
+          Beranda
+        </a>
+        <a href="#video-lengkap" class="px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-sky-600 hover:bg-white/60 transition flex items-center gap-1.5">
+          <i data-lucide="play-circle" class="w-3.5 h-3.5 text-rose-500"></i>
+          Video Lengkap
+        </a>
+        <a href="#flipbook-materi" class="px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-sky-600 hover:bg-white/60 transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5 text-sky-500"></i>
+          Poster Flip-Book
+        </a>
+        <a href="#kuis-cepat" class="px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 hover:text-sky-600 hover:bg-white/60 transition flex items-center gap-1.5">
+          <i data-lucide="file-check" class="w-3.5 h-3.5 text-amber-500"></i>
+          Bank Soal
+        </a>
+      </div>
+
+      <!-- Aksi Kanan: Main Game & Login Murid/Guru -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Tombol Main Game Unggulan -->
+        <a href="https://findi26.github.io/petualangan-bumi/" target="_blank" rel="noopener noreferrer"
+           class="btn-3d inline-flex items-center gap-1.5 bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white text-xs sm:text-sm font-extrabold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl border-b-4 border-indigo-900 shadow-md shadow-indigo-200">
+          <i data-lucide="gamepad-2" class="w-4 h-4 text-amber-300"></i>
+          <span>Main Game</span>
+        </a>
+
+        <!-- Area Status Login -->
+        <div id="authGuestArea">
+          <button onclick="openLoginModal()"
+                  class="btn-3d inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs sm:text-sm font-extrabold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl border-b-4 border-amber-600 shadow-md shadow-amber-100">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>Masuk</span>
+          </button>
+        </div>
+
+        <!-- Badge Pengguna Setelah Login -->
+        <div id="authUserArea" class="hidden flex items-center gap-2">
+          <div class="flex items-center gap-2 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-2xl">
+            <span id="userRoleBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-600 text-white">MURID</span>
+            <span id="userNameDisplay" class="text-xs font-bold text-slate-800 max-w-[95px] truncate">Nama</span>
+          </div>
+          <button onclick="logoutUser()" title="Keluar" class="p-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-600 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigasi Mobile Horizontal -->
+    <div class="lg:hidden border-t border-slate-100 bg-white px-4 py-2 flex items-center gap-2 overflow-x-auto text-xs font-bold text-slate-600">
+      <a href="#kelas-digital" class="shrink-0 px-3 py-1.5 rounded-full bg-sky-50 text-sky-700">Beranda</a>
+      <a href="#video-lengkap" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-50">Video Lengkap</a>
+      <a href="#flipbook-materi" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-50">Poster Flip-Book</a>
+      <a href="#kuis-cepat" class="shrink-0 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-sky-50">Bank Soal</a>
+    </div>
+  </nav>
+
+  <!-- BANNER KHUSUS GURU (MUNCUL OTOMATIS JIKA LOGIN SEBAGAI GURU) -->
+  <div id="teacherDashboardBar" class="hidden bg-indigo-950 text-white border-b border-indigo-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+        <span class="bg-amber-400 text-slate-900 font-extrabold px-2.5 py-0.5 rounded-full text-xs">MODE GURU</span>
+        <span>Selamat bertugas, <strong id="teacherGreetingName">Bapak/Ibu Guru</strong>! Kelola materi & pantau aktivitas siswa.</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <a href="#video-lengkap" class="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-xl transition">Cek Video Materi</a>
+        <a href="https://heyzine.com/flip-book/cb8424eb91.html" target="_blank" rel="noopener noreferrer" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 rounded-xl transition">Presentasi Flip-Book</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO SECTION: SAMBUTAN & VIDEO PENDEK SPOILER AUTOPLAY -->
+  <section id="kelas-digital" class="relative overflow-hidden bg-gradient-to-br from-sky-600 via-cyan-600 to-teal-500 text-white pt-10 pb-24 lg:pt-14 lg:pb-28">
+    <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-0 left-10 w-72 h-72 bg-amber-300/20 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+
+        <!-- Kolom Kiri: Sambutan & Tombol Aksi Utama -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/25 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+            <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+            Platform Belajar Interaktif • Struktur Lapisan Bumi
+          </div>
+
+          <h1 class="font-display text-2xl sm:text-4xl lg:text-[2.6rem] font-bold leading-tight">
+            Halo Selamat Datang di <span class="text-amber-300">Kelas Digital Petualangan Bawah Tahah Bumi</span>
+          </h1>
+
+          <p class="text-sky-50 text-sm sm:text-base lg:text-lg leading-relaxed">
+            Tonton cuplikan singkat di samping, lanjutkan menonton video materi lengkap, balik halaman poster infografis, lalu taklukkan misi di permainan!
+          </p>
+
+          <!-- Tombol Navigasi Hero dengan Gaya 3D Keren -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="https://findi26.github.io/petualangan-bumi/" target="_blank" rel="noopener noreferrer"
+               class="btn-3d inline-flex items-center gap-2.5 bg-gradient-to-r from-amber-400 to-yellow-400 hover:from-amber-300 hover:to-yellow-300 text-slate-900 font-extrabold text-sm px-6 py-3.5 rounded-2xl border-b-4 border-amber-600 shadow-xl shadow-sky-900/25">
+              <i data-lucide="gamepad-2" class="w-5 h-5 text-indigo-700"></i>
+              <span>Main Game Sekarang!</span>
+            </a>
+
+            <a href="#video-lengkap"
+               class="btn-3d inline-flex items-center gap-2 bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm px-5 py-3.5 rounded-2xl border-b-4 border-rose-800 shadow-lg">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+              <span>Video Lengkap</span>
+            </a>
+
+            <button onclick="openLoginModal()" id="heroLoginBtn"
+                    class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/30 text-white font-bold text-sm px-4 py-3.5 rounded-2xl transition">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              <span>Login Murid / Guru</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan: VIDEO PENDEK / SPOILER AUTOPLAY -->
+        <div class="lg:col-span-6">
+          <div class="bg-white p-2.5 sm:p-3.5 rounded-3xl shadow-2xl shadow-sky-900/35 border border-white/40">
+            <div class="relative rounded-2xl overflow-hidden bg-slate-900 aspect-video group">
+              <!-- Video Pendek Autoplay Muted Loop saat masuk web -->
+              <video id="spoilerAutoVideo" class="w-full h-full object-cover" autoplay muted loop playsinline>
+                <source src="assets/video/spoiler-bumi.mp4" type="video/mp4">
+                Browser kamu tidak mendukung pemutar video HTML5.
+              </video>
+
+              <!-- Badge Spoiler Autoplay -->
+              <div class="absolute top-3 left-3 flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-md text-white text-[11px] font-extrabold px-3 py-1.5 rounded-full border border-white/15">
+                <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                CUPLIKAN SPOILER (AUTOPLAY)
+              </div>
+
+              <!-- Tombol Suara Spoiler -->
+              <button onclick="toggleSpoilerMute()" class="absolute bottom-3 right-3 bg-slate-900/85 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-full backdrop-blur-md flex items-center gap-1.5 border border-white/20 transition">
+                <i data-lucide="volume-x" id="spoilerMuteIcon" class="w-4 h-4 text-amber-400"></i>
+                <span id="spoilerMuteText">Aktifkan Suara</span>
+              </button>
+            </div>
+
+            <div class="pt-3 px-2 pb-1 flex flex-wrap items-center justify-between gap-2 text-slate-700">
+              <div>
+                <p class="text-xs font-bold text-slate-900">Teaser: Perjalanan ke Bawah Tanah Bumi</p>
+                <p class="text-[11px] text-slate-500">Cuplikan otomatis • Scroll ke bawah untuk video lengkap</p>
+              </div>
+              <a href="#video-lengkap" class="text-xs font-extrabold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl transition flex items-center gap-1">
+                Tonton Full <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- KARTU MENU CEPAT INTERAKTIF -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 relative z-20 mb-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="#video-lengkap" class="group bg-white rounded-3xl p-5 shadow-lg border-b-4 border-rose-200 hover:border-rose-500 hover:-translate-y-1 transition-all flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-200 group-hover:scale-110 transition">
+          <i data-lucide="film" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="font-display font-bold text-slate-900 text-base">Video Lengkap</p>
+          <p class="text-xs text-slate-500">Penjelasan materi tuntas</p>
+        </div>
+      </a>
+
+      <a href="#flipbook-materi" class="group bg-white rounded-3xl p-5 shadow-lg border-b-4 border-sky-200 hover:border-sky-500 hover:-translate-y-1 transition-all flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-sky-200 group-hover:scale-110 transition">
+          <i data-lucide="book-open" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="font-display font-bold text-slate-900 text-base">Poster Flip-Book</p>
+          <p class="text-xs text-slate-500">4 Lapisan Struktur Bumi</p>
+        </div>
+      </a>
+
+      <a href="https://findi26.github.io/petualangan-bumi/" target="_blank" rel="noopener noreferrer" class="group bg-gradient-to-br from-violet-600 to-indigo-600 text-white rounded-3xl p-5 shadow-lg border-b-4 border-indigo-900 hover:-translate-y-1 transition-all flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center shrink-0 shadow-md group-hover:rotate-6 group-hover:scale-110 transition">
+          <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <p class="font-display font-bold text-base">Main Game</p>
+            <span class="text-[10px] font-extrabold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">SERU!</span>
+          </div>
+          <p class="text-xs text-indigo-100">Misi petualangan interaktif</p>
+        </div>
+      </a>
+
+      <a href="#kuis-cepat" class="group bg-white rounded-3xl p-5 shadow-lg border-b-4 border-amber-200 hover:border-amber-500 hover:-translate-y-1 transition-all flex items-center gap-4">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-200 group-hover:scale-110 transition">
+          <i data-lucide="trophy" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <p class="font-display font-bold text-slate-900 text-base">Bank Soal</p>
+          <p class="text-xs text-slate-500">Uji pemahaman & kuis</p>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- SECTION VIDEO LENGKAP DARI GOOGLE DRIVE -->
+  <section id="video-lengkap" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-rose-50/70 to-amber-50/50">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-rose-700 bg-rose-100 px-2.5 py-1 rounded-md mb-1">
+            <i data-lucide="video" class="w-3.5 h-3.5"></i> Video Pembelajaran Utama
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            Video Lengkap: Petualangan Bawah Tanah Bumi
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Simak penjelasan lengkap materi lapisan Bumi dari awal hingga selesai sebelum mengerjakan latihan.
+          </p>
+        </div>
+
+        <a href="https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/view?usp=drive_link" target="_blank" rel="noopener noreferrer"
+           class="btn-3d shrink-0 inline-flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-2xl border-b-4 border-rose-800 shadow-md shadow-rose-100">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          Buka di Google Drive
+        </a>
+      </div>
+
+      <div class="p-3 sm:p-6 bg-slate-900">
+        <div class="relative w-full aspect-video rounded-2xl overflow-hidden shadow-2xl border border-white/10">
+          <iframe
+            src="https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview"
+            title="Video Lengkap Petualangan Bawah Tanah Bumi"
+            class="w-full h-full border-0"
+            allow="autoplay; encrypted-media; fullscreen"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMBED POSTER HEYZINE FLIP-BOOK -->
+  <section id="flipbook-materi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+      <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-slate-50 to-sky-50/60">
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-sky-700 bg-sky-100 px-2.5 py-1 rounded-md mb-1">
+            Poster Infografis Interaktif
+          </span>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900">
+            Koleksi Poster Lapisan Bumi (Heyzine Flip-Book)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            Geser atau klik sisi halaman poster untuk membalik materi Kerak, Mantel, Inti Luar, dan Inti Dalam Bumi.
+          </p>
+        </div>
+
+        <a href="https://heyzine.com/flip-book/cb8424eb91.html" target="_blank" rel="noopener noreferrer"
+           class="btn-3d shrink-0 inline-flex items-center justify-center gap-2 bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold px-4 py-2.5 rounded-2xl border-b-4 border-sky-800 shadow-md shadow-sky-200">
+          <i data-lucide="maximize-2" class="w-4 h-4"></i>
+          Buka Fullscreen di Heyzine
+        </a>
+      </div>
+
+      <div class="p-3 sm:p-6 bg-slate-100/70">
+        <div class="w-full h-[520px] sm:h-[650px] lg:h-[720px] rounded-2xl overflow-hidden shadow-inner border border-slate-200 bg-white">
+          <iframe
+            src="https://heyzine.com/flip-book/cb8424eb91.html"
+            title="Poster Lapisan Bumi Flip-Book"
+            class="w-full h-full border-0"
+            allowfullscreen="true"
+            scrolling="no"
+            allow="clipboard-write; autoplay; fullscreen">
+          </iframe>
+        </div>
+      </div>
+
+      <div class="px-5 sm:px-6 pb-6 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+          <p class="font-display font-bold text-emerald-900 text-sm">1. Kerak Bumi</p>
+          <p class="text-xs text-emerald-700 mt-0.5">Lapisan terluar (5–70 km), kerak benua & samudra.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-orange-50/70 border border-orange-100">
+          <p class="font-display font-bold text-orange-900 text-sm">2. Mantel Bumi</p>
+          <p class="text-xs text-orange-700 mt-0.5">Batuan panas ±2.900 km (±1.800°C), penggerak lempeng.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <p class="font-display font-bold text-indigo-900 text-sm">3. Inti Luar</p>
+          <p class="text-xs text-indigo-700 mt-0.5">Logam cair besi & nikel (4.000–5.000°C), medan magnet.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-100">
+          <p class="font-display font-bold text-rose-900 text-sm">4. Inti Dalam</p>
+          <p class="text-xs text-rose-700 mt-0.5">Pusat terpanas (±6.000°C) namun padat karena tekanan tinggi.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BANK SOAL & AJAKAN MAIN GAME -->
+  <section id="kuis-cepat" class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div class="bg-gradient-to-r from-indigo-600 via-sky-600 to-cyan-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="space-y-2 max-w-xl">
+          <span class="inline-block bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">BANK SOAL & TANTANGAN</span>
+          <h3 class="font-display text-2xl font-bold">Mengapa Inti Luar Bumi Berwujud Cair?</h3>
+          <p class="text-sky-100 text-sm">Coba jawab dulu, lalu uji semua kemampuanmu di game Petualangan Bumi!</p>
+          <div id="quizAnswer" class="hidden mt-3 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 text-sm text-white">
+            <strong>Jawaban:</strong> Karena suhunya sangat tinggi (4.000–5.000°C) sehingga besi dan nikel meleleh menjadi cairan, dengan tekanan yang tidak sebesar inti dalam.
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 w-full sm:w-auto">
+          <button onclick="document.getElementById('quizAnswer').classList.toggle('hidden')"
+                  class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm px-6 py-3.5 rounded-2xl border-b-4 border-amber-600 shadow-lg text-center">
+            Buka Faktanya!
+          </button>
+          <a href="https://findi26.github.io/petualangan-bumi/" target="_blank" rel="noopener noreferrer"
+             class="btn-3d bg-white hover:bg-slate-50 text-indigo-700 font-extrabold text-sm px-6 py-3.5 rounded-2xl border-b-4 border-slate-300 shadow-lg flex items-center justify-center gap-2">
+            <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+            Lanjut Main Game
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL LOGIN MURID & GURU -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeLoginModal()">
+    <div class="bg-white rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <!-- Header Modal -->
+      <div class="bg-gradient-to-r from-sky-600 to-teal-500 p-6 text-white relative">
+        <button onclick="closeLoginModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-3">
+          <i data-lucide="user-check" class="w-6 h-6"></i>
+        </div>
+        <h3 class="font-display text-2xl font-bold">Masuk Kelas Digital</h3>
+        <p class="text-xs text-sky-100 mt-1">Pilih peranmu sebagai Murid atau Guru untuk memulai sesi belajar.</p>
+      </div>
+
+      <!-- Form Login -->
+      <form onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+        <!-- Tab Pilihan Peran -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2">Masuk Sebagai</label>
+          <div class="grid grid-cols-2 gap-2.5 bg-slate-100 p-1.5 rounded-2xl">
+            <button type="button" id="roleTabMurid" onclick="selectRole('Murid')"
+                    class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-sky-700 shadow-sm flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              Murid
+            </button>
+            <button type="button" id="roleTabGuru" onclick="selectRole('Guru')"
+                    class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="briefcase" class="w-4 h-4"></i>
+              Guru
+            </button>
+          </div>
+          <input type="hidden" id="loginRoleInput" value="Murid" />
+        </div>
+
+        <!-- Input Nama -->
+        <div>
+          <label for="loginNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
+          <input type="text" id="loginNameInput" required placeholder="Contoh: Budi Santoso"
+                 class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm font-medium" />
+        </div>
+
+        <!-- Input Nomor Induk / Kelas / Kode -->
+        <div>
+          <label for="loginCodeInput" id="loginCodeLabel" class="block text-xs font-bold text-slate-700 mb-1.5">Kelas / Nomor Absen</label>
+          <input type="text" id="loginCodeInput" required placeholder="Contoh: VII-A / Absen 12"
+                 class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 outline-none text-sm font-medium" />
+        </div>
+
+        <button type="submit"
+                class="btn-3d w-full bg-gradient-to-r from-sky-600 to-teal-500 hover:from-sky-500 hover:to-teal-400 text-white font-extrabold text-sm py-3.5 rounded-2xl border-b-4 border-sky-800 shadow-lg">
+          Masuk ke Kelas Sekarang
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs sm:text-sm text-slate-600">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <p class="font-semibold text-slate-800">Kelas Digital Petualangan Bawah Tahah Bumi</p>
+      <p>
+        Kontak: <a href="mailto:dairyfindi@gmail.com" class="text-sky-600 font-bold hover:underline">dairyfindi@gmail.com</a> •
+        Instagram: <a href="https://instagram.com/_.innddyy" target="_blank" rel="noopener noreferrer" class="text-sky-600 font-bold hover:underline">@_.innddyy</a>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // 1. Kontrol Mute/Unmute Video Spoiler Autoplay
+    function toggleSpoilerMute() {
+      const video = document.getElementById('spoilerAutoVideo');
+      const icon = document.getElementById('spoilerMuteIcon');
+      const text = document.getElementById('spoilerMuteText');
+      video.muted = !video.muted;
+      if (video.muted) {
+        icon.setAttribute('data-lucide', 'volume-x');
+        text.textContent = 'Aktifkan Suara';
+      } else {
+        icon.setAttribute('data-lucide', 'volume-2');
+        text.textContent = 'Matikan Suara';
+      }
+      lucide.createIcons();
+    }
+
+    // 2. Logika Modal & Sesi Login Murid / Guru
+    function openLoginModal() {
+      document.getElementById('loginModal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    function selectRole(role) {
+      document.getElementById('loginRoleInput').value = role;
+      const tabMurid = document.getElementById('roleTabMurid');
+      const tabGuru = document.getElementById('roleTabGuru');
+      const codeLabel = document.getElementById('loginCodeLabel');
+      const codeInput = document.getElementById('loginCodeInput');
+
+      if (role === 'Murid') {
+        tabMurid.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-sky-700 shadow-sm flex items-center justify-center gap-1.5 transition';
+        tabGuru.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        codeLabel.textContent = 'Kelas / Nomor Absen';
+        codeInput.placeholder = 'Contoh: VII-A / Absen 12';
+      } else {
+        tabGuru.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5 transition';
+        tabMurid.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        codeLabel.textContent = 'NIP / Kode Pengajar';
+        codeInput.placeholder = 'Contoh: GURU-IPA-01';
+      }
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const role = document.getElementById('loginRoleInput').value;
+      const name = document.getElementById('loginNameInput').value.trim();
+      const code = document.getElementById('loginCodeInput').value.trim();
+
+      const userData = { role, name, code };
+      localStorage.setItem('kelasDigitalUser', JSON.stringify(userData));
+      applyUserSession(userData);
+      closeLoginModal();
+    }
+
+    function applyUserSession(userData) {
+      if (!userData) return;
+      document.getElementById('authGuestArea').classList.add('hidden');
+      document.getElementById('authUserArea').classList.remove('hidden');
+      document.getElementById('heroLoginBtn').classList.add('hidden');
+
+      const badge = document.getElementById('userRoleBadge');
+      badge.textContent = userData.role;
+      badge.className = userData.role === 'Guru'
+        ? 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white'
+        : 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-600 text-white';
+
+      document.getElementById('userNameDisplay').textContent = userData.name;
+
+      if (userData.role === 'Guru') {
+        document.getElementById('teacherDashboardBar').classList.remove('hidden');
+        document.getElementById('teacherGreetingName').textContent = userData.name;
+      } else {
+        document.getElementById('teacherDashboardBar').classList.add('hidden');
+      }
+    }
+
+    function logoutUser() {
+      localStorage.removeItem('kelasDigitalUser');
+      document.getElementById('authGuestArea').classList.remove('hidden');
+      document.getElementById('authUserArea').classList.add('hidden');
+      document.getElementById('heroLoginBtn').classList.remove('hidden');
+      document.getElementById('teacherDashboardBar').classList.add('hidden');
+    }
+
+    // Cek sesi tersimpan saat halaman dibuka
+    window.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('kelasDigitalUser');
+      if (saved) {
+        applyUserSession(JSON.parse(saved));
+      }
+    });
+  </script>
+</body>
+</html>

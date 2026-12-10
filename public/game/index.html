@@ -1,0 +1,2914 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Ke Bawah Tanah Bumi 🌍</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky:#87CEEB; --grass:#7BC96F; --crust:#C68642; --mantle:#FF8C42;
+    --outer:#FF4E3A; --inner:#FFD93D; --purple:#9B5DE5; --purple-dark:#7A3FC4;
+    --gold:#FFCC00; --ink:#4A2C00; --cream:#FFF8ED;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:'Fredoka','Baloo 2',system-ui,'Segoe UI',sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,#B8E6FF 0%, #87CEEB 45%, #9BE0A8 100%);
+    overflow:hidden;
+  }
+
+  .sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;}
+  .cloud{position:absolute;background:#fff;border-radius:100px;opacity:.85;box-shadow:0 8px 0 rgba(255,255,255,.35);animation:drift linear infinite;}
+  .cloud::before,.cloud::after{content:'';position:absolute;background:#fff;border-radius:50%;}
+  .cloud::before{width:60%;height:150%;left:10%;top:-70%;}
+  .cloud::after{width:45%;height:130%;right:8%;top:-55%;}
+  .c1{width:130px;height:38px;top:8%;left:-160px;animation-duration:38s;}
+  .c2{width:90px;height:28px;top:22%;left:-140px;animation-duration:52s;animation-delay:6s;opacity:.6;}
+  .c3{width:160px;height:44px;top:40%;left:-200px;animation-duration:64s;animation-delay:14s;opacity:.5;}
+  @keyframes drift{to{transform:translateX(calc(100vw + 240px));}}
+
+  .app{position:relative;z-index:1;height:100dvh;width:100%;max-width:920px;margin:0 auto;}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;padding:14px 18px 20px;overflow-y:auto;overflow-x:hidden;}
+  .screen.active{display:flex;animation:screenIn .45s cubic-bezier(.2,1.2,.4,1);}
+  @keyframes screenIn{from{opacity:0;transform:translateY(18px) scale(.98);}to{opacity:1;transform:none;}}
+
+  .btn{font-family:inherit;font-weight:600;font-size:1.15rem;border:none;cursor:pointer;border-radius:22px;padding:16px 26px;transition:transform .12s, box-shadow .12s;color:#fff;background:var(--purple);box-shadow:0 6px 0 var(--purple-dark), 0 10px 18px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--purple-dark);}
+  .btn-primary{background:var(--purple);}
+  .btn-big{font-size:1.5rem;padding:20px 44px;border-radius:28px;letter-spacing:.5px;}
+  .btn-ghost{background:#fff;color:var(--ink);font-size:1rem;padding:13px 20px;box-shadow:0 5px 0 #D9C8B0, 0 8px 14px rgba(0,0,0,.1);}
+  .btn-ghost:active{box-shadow:0 1px 0 #D9C8B0;}
+  .btn-green{background:#4CC38A;box-shadow:0 6px 0 #339E6C,0 10px 18px rgba(0,0,0,.15);}
+  .btn-green:active{box-shadow:0 1px 0 #339E6C;}
+  .btn:disabled{opacity:.55;cursor:not-allowed;background:#B0A0D0;box-shadow:0 6px 0 #7A6AA0;transform:none;}
+  .icon-btn{width:48px;height:48px;border-radius:16px;border:none;background:#fff;cursor:pointer;font-size:1.3rem;display:grid;place-items:center;box-shadow:0 4px 0 #D9C8B0;transition:transform .1s;}
+  .icon-btn:active{transform:translateY(4px);box-shadow:none;}
+  .icon-btn.off{opacity:.4;}
+  .chip{background:#fff;border-radius:999px;padding:10px 18px;font-weight:600;font-size:1.05rem;box-shadow:0 4px 0 #D9C8B0;display:flex;align-items:center;gap:6px;}
+
+  /* MODAL */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:200;padding:16px;animation:fadeIn .2s;}
+  .modal{background:#fff;border-radius:20px;padding:20px;max-width:460px;width:100%;box-shadow:0 8px 0 #D9C8B0,0 14px 22px rgba(0,0,0,.18);}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+  /* MENU / HALAMAN NAMA */
+  #screen-menu{justify-content:flex-start;align-items:center;text-align:center;gap:14px;overflow-y:auto;}
+  .menu-top{display:flex;gap:10px;width:100%;align-items:center;flex:0 0 auto;}
+  .menu-top .spacer{flex:1;}
+  .menu-hero{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:2px;width:100%;}
+  .welcome-art{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin:0 0 2px;position:relative;}
+  .welcome-art .molie-wrap{margin-left:-16px;z-index:2;}
+  .earth-mascot{width:118px;height:118px;flex:0 0 118px;animation:earthBob 3.4s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(0,0,0,.16));}
+  .earth-mascot svg{display:block;width:100%;height:100%;}
+  @keyframes earthBob{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-7px) rotate(2deg);}}
+  .game-title{font-size:clamp(1.9rem,6vw,2.8rem);line-height:1.05;margin:6px 0 0;font-weight:700;color:#fff;text-shadow:0 3px 0 #5B3A99, 0 8px 18px rgba(0,0,0,.2);}
+  .game-title span{font-size:.72em;color:#FFE066;text-shadow:0 3px 0 #A26B00,0 8px 16px rgba(0,0,0,.2);}
+  .tagline{margin:10px 0 0;font-size:1.02rem;color:#3C2A12;font-weight:500;max-width:420px;}
+  .name-card{background:#fff;border-radius:26px;padding:16px 18px 14px;box-shadow:0 7px 0 #E4D5C0,0 12px 20px rgba(0,0,0,.08);width:100%;max-width:440px;text-align:left;}
+  .name-card .label{margin-top:10px;display:flex;align-items:center;gap:6px;}
+  .name-card .label:first-child{margin-top:0;}
+  .name-card .req,.name-card .opt{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:999px;}
+  .name-card .req{background:#FFD9D6;color:#922018;}
+  .name-card .opt{background:#FFF3B0;color:#7A5A00;}
+  .name-card .input{font-size:1.05rem;padding:13px 15px;border-radius:16px;}
+  .name-hint{font-size:.8rem;font-weight:600;color:#7A5A30;margin:10px 0 0;min-height:1.2em;}
+  .name-hint.ok{color:#2D7B4F;}
+  .name-card .btn{width:100%;margin-top:12px;}
+  .name-card .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+  .name-card .row .btn{width:auto;flex:1 1 30%;min-width:92px;margin-top:0;font-size:.92rem;padding:11px 10px;}
+  .name-card .date-line{margin-top:8px;text-align:center;}
+  .map-greet{text-align:center;font-weight:600;font-size:1rem;margin:-4px 0 12px;color:#3C2A12;}
+  .map-greet strong{color:var(--purple);}
+  .date-line{font-size:.9rem;color:#3C2A12;opacity:.75;font-weight:500;margin-top:6px;}
+
+  /* MOLIE */
+  .molie-wrap{display:inline-block;animation:bob 2.8s ease-in-out infinite;filter:drop-shadow(0 12px 14px rgba(0,0,0,.18));}
+  .molie{display:block;}
+  .molie.jump{animation:jump .55s cubic-bezier(.3,1.6,.5,1);}
+  .molie.headshake{animation:headshake .5s ease;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-10px) rotate(1deg);}}
+  @keyframes jump{0%{transform:translateY(0) scale(1);}35%{transform:translateY(-34px) scale(1.06,.94);}70%{transform:translateY(0) scale(.94,1.06);}100%{transform:translateY(0) scale(1);}}
+  @keyframes headshake{0%,100%{transform:rotate(0);}20%{transform:rotate(-8deg);}40%{transform:rotate(8deg);}60%{transform:rotate(-5deg);}80%{transform:rotate(5deg);}}
+
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex:0 0 auto;}
+  .topbar h2{margin:0;font-size:1.15rem;flex:1;text-align:center;color:#3C2A12;}
+  .topbar .chip{font-size:.95rem;padding:8px 14px;}
+
+  /* MAP */
+  .map-list{display:flex;flex-direction:column;gap:14px;padding-bottom:30px;}
+  .level-card{position:relative;display:flex;align-items:center;gap:16px;border-radius:24px;padding:18px 20px;cursor:pointer;border:none;font-family:inherit;text-align:left;color:#fff;box-shadow:0 8px 0 rgba(0,0,0,.18), 0 14px 22px rgba(0,0,0,.14);transition:transform .15s;animation:cardIn .5s backwards cubic-bezier(.2,1.3,.4,1);}
+  .level-card:active:not(.locked){transform:translateY(6px);box-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .level-card.locked{filter:grayscale(.75) brightness(.85);cursor:not-allowed;}
+  .level-card .emoji-badge{width:60px;height:60px;flex:0 0 60px;border-radius:20px;display:grid;place-items:center;font-size:2rem;background:rgba(255,255,255,.35);backdrop-filter:blur(4px);}
+  .level-card .lc-text{flex:1;min-width:0;}
+  .level-card .lc-num{font-size:.82rem;font-weight:600;opacity:.85;letter-spacing:1px;}
+  .level-card .lc-name{font-size:1.3rem;font-weight:700;margin:1px 0 2px;text-shadow:0 2px 0 rgba(0,0,0,.18);}
+  .level-card .lc-sub{font-size:.9rem;font-weight:500;opacity:.95;}
+  .level-card .lc-stars{font-size:1.15rem;letter-spacing:2px;margin-top:6px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.2));}
+  .level-card .lc-go{font-size:.78rem;font-weight:700;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.32);white-space:nowrap;}
+  .level-card .lock-ico{font-size:1.6rem;opacity:.9;}
+  @keyframes cardIn{from{opacity:0;transform:translateX(-30px);}}
+
+  .map-review-btn{text-align:center;margin-bottom:10px;}
+
+  /* ============ POSTER (SUDAH DIPERBAIKI) ============ */
+  #screen-poster{padding-bottom:16px;}
+  .poster-scroll{flex:1;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:12px;align-items:center;min-height:0;padding-bottom:6px;}
+
+  .poster-instruction{
+    background:linear-gradient(135deg,#FFF3B0,#FFD93D);
+    border-radius:16px;padding:10px 16px;
+    font-size:.9rem;font-weight:700;color:#7A5A00;
+    text-align:center;
+    box-shadow:0 4px 0 #E8B21E, 0 6px 12px rgba(232,178,30,.3);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    max-width:520px;width:100%;
+    animation:instrPulse 2s ease-in-out infinite;
+  }
+  @keyframes instrPulse{
+    0%,100%{transform:scale(1);}
+    50%{transform:scale(1.02);}
+  }
+  .instr-icon{font-size:1.2rem;animation:handPoint 1s ease-in-out infinite;display:inline-block;}
+  @keyframes handPoint{
+    0%,100%{transform:translateY(0) rotate(-10deg);}
+    50%{transform:translateY(-4px) rotate(0deg);}
+  }
+
+  .poster-depthbar{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;flex:0 0 auto;}
+  .depth-pill{font-size:.7rem;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;opacity:.5;letter-spacing:.4px;transition:.25s;box-shadow:0 3px 0 #D9C8B0;color:#7A5A30;}
+  .depth-pill.on{opacity:1;background:var(--purple);color:#fff;transform:translateY(-2px);}
+  .depth-pill.done{opacity:1;background:#C8F5D8;color:#2D7B4F;}
+  .depth-pill.done::before{content:'✓ ';font-weight:800;}
+
+  .poster-frame{width:100%;display:flex;justify-content:center;padding:4px 0;}
+  .poster-wrap{
+    position:relative;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    width:min(100%, 430px);
+    aspect-ratio: 1 / 1; /* Mengunci bentuk agar selalu kotak */
+    max-height:48vh; /* Menjaga agar tidak terlalu tinggi di layar kecil */
+    margin:0 auto;
+  }
+  #posterImg{
+    display:none;
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    border-radius:20px;
+    box-shadow:0 8px 0 #D9C8B0, 0 14px 22px rgba(0,0,0,.14);
+  }
+  #posterFallback{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    width:100%;
+    height:100%;
+  }
+  #posterFallback svg{
+    display:block;
+    width:100%;
+    height:100%;
+    border-radius:20px;
+    box-shadow:0 8px 0 #D9C8B0, 0 14px 22px rgba(0,0,0,.14);
+  }
+
+  /* ============ HOTSPOT (Dot + Label) ============ */
+  .hotspot{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    width:44px;height:44px;
+    background:none;border:none;padding:0;cursor:pointer;
+    z-index:3;
+    font-family:inherit;
+  }
+  .hotspot .dot{
+    position:absolute;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:22px;height:22px;border-radius:50%;
+    background:var(--hs-color,var(--gold));
+    border:3px solid #fff;
+    box-shadow:0 0 0 3px rgba(255,255,255,.5), 0 4px 10px rgba(0,0,0,.35);
+    transition:transform .2s;
+  }
+  .hotspot .dot::before{
+    content:'';position:absolute;inset:-8px;border-radius:50%;
+    border:2.5px solid var(--hs-color,var(--gold));
+    animation:hotspotRing 1.8s ease-out infinite;
+    pointer-events:none;
+  }
+  @keyframes hotspotRing{
+    0%{transform:scale(1);opacity:1;}
+    100%{transform:scale(1.9);opacity:0;}
+  }
+  .hotspot:hover .dot{transform:translate(-50%,-50%) scale(1.15);}
+  .hotspot .label:hover{transform:translateY(-50%) scale(1.06);box-shadow:0 4px 12px rgba(0,0,0,.25);}
+  .hotspot:active .dot{transform:translate(-50%,-50%) scale(.95);}
+
+  /* LABEL (keterangan) */
+  .hotspot .label{
+    position:absolute;
+    top:50%;
+    left:calc(50% + 18px);
+    transform:translateY(-50%);
+    z-index:4;
+    background:#fff;
+    color:var(--ink);
+    font-size:clamp(.62rem, 2.4vw, .75rem);
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+    box-shadow:0 3px 0 #D9C8B0, 0 4px 10px rgba(0,0,0,.2);
+    display:flex;align-items:center;gap:4px;
+    pointer-events:auto;
+    cursor:pointer;
+    transition:background .3s, color .3s, transform .15s;
+    animation:labelFloat 2.4s ease-in-out infinite;
+  }
+  @keyframes labelFloat{
+    0%,100%{transform:translateY(-50%);}
+    50%{transform:translateY(calc(-50% - 2px));}
+  }
+  /* Garis penghubung (line) antara label dan titik */
+  .hotspot .line{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    height:2px;
+    background:var(--hs-color,var(--gold));
+    pointer-events:none;
+    opacity:.85;
+    border-radius:2px;
+  }
+  /* Default: label di kanan titik -> line di kanan titik */
+  .hotspot .line{
+    left:calc(50% + 11px);
+    width:8px;
+  }
+  /* side left: label di kiri titik -> line di kiri titik, lebih panjang */
+  .hotspot[data-side="left"] .line{
+    left:auto;
+    right:calc(50% + 11px);
+    width:60px;
+  }
+
+  /* Panah kecil di label */
+  .hotspot .label::before{
+    content:'';position:absolute;
+    left:-5px;top:50%;transform:translateY(-50%);
+    width:0;height:0;
+    border:5px solid transparent;
+    border-right-color:#fff;
+    border-left:0;
+    transition:border-right-color .3s;
+  }
+
+  /* Label di sisi KIRI (untuk inti dalam) - lebih jauh agar tidak menutupi gambar */
+  .hotspot[data-side="left"] .label{
+    left:auto;
+    right:calc(50% + 78px);
+  }
+  .hotspot[data-side="left"] .label::before{
+    left:auto;right:-5px;
+    border-right-color:transparent;
+    border-left-color:#fff;
+    border-right:0;
+    border-left:5px solid #fff;
+    transition:border-left-color .3s;
+  }
+
+  /* State sudah dikunjungi */
+  .hotspot.visited .dot{
+    background:#4CC38A;
+    border-color:#fff;
+    box-shadow:0 0 0 3px rgba(76,195,138,.4), 0 4px 10px rgba(0,0,0,.35);
+    animation:popCheck .4s ease;
+  }
+  .hotspot.visited .dot::before{display:none;}
+  .hotspot.visited .dot::after{
+    content:'✓';
+    position:absolute;inset:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:900;font-size:.9rem;
+  }
+  @keyframes popCheck{
+    0%{transform:translate(-50%,-50%) scale(1);}
+    50%{transform:translate(-50%,-50%) scale(1.3);}
+    100%{transform:translate(-50%,-50%) scale(1);}
+  }
+  .hotspot.visited .label{
+    background:#C8F5D8;
+    color:#1F5A32;
+    animation:none;
+    transform:translateY(-50%);
+  }
+  .hotspot.visited .line{
+    background:#4CC38A;
+  }
+  .hotspot.visited .label::before{border-right-color:#C8F5D8;}
+  .hotspot[data-side="left"].visited .label::before{
+    border-left-color:#C8F5D8;
+    border-right-color:transparent;
+  }
+
+  .poster-progress{display:flex;align-items:center;gap:10px;width:100%;max-width:420px;font-size:.82rem;font-weight:700;color:#3C2A12;}
+  .pp-bar{flex:1;height:10px;background:#E4D5C0;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 3px rgba(0,0,0,.1);}
+  .pp-fill{height:100%;background:linear-gradient(90deg,#4CC38A,var(--gold));width:0%;transition:width .5s cubic-bezier(.4,1.3,.5,1);border-radius:999px;}
+
+  .poster-info-wrap{display:flex;gap:10px;width:100%;max-width:500px;align-items:flex-start;padding:0 4px;}
+  .poster-info-wrap .molie-wrap{flex:0 0 auto;}
+  .poster-info{flex:1;background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 6px 0 #E4D5C0, 0 10px 16px rgba(0,0,0,.08);min-height:120px;position:relative;animation:popIn .35s cubic-bezier(.2,1.4,.4,1);}
+  .poster-info::before{content:'';position:absolute;left:-8px;top:20px;width:0;height:0;border:10px solid transparent;border-right-color:#fff;border-left:0;}
+  @keyframes popIn{from{opacity:0;transform:scale(.9);}}
+  .pi-header{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .pi-emoji{font-size:1.6rem;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));}
+  .poster-info h3{margin:0;font-size:1.15rem;color:var(--purple);}
+  .poster-info p{margin:0;font-size:.95rem;line-height:1.45;font-weight:500;}
+  .fact-card{display:flex;gap:10px;margin-top:10px;padding:10px 12px;background:#FFF4D6;border-radius:14px;border-left:4px solid var(--gold);align-items:flex-start;}
+  .fact-card .fact-icon{font-size:1.15rem;line-height:1;flex:0 0 auto;}
+  .fact-card p{margin:0;font-size:.88rem;font-weight:500;line-height:1.4;}
+  .fact-card strong{color:#A26B00;}
+
+  .poster-actions{margin-top:10px;display:flex;gap:12px;flex:0 0 auto;}
+  .poster-actions .btn{width:100%;}
+
+  /* GAME */
+  .game-body{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;}
+  .layer-indicator{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #D9C8B0;flex:0 0 auto;}
+  .layer-indicator .li-img{width:100%;max-width:180px;height:auto;border-radius:16px;object-fit:contain;border:3px solid #E4D5C0;flex:0 0 auto;}
+  .layer-indicator .li-text{flex:1;}
+  .layer-indicator .li-name{font-weight:700;font-size:1rem;color:var(--purple);}
+  .layer-indicator .li-sub{font-size:.8rem;opacity:.7;}
+  .layer-indicator .li-imgwrap{position:relative;display:inline-block;max-width:180px;width:100%;}
+  .layer-indicator .li-imgwrap .li-img{max-width:100%;}
+  .layer-indicator .li-molie{position:absolute;transform:translate(-50%,-100%);pointer-events:none;z-index:3;animation:molieBounce 1.6s ease-in-out infinite;}
+  .layer-indicator .li-molie .molie{width:34px;height:36px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));}
+  .layer-indicator .li-bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:10px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.2);margin-bottom:2px;}
+  .layer-indicator .li-bubble::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#fff;border-bottom:0;}
+  @keyframes molieBounce{0%,100%{transform:translate(-50%,-100%) translateY(0);}50%{transform:translate(-50%,-100%) translateY(-4px);}}
+
+  /* CHALLENGE */
+  .challenge-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+  .challenge-tabs .tab{padding:8px 14px;border-radius:999px;border:none;cursor:pointer;font-family:inherit;font-weight:600;font-size:.85rem;background:#fff;color:var(--ink);box-shadow:0 3px 0 #D9C8B0;}
+  .challenge-tabs .tab.active{background:var(--purple);color:#fff;}
+  .ch-card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 6px 0 #D9C8B0;margin-bottom:12px;}
+  .ch-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+  .ch-head-ico{flex:0 0 58px;width:58px;height:58px;border-radius:18px;background:linear-gradient(135deg,#FFF3B0,#FFD93D);display:grid;place-items:center;box-shadow:0 4px 0 #E8B21E;}
+  .ch-head-ico svg{width:46px;height:46px;display:block;}
+  .ch-head-text{flex:1;min-width:0;}
+  .ch-title{font-size:1.1rem;font-weight:700;color:var(--purple);margin:0;}
+  .ch-desc{font-size:.9rem;opacity:.8;margin:4px 0 0;line-height:1.4;}
+  .ch-board-desc{font-size:.88rem;opacity:.8;margin:0 0 12px;}
+  .ch-result{display:flex;align-items:center;justify-content:center;gap:10px;}
+  .ch-result .fb-ico{flex:0 0 auto;width:30px;height:30px;}
+  .ch-result .fb-ico svg{width:100%;height:100%;display:block;}
+  .level-card .emoji-badge svg{width:44px;height:44px;display:block;}
+  .pi-emoji svg{width:42px;height:42px;border-radius:10px;display:block;box-shadow:0 3px 8px rgba(0,0,0,.15);}
+  .guide-art{display:flex;justify-content:center;gap:8px;margin:0 0 14px;}
+  .guide-art div{width:62px;height:62px;border-radius:18px;background:#FFF8ED;display:grid;place-items:center;box-shadow:0 4px 0 #E4D5C0;}
+  .guide-art svg{width:46px;height:46px;display:block;}
+  .ch-slot{background:#FFF8ED;border:2px dashed #D9C8B0;border-radius:12px;padding:10px;min-height:44px;margin-bottom:8px;display:flex;align-items:center;gap:8px;cursor:pointer;transition:background .2s;}
+  .ch-slot.filled{background:#C8F5D8;border-style:solid;border-color:#4CC38A;}
+  .ch-slot.selected{background:#FFF3B0;border-color:var(--gold);}
+  .ch-chip{background:var(--purple);color:#fff;border-radius:12px;padding:8px 12px;font-weight:600;font-size:.9rem;cursor:pointer;user-select:none;display:inline-block;margin:4px;}
+  .ch-chip.selected{background:var(--gold);color:var(--ink);}
+  .ch-chip.placed{opacity:.4;pointer-events:none;}
+  .ch-zone{background:#FFF8ED;border:2px dashed #D9C8B0;border-radius:12px;padding:10px;min-height:60px;margin-bottom:8px;cursor:pointer;position:relative;}
+  .ch-zone.filled{background:#C8F5D8;border-style:solid;border-color:#4CC38A;}
+  .ch-zone .zlabel{font-size:.8rem;opacity:.6;}
+  .ch-result{font-size:1.1rem;font-weight:700;text-align:center;padding:12px;border-radius:12px;margin-top:12px;}
+  .ch-result.ok{background:#C8F5D8;color:#1F5A32;}
+  .ch-result.fail{background:#FFD9D6;color:#922018;}
+  .ch-fb-ok{animation:chOk .6s ease;}
+  .ch-fb-fail{animation:chFail .45s ease;}
+  @keyframes chOk{0%{box-shadow:0 0 0 0 rgba(76,195,138,.65);}100%{box-shadow:0 0 0 10px rgba(76,195,138,0);}}
+  @keyframes chFail{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}50%{transform:translateX(6px);}75%{transform:translateX(-3px);}}
+  .guide-list{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:10px;}
+  .guide-list li{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.45;}
+  .guide-num{flex:0 0 26px;height:26px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;}
+  .guide-note{background:#FFF8ED;border-radius:12px;padding:10px 12px;font-size:.85rem;line-height:1.45;margin-bottom:14px;}
+  .ch-btn{margin-top:10px;}
+  .progress{display:flex;gap:8px;justify-content:center;flex:0 0 auto;}
+  .dot-progress{width:12px;height:12px;border-radius:50%;background:#fff;opacity:.45;transition:.3s;}
+  .dot-progress.on{background:var(--gold);opacity:1;transform:scale(1.25);box-shadow:0 0 0 3px rgba(255,204,0,.35);}
+
+  .speech-row{display:flex;gap:12px;align-items:flex-start;flex:0 0 auto;}
+  .speech-row .molie-wrap{flex:0 0 auto;}
+  .bubble{position:relative;background:#fff;border-radius:22px;padding:16px 18px;font-size:1.08rem;font-weight:500;line-height:1.4;flex:1;box-shadow:0 6px 0 #E4D5C0, 0 10px 18px rgba(0,0,0,.08);animation:popIn .35s cubic-bezier(.2,1.5,.4,1);}
+  .bubble::before{content:'';position:absolute;left:-10px;top:24px;width:0;height:0;border:11px solid transparent;border-right-color:#fff;border-left:0;}
+
+  .options{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;flex:1;min-height:0;}
+  .option{flex:1 1 calc(50% - 6px);max-width:calc(50% - 6px);}
+  .option{font-family:inherit;cursor:pointer;border:4px solid #fff;border-radius:24px;background:#fff;padding:12px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-weight:600;font-size:1rem;color:var(--ink);box-shadow:0 7px 0 #E4D5C0, 0 12px 18px rgba(0,0,0,.1);transition:transform .12s, box-shadow .12s, background .2s, border-color .2s;animation:optIn .35s backwards cubic-bezier(.2,1.4,.4,1);}
+  .option .opt-emoji{font-size:2.1rem;line-height:1;}
+  .option .opt-img{width:56px;height:56px;display:block;margin-bottom:4px;}
+  .option .opt-img svg{width:100%;height:100%;border-radius:10px;}
+  .option:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #E4D5C0;}
+  .option.correct{background:#C8F5D8;border-color:#4CC38A;animation:pulseGood .5s;}
+  .option.wrong{background:#FFD9D6;border-color:#FF6B5E;animation:shake .4s;}
+  .option:disabled{cursor:default;}
+  @keyframes optIn{from{opacity:0;transform:translateY(16px) scale(.9);}}
+  @keyframes pulseGood{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-9px);}50%{transform:translateX(9px);}75%{transform:translateX(-5px);}}
+
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden;}
+  .confetti{position:absolute;font-size:1.6rem;animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(-40px) rotate(0) scale(.6);opacity:1;}100%{transform:translateY(105vh) rotate(540deg) scale(1.1);opacity:0;}}
+  .float-star{position:fixed;font-size:1.9rem;z-index:100;pointer-events:none;animation:floatUp .9s cubic-bezier(.2,.8,.4,1) forwards;}
+  @keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(.7);}100%{opacity:0;transform:translateY(-140px) scale(1.4);}}
+
+  #screen-reward{align-items:center;justify-content:center;text-align:center;gap:8px;overflow-y:auto;}
+  .reward-title{font-size:clamp(1.6rem,6vw,2.2rem);font-weight:700;color:#fff;text-shadow:0 3px 0 #5B3A99,0 8px 18px rgba(0,0,0,.2);margin:0;word-wrap:break-word;}
+  .reward-stars{display:flex;gap:14px;margin:6px 0;justify-content:center;flex-wrap:wrap;}
+  .rstar{font-size:3.4rem;filter:grayscale(1) brightness(1.6) opacity(.35);transform:scale(.6);transition:none;}
+  .rstar.lit{animation:starPop .6s cubic-bezier(.2,1.7,.4,1) forwards;filter:none;}
+  @keyframes starPop{0%{transform:scale(0) rotate(-90deg);}60%{transform:scale(1.35) rotate(10deg);}100%{transform:scale(1) rotate(0);}}
+  .reward-msg{font-size:1.1rem;font-weight:600;color:#3C2A12;margin:2px 0;word-wrap:break-word;max-width:90%;line-height:1.5;}
+  .badge-new{background:#fff;border-radius:18px;padding:10px 18px;font-weight:600;box-shadow:0 5px 0 #E4D5C0;animation:popIn .5s;}
+  .reward-actions{display:flex;gap:14px;margin-top:12px;}
+
+  .panel{background:#fff;border-radius:24px;padding:18px;box-shadow:0 7px 0 #E4D5C0,0 12px 20px rgba(0,0,0,.08);margin-bottom:14px;}
+  .stat-row{display:flex;gap:12px;margin-bottom:14px;}
+  .stat{flex:1;background:#fff;border-radius:20px;padding:16px;text-align:center;box-shadow:0 6px 0 #E4D5C0;}
+  .stat .num{font-size:1.9rem;font-weight:700;color:var(--purple);}
+  .stat .lbl{font-size:.85rem;font-weight:600;opacity:.7;}
+  .badge-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .badge{background:#FFF4D6;border-radius:18px;padding:14px;text-align:center;font-weight:600;font-size:.9rem;}
+  .badge .b-ico{font-size:2rem;display:block;margin-bottom:4px;}
+  .badge.locked{filter:grayscale(1);opacity:.45;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;font-weight:600;border-bottom:1px solid #F0E5D5;}
+  .toggle-row:last-child{border-bottom:none;}
+  .switch{width:60px;height:34px;border-radius:999px;background:#D9C8B0;position:relative;cursor:pointer;transition:.25s;border:none;flex:0 0 auto;}
+  .switch::after{content:'';position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 5px rgba(0,0,0,.2);}
+  .switch.on{background:#4CC38A;}
+  .switch.on::after{transform:translateX(26px);}
+
+  .label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px;color:#3C2A12;}
+  .input{width:100%;font-family:inherit;font-size:.95rem;padding:10px 12px;border:2px solid #E4D5C0;border-radius:14px;background:#FFF8ED;color:var(--ink);}
+
+  .challenge-meta{margin-bottom:10px;flex:0 0 auto;}
+  .meta-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px;}
+  .meta-chip{background:#fff;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:600;box-shadow:0 3px 0 #D9C8B0;}
+  .meta-bar{height:8px;border-radius:999px;background:#E4D5C0;overflow:hidden;}
+  .meta-bar div{height:100%;background:linear-gradient(90deg,#4CC38A,var(--gold));transition:width .3s;}
+  .ch-tray{display:flex;flex-wrap:wrap;gap:8px;}
+  .ch-actions{display:flex;gap:8px;flex-wrap:wrap;}
+  .ch-actions .btn{flex:1;min-width:140px;padding:12px 14px;font-size:1rem;}
+
+  .drag-ghost{position:fixed;left:0;top:0;transform:translate(-50%,-50%);z-index:300;pointer-events:none;opacity:0;transition:opacity .12s;max-width:min(280px,80vw);}
+  .drag-ghost.show{opacity:1;}
+  .drag-ghost .ghost-card{background:#fff;border:3px solid var(--gold);border-radius:16px;padding:10px 14px;box-shadow:0 8px 20px rgba(0,0,0,.25);font-weight:700;font-size:.9rem;display:flex;align-items:center;gap:8px;}
+  .chip-icon svg{width:30px;height:30px;border-radius:8px;display:block;}
+  body.dragging{cursor:grabbing;user-select:none;}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:301;padding:12px 18px;border-radius:16px;font-weight:700;font-size:.95rem;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px);text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast.ok{background:#4CC38A;color:#123C26;}
+  .toast.fail{background:#FF6B5E;color:#4A0F0A;}
+
+  .ch-chip,.challenge-tabs .tab{min-height:44px;display:inline-flex;align-items:center;justify-content:center;}
+  .ch-chip{border:none;font-family:inherit;touch-action:none;gap:6px;}
+  .ch-chip.is-dragging{opacity:.35;transform:scale(.95);}
+  .ch-zone{width:100%;font-family:inherit;text-align:left;color:inherit;display:block;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;}
+  .ch-slot{font-family:inherit;color:inherit;text-align:left;}
+  .ch-slot .slot-num{flex:0 0 24px;height:24px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:.75rem;font-weight:700;}
+  .ch-slot .slot-value{flex:1;}
+  .ch-zone-hover{transform:scale(1.03) translateY(-3px);box-shadow:0 0 0 4px var(--gold),0 10px 20px rgba(0,0,0,.2);border-color:var(--gold);background:#FFF3B0;}
+  .ch-fact .fact-icon{font-size:.72rem;font-weight:700;background:var(--gold);color:#3C2A12;border-radius:8px;padding:4px 7px;}
+  .btn:focus-visible,.icon-btn:focus-visible,.option:focus-visible,.hotspot:focus-visible,.ch-chip:focus-visible,.ch-zone:focus-visible,.ch-slot:focus-visible,.tab:focus-visible,.switch:focus-visible,.input:focus-visible{outline:3px solid #A26B00;outline-offset:3px;}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+  }
+
+  /* Handle label overflow on very small screens */
+  @media (max-width:400px){
+    .hotspot .label{
+      font-size:.6rem;
+      padding:3px 8px;
+    }
+  }
+
+  /* Layar pendek: rapatkan hero agar tombol Mulai terlihat */
+  @media (max-height:700px){
+    #screen-menu{gap:10px;}
+    .welcome-art .molie{width:104px;height:auto;}
+    .earth-mascot{width:94px;height:94px;flex:0 0 94px;}
+    .game-title{font-size:1.7rem;margin-top:2px;}
+    .tagline{font-size:.92rem;margin-top:6px;}
+    .name-card{padding:14px 16px 12px;}
+    .btn-big{font-size:1.25rem;padding:15px 32px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="sky">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+</div>
+<div class="confetti-layer" id="confettiLayer"></div>
+
+<div class="app">
+
+  <!-- MENU / FORM NAMA -->
+  <section class="screen active" id="screen-menu">
+    <div class="menu-top">
+      <div class="chip" id="menuStars">⭐ <span>0</span></div>
+      <div class="spacer"></div>
+      <button class="icon-btn" id="btnSound" aria-label="Suara">🔊</button>
+      <button class="icon-btn" id="btnMusic" aria-label="Musik">🎵</button>
+    </div>
+    <div class="menu-hero">
+      <div class="welcome-art" aria-hidden="true">
+        <div class="earth-mascot">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="earthBlue" cx="35%" cy="30%" r="78%">
+                <stop offset="0%" stop-color="#9BE9FF"/>
+                <stop offset="55%" stop-color="#3FA9F5"/>
+                <stop offset="100%" stop-color="#1B6FD0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="60" cy="62" r="44" fill="url(#earthBlue)"/>
+            <path d="M34 44 q10 -10 20 -4 q8 5 3 13 q-6 8 -16 4 q-9 -4 -7 -13Z" fill="#7BC96F"/>
+            <path d="M72 70 q12 -3 18 4 q5 6 -2 11 q-9 6 -16 0 q-6 -6 0 -15Z" fill="#7BC96F"/>
+            <path d="M40 78 q7 -5 13 0 q5 5 -1 10 q-8 5 -13 -1 q-4 -5 1 -9Z" fill="#7BC96F"/>
+            <circle cx="46" cy="58" r="4.5" fill="#2B2B2B"/>
+            <circle cx="74" cy="58" r="4.5" fill="#2B2B2B"/>
+            <circle cx="47.5" cy="56.5" r="1.6" fill="#fff"/>
+            <circle cx="75.5" cy="56.5" r="1.6" fill="#fff"/>
+            <circle cx="33" cy="70" r="5" fill="#FF9EB5" opacity=".85"/>
+            <circle cx="87" cy="70" r="5" fill="#FF9EB5" opacity=".85"/>
+            <path d="M50 70 q10 9 20 0" stroke="#2B2B2B" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="molie-wrap" data-molie="132"></div>
+      </div>
+      <h1 class="game-title">Petualangan<br><span>Ke Bawah Tanah Bumi</span></h1>
+      <p class="tagline">Tulis namamu dulu, lalu selesaikan tiga aktivitas seru bersama Molie: seret, urut, dan kelompok.</p>
+    </div>
+    <div class="menu-actions">
+      <div class="name-card">
+        <label class="label" for="playName">Nama siswa <span class="req">wajib</span></label>
+        <input class="input" id="playName" type="text" maxlength="40" placeholder="Tulis namamu di sini" autocomplete="name">
+        <label class="label" for="playClass">Kelas <span class="opt">opsional</span></label>
+        <input class="input" id="playClass" type="text" maxlength="20" placeholder="Contoh: 5A" autocomplete="off">
+        <p class="name-hint" id="nameHint">Isi nama dulu ya, baru tombol Mulai bisa dipakai.</p>
+        <button class="btn btn-primary btn-big" id="btnStart" disabled>Mulai Petualangan</button>
+        <div class="row">
+          <button class="btn btn-ghost" id="btnGuide">Petunjuk</button>
+          <button class="btn btn-ghost" id="btnProfile">Profil</button>
+          <button class="btn btn-ghost" id="btnSettings">Atur</button>
+        </div>
+        <div class="date-line"><span id="todayDate"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POSTER TEORI -->
+  <section class="screen" id="screen-poster">
+    <header class="topbar">
+      <button class="icon-btn" id="btnPosterBack">←</button>
+      <h2 id="posterTitle">Kenali Lapisan Bumi</h2>
+      <div class="chip" id="posterChip">⭐ <span>0</span></div>
+    </header>
+
+    <div class="poster-depthbar" id="posterDepthbar"></div>
+
+    <div class="poster-scroll">
+      <div class="poster-frame">
+        <div class="poster-wrap" id="posterWrap">
+          <img id="posterImg" alt="Poster Lapisan Bumi" width="447" height="447">
+          <div id="posterFallback"></div>
+        </div>
+      </div>
+
+      <div class="poster-progress">
+        <div class="pp-bar"><div class="pp-fill" id="ppFill"></div></div>
+        <span id="ppText">0 / 4</span>
+      </div>
+
+      <div class="poster-instruction">
+        <span class="instr-icon">👆</span>
+        <span>Ketuk tiap titik berwarna pada poster untuk mengenal lapisan bumi!</span>
+      </div>
+
+      <div class="poster-info-wrap">
+        <div class="molie-wrap" data-molie="85"></div>
+        <div class="poster-info" id="posterInfo">
+          <div class="pi-header">
+            <span class="pi-emoji" id="piEmoji">🌍</span>
+            <h3 id="piTitle">Ayo Jelajahi!</h3>
+          </div>
+          <p id="piDesc">Ketuk titik berwarna di poster untuk mempelajari setiap lapisan bumi.</p>
+          <div class="fact-card" id="piFactCard" style="display:none;">
+            <span class="fact-icon">💡</span>
+            <p><strong>Tahukah kamu?</strong> <span id="piFact"></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="poster-actions">
+      <button class="btn btn-primary" id="btnStartFromPoster" disabled>
+        Jelajahi dulu (0/4)
+      </button>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="screen-map">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="menu">←</button>
+      <h2>Peta Lapisan Bumi</h2>
+      <div class="chip" id="mapStars">⭐ <span>0</span></div>
+    </header>
+    <div class="map-review-btn">
+      <button class="btn btn-ghost" id="btnReviewPoster" style="font-size:.9rem;padding:10px 18px;">📖 Lihat Teori Poster</button>
+    </div>
+    <div class="map-list" id="mapList"></div>
+  </section>
+
+  <!-- GAME (Legacy layout, dipakai kuis lama) -->
+  <section class="screen" id="screen-game">
+    <header class="topbar">
+      <button class="icon-btn" id="btnBackGame">←</button>
+      <h2 id="gameTitle">Level 1</h2>
+      <div class="chip" id="gameStars">⭐ <span>0</span></div>
+    </header>
+    <div class="game-body">
+      <div class="layer-indicator" id="layerIndicator"></div>
+      <div class="progress" id="progress"></div>
+      <div class="speech-row">
+        <div class="molie-wrap" data-molie="100"></div>
+        <div class="bubble" id="questionText"></div>
+      </div>
+      <div class="options" id="options"></div>
+    </div>
+  </section>
+
+  <!-- REWARD -->
+  <section class="screen" id="screen-reward">
+    <div class="molie-wrap" data-molie="150"></div>
+    <h2 class="reward-title" id="rewardTitle">HEBAT!</h2>
+    <div class="reward-stars">
+      <div class="rstar" id="rs1">⭐</div>
+      <div class="rstar" id="rs2">⭐</div>
+      <div class="rstar" id="rs3">⭐</div>
+    </div>
+    <p class="reward-msg" id="rewardMsg"></p>
+    <div class="badge-new" id="rewardBadge" style="display:none;"></div>
+    <div class="reward-actions">
+      <button class="btn btn-ghost" id="btnRetry">🔁 Ulang</button>
+      <button class="btn btn-green" id="btnNext">➡️ Lanjut</button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="screen" id="screen-profile">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="menu">←</button>
+      <h2>Profil Penjelajah</h2>
+      <div style="width:48px"></div>
+    </header>
+    <div class="stat-row">
+      <div class="stat"><div class="num" id="pStars">0</div><div class="lbl">Bintang ⭐</div></div>
+      <div class="stat"><div class="num" id="pPoints">0</div><div class="lbl">Poin 🎯</div></div>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 12px;font-size:1rem;">🏅 Lencana</h3>
+      <div class="badge-grid" id="badgeGrid"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="screen-settings">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="menu">←</button>
+      <h2>Pengaturan</h2>
+      <div style="width:48px"></div>
+    </header>
+    <div class="panel">
+      <label class="label" for="studentName">Nama Siswa</label>
+      <input class="input" id="studentName" type="text" maxlength="40" placeholder="Nama siswa" autocomplete="name">
+      <label class="label" for="studentClass">Kelas</label>
+      <input class="input" id="studentClass" type="text" maxlength="20" placeholder="Contoh: 5A">
+      <div class="ch-actions" style="margin-top:12px;">
+        <button class="btn btn-ghost" id="btnExport">Ekspor Nilai CSV</button>
+        <button class="btn btn-green" id="btnKirim">Kirim ke Spreadsheet</button>
+      </div>
+      <p id="syncStatus" style="margin:10px 0 0;font-size:.85rem;font-weight:500;color:#8A6A3A;">Nilai dikirim otomatis ke Spreadsheet saat aktivitas selesai.</p>
+    </div>
+    <div class="panel">
+      <div class="toggle-row"><span>🔊 Suara</span><button class="switch on" id="setSound"></button></div>
+      <div class="toggle-row"><span>🎵 Musik</span><button class="switch on" id="setMusic"></button></div>
+      <div class="toggle-row"><span>🗣️ Narasi Suara</span><button class="switch on" id="setVoice"></button></div>
+    </div>
+    <div class="panel">
+      <div class="toggle-row"><span style="font-size:.9rem;opacity:.7;">Versi 2.0 · 3 Desember 2026</span></div>
+      <button class="btn btn-ghost" id="btnReset" style="width:100%;margin-top:10px;color:#C0392B;">🗑️ Reset Progres</button>
+    </div>
+  </section>
+
+  <!-- CHALLENGE -->
+  <section class="screen" id="screen-challenge">
+    <header class="topbar">
+      <button class="icon-btn" data-nav="menu">←</button>
+      <h2 id="challengeTitle">Tantangan</h2>
+      <button class="icon-btn" id="btnChallengeGuide" aria-label="Petunjuk penggunaan">?</button>
+    </header>
+    <div class="challenge-meta" id="challengeMeta"></div>
+    <div class="challenge-tabs">
+      <button class="tab active" data-ctab="drag">Drag & Drop</button>
+      <button class="tab" data-ctab="urut">Mengurutkan</button>
+      <button class="tab" data-ctab="kelompok">Mengelompokkan</button>
+      <button class="tab" data-ctab="cocok">Mencocokkan</button>
+<button class="tab" data-ctab="kuis">Kuis</button>
+    </div>
+    <div id="challengeContent" style="flex:1;overflow-y:auto;"></div>
+  </section>
+
+</div>
+
+<div class="drag-ghost" id="dragGhost" aria-hidden="true"></div>
+<div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   POSTER CONFIG - dengan LABEL & SIDE
+   ============================================================ */
+const POSTER_CONFIG = {
+  image: 'poster-bumi.png',
+  hotspots: [
+    { layer: 0, x: 75.2, y: 11.8, side: 'right', color: '#C68642', label: 'Kerak Bumi' },
+    { layer: 1, x: 69.0, y: 19.3, side: 'right', color: '#FF8C42', label: 'Mantel' },
+    { layer: 2, x: 61.3, y: 32.7, side: 'right', color: '#FF4E3A', label: 'Inti Luar' },
+    { layer: 3, x: 54.1, y: 45.1, side: 'right', color: '#E8B21E', label: 'Inti Dalam' }
+  ]
+};
+
+/* ============================================================
+   1. MASKOT MOLIE (SVG)
+   ============================================================ */
+function molieSVG(size){
+  return `
+  <svg class="molie" viewBox="0 0 200 210" width="${size}" height="${size*1.05}">
+    <ellipse cx="100" cy="196" rx="54" ry="10" fill="rgba(0,0,0,.10)"/>
+    <ellipse cx="78" cy="180" rx="17" ry="11" fill="#8B5E34"/>
+    <ellipse cx="122" cy="180" rx="17" ry="11" fill="#8B5E34"/>
+    <ellipse cx="100" cy="140" rx="50" ry="44" fill="#A9714B"/>
+    <ellipse cx="100" cy="148" rx="31" ry="29" fill="#E8C39E"/>
+    <circle cx="56" cy="74" r="19" fill="#A9714B"/>
+    <circle cx="56" cy="74" r="10" fill="#F4B6A0"/>
+    <circle cx="144" cy="74" r="19" fill="#A9714B"/>
+    <circle cx="144" cy="74" r="10" fill="#F4B6A0"/>
+    <circle cx="100" cy="92" r="47" fill="#A9714B"/>
+    <circle cx="66" cy="104" r="11" fill="#FF9EB5" opacity=".9"/>
+    <circle cx="134" cy="104" r="11" fill="#FF9EB5" opacity=".9"/>
+    <ellipse cx="100" cy="118" rx="27" ry="18" fill="#E8C39E"/>
+    <ellipse cx="100" cy="107" rx="8" ry="6" fill="#4A2C00"/>
+    <path d="M100 113 q-10 13 -19 5" stroke="#4A2C00" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M100 113 q10 13 19 5" stroke="#4A2C00" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <circle cx="82" cy="86" r="13" fill="#fff"/>
+    <circle cx="118" cy="86" r="13" fill="#fff"/>
+    <circle cx="84" cy="88" r="6.2" fill="#2A1A00"/>
+    <circle cx="120" cy="88" r="6.2" fill="#2A1A00"/>
+    <circle cx="86" cy="85.5" r="2.2" fill="#fff"/>
+    <circle cx="122" cy="85.5" r="2.2" fill="#fff"/>
+    <circle cx="82" cy="86" r="16" fill="none" stroke="#4A2C00" stroke-width="3"/>
+    <circle cx="118" cy="86" r="16" fill="none" stroke="#4A2C00" stroke-width="3"/>
+    <path d="M98 86 h4" stroke="#4A2C00" stroke-width="3" stroke-linecap="round"/>
+    <path d="M52 64 a48 42 0 0 1 96 0 z" fill="#FFC93C"/>
+    <rect x="47" y="60" width="106" height="13" rx="6.5" fill="#F2B705"/>
+    <line x1="100" y1="20" x2="100" y2="34" stroke="#F2B705" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="21" r="11" fill="#FFF3B0" opacity=".85"/>
+    <circle cx="100" cy="21" r="5.5" fill="#FFE066"/>
+  </svg>`;
+}
+document.querySelectorAll('[data-molie]').forEach(el=>{
+  el.innerHTML = molieSVG(parseInt(el.dataset.molie,10)||140);
+});
+
+/* Ikon aktivitas dan umpan balik (SVG, tanpa aset luar) */
+function activityIcon(mode, size){
+  const s = size || 44;
+  const open = `<svg viewBox="0 0 64 64" width="${s}" height="${s}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
+  if(mode === 'urut'){
+    return open + `
+      <rect x="9" y="9" width="38" height="11" rx="5.5" fill="#FFD9D6" stroke="#D9564A" stroke-width="2.6"/>
+      <rect x="16" y="26" width="38" height="11" rx="5.5" fill="#FFE7C2" stroke="#D9942F" stroke-width="2.6"/>
+      <rect x="9" y="43" width="38" height="11" rx="5.5" fill="#D9F5E1" stroke="#3E9B63" stroke-width="2.6"/>
+      <text x="13" y="18" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#B33A2E">1</text>
+      <text x="20" y="35" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#A96B12">2</text>
+      <text x="13" y="52" font-family="Segoe UI, sans-serif" font-size="9" font-weight="700" fill="#2D7B4F">3</text>
+    </svg>`;
+  }
+  if(mode === 'kelompok'){
+    return open + `
+      <rect x="6" y="13" width="23" height="38" rx="7" fill="#E7F0FF" stroke="#4A7DD6" stroke-width="2.6"/>
+      <rect x="35" y="13" width="23" height="38" rx="7" fill="#FFF3B0" stroke="#C98A00" stroke-width="2.6"/>
+      <circle cx="17.5" cy="25" r="3.6" fill="#4A7DD6"/>
+      <circle cx="17.5" cy="35" r="3.6" fill="#4A7DD6"/>
+      <circle cx="46.5" cy="25" r="3.6" fill="#C98A00"/>
+      <circle cx="46.5" cy="35" r="3.6" fill="#C98A00"/>
+      <path d="M25 44h14" stroke="#7A5A30" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/>
+    </svg>`;
+  }
+  if(mode === 'lock'){
+    return open + `
+      <rect x="14" y="27" width="36" height="27" rx="8" fill="#FFE066" stroke="#B8860B" stroke-width="3"/>
+      <path d="M22 27v-7a10 10 0 0 1 20 0v7" stroke="#8A6D00" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="32" cy="39" r="4" fill="#8A6D00"/>
+      <path d="M32 41v6" stroke="#8A6D00" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return open + `
+    <rect x="6" y="14" width="26" height="16" rx="5" fill="#fff" stroke="#7A3FC4" stroke-width="2.8"/>
+    <path d="M14 22h10" stroke="#B388EB" stroke-width="3" stroke-linecap="round"/>
+    <path d="M36 49c-4 0-7-3-7-7 0-2 1-4 3-5v-4h8v4c2 1 3 3 3 5 0 4-3 7-7 7Z" fill="#FFD93D" stroke="#C98A00" stroke-width="2.4"/>
+    <path d="M26 30l9 8" stroke="#7A3FC4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M35 30l-1 9" stroke="#7A3FC4" stroke-width="3" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function feedbackIcon(ok){
+  if(ok){
+    return `<span class="fb-ico"><svg viewBox="0 0 40 40" width="30" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <circle cx="20" cy="20" r="17" fill="#D9F5E1" stroke="#2D7B4F" stroke-width="2.4"/>
+      <path d="M12 20.5l5.5 5.5L28 14" fill="none" stroke="#2D7B4F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg></span>`;
+  }
+  return `<span class="fb-ico"><svg viewBox="0 0 40 40" width="30" height="30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="20" cy="20" r="17" fill="#FFE7D6" stroke="#C0562E" stroke-width="2.4"/>
+    <path d="M20 11v11" stroke="#C0562E" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="20" cy="28.5" r="2.4" fill="#C0562E"/>
+  </svg></span>`;
+}
+
+/* ============================================================
+   2. SUARA
+   ============================================================ */
+let actx=null;
+function AC(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function tone(freq, dur=.15, type='sine', vol=.18, delay=0){
+  if(!state.sound) return;
+  const c=AC(); if(!c) return;
+  const t=c.currentTime+delay;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type; o.frequency.setValueAtTime(freq,t);
+  g.gain.setValueAtTime(0,t);
+  g.gain.linearRampToValueAtTime(vol,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t+dur+.02);
+}
+const sfx = {
+  pop(){ tone(620,.08,'square',.12); tone(920,.08,'square',.08,.05); },
+  ding(){ tone(880,.14,'sine',.2); tone(1320,.18,'sine',.14,.09); tone(1760,.2,'sine',.09,.18); },
+  boing(){ tone(300,.18,'triangle',.16); tone(200,.2,'triangle',.12,.1); },
+  twinkle(){ [1046,1318,1568,2093].forEach((f,i)=>tone(f,.16,'sine',.13,i*.06)); },
+  whoosh(){ tone(500,.3,'sawtooth',.07); tone(180,.35,'sawtooth',.06,.08); },
+  win(){ [523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.18)); }
+};
+
+let cachedVoices = [];
+function loadVoices(){
+  try{ cachedVoices = speechSynthesis.getVoices(); }catch(e){ cachedVoices=[]; }
+}
+if(typeof speechSynthesis !== 'undefined'){
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickIndonesianVoice(){
+  if(!cachedVoices.length) loadVoices();
+  let v = cachedVoices.find(v=>v.lang === 'id-ID');
+  if(!v) v = cachedVoices.find(v=>v.lang && v.lang.toLowerCase().startsWith('id'));
+  if(!v) v = cachedVoices.find(v=>v.name && /indonesia|bahasa/i.test(v.name));
+  return v || null;
+}
+
+function speak(text){
+  if(!state.voice || !state.sound) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='id-ID'; u.rate=.95; u.pitch=1.35;
+    const v = pickIndonesianVoice();
+    if(v) u.voice = v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ============================================================
+   3. STATE
+   ============================================================ */
+function cleanField(value, max){
+  return String(value || '')
+    .replace(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/g, '')
+    .replace(/[^A-Za-zÀ-ÿ0-9 .,'-]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+const STORE_KEY='molie-bumi-v1';
+const SCORE_ENDPOINT='https://script.google.com/macros/s/AKfycbxCqm6Yl_5enBE5AZdyG7acGEhQTJCuqlxPm7d8D5yYJCcvh5OLvwEeTIb2_sTIR--2/exec';
+const PENDING_KEY='molie-bumi-pending-v1';
+const state = {
+  levelStars:[0,0,0],
+  visitedPoster:[],
+  studentName:'',
+  studentClass:'',
+  records:[],
+  sound:true, music:true, voice:true,
+  load(){
+    try{
+      const s=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
+      Object.assign(this,s);
+      if(!Array.isArray(this.levelStars)) this.levelStars=[0,0,0];
+      if(this.levelStars.length > 3) this.levelStars = this.levelStars.slice(0,3);
+      while(this.levelStars.length < 3) this.levelStars.push(0);
+      this.levelStars = this.levelStars.map(v=>Math.max(0, Math.min(3, Number(v)||0)));
+      if(!Array.isArray(this.visitedPoster)) this.visitedPoster=[];
+      this.studentName=cleanField(this.studentName,40);
+      this.studentClass=cleanField(this.studentClass,20);
+      this.records=Array.isArray(this.records) ? this.records.filter(r=>r && typeof r==='object').slice(-100).map(r=>{
+        if(r.bintang === undefined && r.bintangKuis !== undefined) r.bintang = r.bintangKuis;
+        if(r.salah === undefined && r.salahKuis !== undefined) r.salah = r.salahKuis;
+        if(!r.aktivitas && r.tantangan) r.aktivitas = r.tantangan;
+        return r;
+      }) : [];
+    }catch(e){}
+  },
+  save(){
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      levelStars:this.levelStars,
+      visitedPoster:this.visitedPoster,
+      studentName:this.studentName,
+      studentClass:this.studentClass,
+      records:this.records.slice(-100),
+      sound:this.sound, music:this.music, voice:this.voice
+    }));
+  },
+  get totalStars(){ return this.levelStars.reduce((a,b)=>a+b,0); },
+  get points(){ return this.totalStars*10; }
+};
+state.load();
+// Integrasi portal: terima nama/userId dari parent/URL
+let portalQuizQuestions = [];
+try {
+  const params = new URLSearchParams(window.location.search);
+  const portalName = cleanField(params.get('name') || '', 40);
+  const portalUserId = cleanField(params.get('userId') || '', 80);
+  if (portalName) { state.studentName = portalName; }
+  if (portalUserId) { state.portalUserId = portalUserId; }
+  if (portalName) { state.save(); }
+  window.addEventListener('message', function(ev){
+    const d = ev && ev.data;
+    if (!d || d.type !== 'PORTAL_USER') return;
+    if (d.name) { state.studentName = cleanField(d.name, 40); state.save(); }
+    if (d.userId) { state.portalUserId = cleanField(d.userId, 80); }
+  });
+  window.addEventListener('message', function(ev){
+    const d = ev && ev.data;
+    if (!d || d.type !== 'PORTAL_QUIZ_QUESTIONS') return;
+    if (!Array.isArray(d.questions)) return;
+    portalQuizQuestions = d.questions.filter(function(q){
+      return q && q.q && Array.isArray(q.opts) && q.opts.length >= 2;
+    }).slice(0, 20);
+    if (typeof challengeState !== 'undefined' && challengeState.mode === 'kuis') {
+      renderChallenge('kuis');
+    }
+  });
+} catch(e) {}
+
+const EXPORT_COLUMNS = [
+  ['waktu','Waktu'],
+  ['nama','Nama Siswa'],
+  ['kelas','Kelas'],
+  ['level','Level'],
+  ['levelNama','Nama Level'],
+  ['aktivitas','Aktivitas'],
+  ['bintang','Bintang'],
+  ['salah','Jumlah Salah'],
+  ['nyawa','Sisa Nyawa'],
+  ['kombo','Kombo Terbaik'],
+  ['skor','Skor'],
+  ['benar','Langkah Benar']
+];
+
+function csvCell(value){
+  const s=String(value === undefined || value === null ? '' : value);
+  return /[",\r\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+
+function exportRecords(){
+  if(!state.records.length){
+    toast('Belum ada nilai untuk diekspor.','fail');
+    return;
+  }
+  const head=EXPORT_COLUMNS.map(col=>csvCell(col[1])).join(',');
+  const rows=state.records.map(rec=>EXPORT_COLUMNS.map(col=>csvCell(rec[col[0]])).join(','));
+  const csv='\uFEFF'+[head].concat(rows).join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='nilai-lapisan-bumi-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  toast('Nilai berhasil diekspor.','ok');
+  sfx.ding();
+}
+
+/* ============================================================
+   KONEKSI NILAI KE SPREADSHEET (GOOGLE APPS SCRIPT)
+   ============================================================ */
+function newRecordId(){
+  if(window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return 'r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+}
+
+function recordPayload(rec){
+  if(!rec.id) rec.id = newRecordId();
+  return {
+    id: rec.id,
+    waktu: rec.waktu || new Date().toISOString(),
+    nama: rec.nama || state.studentName || 'Tanpa Nama',
+    kelas: rec.kelas || state.studentClass || '-',
+    level: Number(rec.level) || 0,
+    levelNama: rec.levelNama || '',
+    aktivitas: rec.aktivitas || '',
+    bintang: Number(rec.bintang) || 0,
+    salah: Number(rec.salah) || 0,
+    nyawa: Number(rec.nyawa) || 0,
+    kombo: Number(rec.kombo) || 0,
+    skor: Number(rec.skor) || 0,
+    benar: Number(rec.benar) || 0
+  };
+}
+
+function pendingScores(){
+  try{
+    const list = JSON.parse(localStorage.getItem(PENDING_KEY)||'[]');
+    return Array.isArray(list) ? list.filter(p=>p && p.id) : [];
+  }catch(e){ return []; }
+}
+function savePendingScores(list){
+  try{ localStorage.setItem(PENDING_KEY, JSON.stringify(list.slice(-200))); }catch(e){}
+}
+function queueScore(rec){
+  const payload = recordPayload(rec);
+  const list = pendingScores();
+  if(!list.some(p=>p.id===payload.id)){ list.push(payload); savePendingScores(list); }
+  return payload;
+}
+function dequeueScore(id){
+  savePendingScores(pendingScores().filter(p=>p.id!==id));
+}
+
+function setSyncStatus(msg, tone){
+  const el = document.getElementById('syncStatus');
+  if(!el) return;
+  el.textContent = msg;
+  el.style.color = tone === 'ok' ? '#2E8B57' : tone === 'fail' ? '#C0392B' : '#8A6A3A';
+}
+
+async function postScore(payload){
+  const options = {
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=UTF-8'},
+    body: JSON.stringify(payload),
+    redirect:'follow',
+    cache:'no-store'
+  };
+  try{
+    const res = await fetch(SCORE_ENDPOINT, options);
+    let data = null;
+    try{ data = await res.json(); }catch(e){}
+    if(data && data.ok) return {ok:true};
+    return {ok:false, error:(data && data.error) || ('HTTP '+res.status)};
+  }catch(e){
+    // Cadangan: kirim tanpa mode CORS. Id unik di server mencegah baris ganda.
+    try{
+      await fetch(SCORE_ENDPOINT, Object.assign({}, options, {mode:'no-cors'}));
+      return {ok:true, opaque:true};
+    }catch(e2){
+      return {ok:false, error:'Tidak dapat terhubung ke server nilai.'};
+    }
+  }
+}
+
+async function sendScore(rec, silent){
+  const payload = queueScore(rec);
+  try { window.parent && window.parent.postMessage({ type: 'PETUALANGAN_BUMI_SCORE', payload: payload }, '*'); } catch(e) {}
+  if(!silent) setSyncStatus('Mengirim nilai...','info');
+  const result = await postScore(payload);
+  if(result.ok){
+    dequeueScore(payload.id);
+    if(!silent){
+      setSyncStatus('Nilai terkirim ke Spreadsheet.','ok');
+      toast('Nilai terkirim ke Spreadsheet.','ok');
+    }else{
+      setSyncStatus('Nilai '+(payload.nama||'siswa')+' terkirim otomatis ke Spreadsheet.','ok');
+    }
+  }else if(!silent){
+    setSyncStatus('Gagal mengirim: '+result.error,'fail');
+    toast('Nilai belum terkirim. Akan dicoba lagi.','fail');
+  }else{
+    setSyncStatus('Nilai tersimpan dan akan dikirim ulang saat online.','fail');
+  }
+  return result;
+}
+
+async function flushPendingScores(){
+  const list = pendingScores();
+  if(!list.length){ setSyncStatus('Semua nilai sudah terkirim.','ok'); return 0; }
+  setSyncStatus('Mengirim '+list.length+' nilai tertunda...','info');
+  let sent = 0;
+  for(const payload of list){
+    const result = await postScore(payload);
+    if(result.ok){ dequeueScore(payload.id); sent++; }
+  }
+  const left = pendingScores().length;
+  setSyncStatus(sent ? ('Terkirim '+sent+'. Sisa '+left+'.') : 'Belum bisa terhubung. Coba lagi nanti.', sent ? 'ok' : 'fail');
+  return sent;
+}
+
+async function sendAllRecords(){
+  if(!state.records.length){ toast('Belum ada nilai untuk dikirim.','fail'); return; }
+  setSyncStatus('Mengirim '+state.records.length+' nilai...','info');
+  let sent = 0;
+  for(const rec of state.records){
+    const payload = queueScore(rec);
+    const result = await postScore(payload);
+    if(result.ok){ dequeueScore(payload.id); sent++; }
+  }
+  state.save();
+  const left = pendingScores().length;
+  setSyncStatus('Terkirim '+sent+' dari '+state.records.length+'. Sisa '+left+'.', sent ? 'ok' : 'fail');
+  if(sent) toast(sent+' nilai terkirim ke Spreadsheet.','ok');
+  else toast('Nilai belum terkirim. Periksa koneksi.','fail');
+}
+
+/* ============================================================
+   MODAL KONFIRMASI
+   ============================================================ */
+function showConfirm(msg, onYes){
+  const modal = document.createElement('div');
+  modal.className = 'modal-back';
+  modal.innerHTML = `
+    <div class="modal" style="max-width:400px;text-align:center;">
+      <p style="font-size:1.05rem;font-weight:600;margin:0 0 16px;">${msg}</p>
+      <div class="row" style="justify-content:center;">
+        <button class="btn btn-ghost" id="mcNo">Batal</button>
+        <button class="btn btn-primary" id="mcYes">Ya</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  const close = ()=>{ document.removeEventListener('keydown', onKey); modal.remove(); };
+  const onKey = e=>{ if(e.key==='Escape') close(); };
+  modal.addEventListener('click', e=>{ if(e.target===modal) close(); });
+  document.addEventListener('keydown', onKey);
+  document.getElementById('mcNo').onclick = close;
+  document.getElementById('mcYes').onclick = ()=>{ close(); if(onYes) onYes(); };
+}
+
+/* ============================================================
+   4. DATA LEVEL
+   ============================================================ */
+const LAYER_COLORS = ['🟫','🟧','🟥','🟡'];
+
+const LAYER_SVG = {
+  '🟫': '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7BC96F"/><stop offset="40%" stop-color="#C68642"/><stop offset="100%" stop-color="#8B5E34"/></linearGradient></defs><rect width="80" height="80" rx="12" fill="url(#g1)"/><path d="M0 28 Q20 22 40 28 T80 28 L80 80 L0 80Z" fill="#A0522D" opacity=".6"/><circle cx="20" cy="50" r="6" fill="#6B4226"/><circle cx="55" cy="62" r="8" fill="#6B4226"/><path d="M30 30 Q32 38 28 42" stroke="#8B5E34" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="15" cy="18" r="3" fill="#FF9EB5"/><circle cx="60" cy="15" r="2" fill="#FFF3B0"/></svg>',
+  '🟧': '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g2" cx="50%" cy="60%" r="60%"><stop offset="0%" stop-color="#FFD93D"/><stop offset="60%" stop-color="#FF8C42"/><stop offset="100%" stop-color="#C68642"/></radialGradient></defs><rect width="80" height="80" rx="12" fill="#C68642"/><circle cx="40" cy="46" r="26" fill="url(#g2)"/><path d="M20 60 Q40 50 60 60" stroke="#FF4E3A" stroke-width="3" fill="none"/><path d="M25 40 Q40 30 55 40" stroke="#FFAE73" stroke-width="2" fill="none"/><circle cx="40" cy="18" r="6" fill="#FF4E3A"/><path d="M40 12 L40 4" stroke="#FFD93D" stroke-width="2"/></svg>',
+  '🟥': '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g3" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FF7F70"/><stop offset="70%" stop-color="#FF4E3A"/><stop offset="100%" stop-color="#C68642"/></radialGradient></defs><rect width="80" height="80" rx="12" fill="#C68642"/><circle cx="40" cy="40" r="28" fill="url(#g3)"/><ellipse cx="40" cy="40" rx="28" ry="8" fill="none" stroke="#FFD93D" stroke-width="1.5" opacity=".7"/><ellipse cx="40" cy="40" rx="8" ry="28" fill="none" stroke="#FFD93D" stroke-width="1.5" opacity=".7"/><circle cx="40" cy="40" r="6" fill="#FFD93D"/><path d="M12 40 Q8 30 12 20" stroke="#FFD93D" stroke-width="1.5" fill="none" opacity=".6"/><path d="M68 40 Q72 50 68 60" stroke="#FFD93D" stroke-width="1.5" fill="none" opacity=".6"/></svg>',
+  '🟡': '<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g4" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFF3B0"/><stop offset="50%" stop-color="#FFD93D"/><stop offset="100%" stop-color="#E8B21E"/></radialGradient></defs><rect width="80" height="80" rx="12" fill="#FF4E3A"/><circle cx="40" cy="40" r="26" fill="url(#g4)"/><circle cx="40" cy="40" r="26" fill="none" stroke="#FF8C42" stroke-width="3"/><circle cx="32" cy="32" r="3" fill="#FFF" opacity=".6"/><circle cx="50" cy="46" r="2" fill="#FFF" opacity=".5"/><path d="M40 14 L40 8" stroke="#FF4E3A" stroke-width="2"/><circle cx="40" cy="6" r="3" fill="#FF4E3A"/></svg>'
+};
+
+const LAYERS = [
+  {
+    id:0, name:'Kerak Bumi', sub:'Rumah si Cacing', color:'#C68642', color2:'#E0A15F',
+    emoji:'🪱', badge:'Penjelajah Pemula',
+    theory:{
+      title:'Kerak Bumi',
+      desc:'Hai! Aku Molie! Ini kerak bumi, lapisan paling luar dan paling tipis. Di sinilah kita tinggal, ada tanah, gunung, laut, dan semua makhluk hidup! Kerak bumi dibagi menjadi dua jenis: Kerak Benua (membentuk daratan, pegunungan, dataran tinggi) dan Kerak Samudra (berada di bawah lautan).',
+      fact:'Kerak benua memiliki ketebalan 30-70 km, tersusun dari batuan granit, dan massa jenisnya lebih rendah dari kerak samudra. Kerak samudra lebih tipis dan lebih padat.'
+    },
+    questions:[
+      { q:'Kerak bumi dibagi menjadi dua jenis. Jenis kerak yang membentuk daratan, pegunungan, dan dataran tinggi adalah…',
+        opts:[{e:'🟫',t:'Kerak Benua'},{e:'🟧',t:'Kerak Samudra'},{e:'🟥',t:'Mantel'},{e:'🟡',t:'Inti Luar'}], a:0 },
+      { q:'Ketebalan kerak benua sekitar…',
+        opts:[{e:'🟫',t:'10 - 20 km'},{e:'🟧',t:'30 - 70 km'},{e:'🟥',t:'100 - 200 km'},{e:'🟡',t:'500 km'}], a:1 },
+      { q:'Kerak benua tersusun dari batuan…',
+        opts:[{e:'🟫',t:'Granit'},{e:'🟧',t:'Magma'},{e:'🟥',t:'Logam cair'},{e:'🟡',t:'Es'}], a:0 },
+      { q:'Kerak samudra berada di bawah…',
+        opts:[{e:'🟫',t:'Lautan dan samudra'},{e:'🟧',t:'Pegunungan'},{e:'🟥',t:'Dataran tinggi'},{e:'🟡',t:'Hutan'}], a:0 }
+    ]
+  },
+  {
+    id:1, name:'Mantel', sub:'Lautan Api', color:'#FF8C42', color2:'#FFAE73',
+    emoji:'🌋', badge:'Sahabat Magma',
+    theory:{
+      title:'Mantel Bumi',
+      desc:'Wah, panas! Ini mantel bumi. Di bawah kerak ada lapisan batu panas yang mengalir pelan-pelan seperti karamel. Magma bergerak di sini dan bisa keluar lewat gunung berapi! Mantel adalah lapisan paling tebal, sekitar 2.900 km, dan terletak tepat di bawah kerak serta di atas inti luar.',
+      fact:'Suhu mantel mencapai 4.000°C. Tersusun dari batuan kaya magnesium dan besi. Di dalam mantel terjadi arus konveksi yang menggerakkan lempeng tektonik.'
+    },
+    questions:[
+      { q:'Mantel bumi adalah lapisan yang terletak tepat di bawah…',
+        opts:[{e:'🟧',t:'Kerak bumi'},{e:'🟥',t:'Inti luar'},{e:'🟡',t:'Inti dalam'},{e:'☁️',t:'Awan'}], a:0 },
+      { q:'Ketebalan mantel bumi sekitar…',
+        opts:[{e:'🟧',t:'100 km'},{e:'🟥',t:'1.000 km'},{e:'🟡',t:'2.900 km'},{e:'🟫',t:'5.000 km'}], a:2 },
+      { q:'Suhu di mantel bumi bisa mencapai…',
+        opts:[{e:'🟧',t:'1.000°C'},{e:'🟥',t:'4.000°C'},{e:'🟡',t:'6.000°C'},{e:'🟫',t:'10.000°C'}], a:1 },
+      { q:'Apa yang menyebabkan lempeng tektonik bergerak?',
+        opts:[{e:'🟧',t:'Arus konveksi'},{e:'🟥',t:'Angin'},{e:'🟡',t:'Hujan'},{e:'🟫',t:'Gravitasi'}], a:0 },
+      { q:'Mantel bumi tersusun dari batuan kaya…',
+        opts:[{e:'🟧',t:'Magnesium dan besi'},{e:'🟥',t:'Granit'},{e:'🟡',t:'Es'},{e:'🟫',t:'Pasir'}], a:0 }
+    ]
+  },
+  {
+    id:2, name:'Inti Luar', sub:'Logam Cair', color:'#FF4E3A', color2:'#FF7F70',
+    emoji:'🧲', badge:'Ahli Magnet',
+    theory:{
+      title:'Inti Luar',
+      desc:'Kita makin dalam! Ini inti luar bumi. Terbuat dari besi dan nikel yang cair. Gerakannya menciptakan medan magnet bumi yang melindungi kita dari angin matahari! Inti luar memiliki suhu sangat tinggi sehingga logam penyusunnya cair dan terus bergerak.',
+      fact:'Pergerakan logam cair di inti luar berperan penting dalam pembentukan medan magnet Bumi yang melindungi dari partikel bermuatan Matahari.'
+    },
+    questions:[
+      { q:'Lapisan yang berada di bawah mantel bumi disebut…',
+        opts:[{e:'🟥',t:'Inti Luar'},{e:'🟫',t:'Kerak'},{e:'🟡',t:'Inti Dalam'},{e:'🌱',t:'Rumput'}], a:0 },
+      { q:'Inti luar bumi berwujud…',
+        opts:[{e:'🟥',t:'Cair'},{e:'🟫',t:'Padat'},{e:'🟡',t:'Gas'},{e:'🟧',t:'Plasma'}], a:0 },
+      { q:'Inti luar bumi tersusun terutama dari…',
+        opts:[{e:'🟥',t:'Besi dan nikel'},{e:'🟫',t:'Granit'},{e:'🟡',t:'Pasir'},{e:'🟧',t:'Air'}], a:0 },
+      { q:'Medan magnet bumi terbentuk karena…',
+        opts:[{e:'🟥',t:'Pergerakan logam cair di inti luar'},{e:'🟫',t:'Angin di permukaan'},{e:'🟡',t:'Hujan'},{e:'🟧',t:'Rotasi bumi saja'}], a:0 },
+      { q:'Medan magnet bumi berfungsi untuk…',
+        opts:[{e:'🟥',t:'Melindungi dari partikel Matahari'},{e:'🟫',t:'Membuat cuaca'},{e:'🟡',t:'Menumbuhkan tanaman'},{e:'🟧',t:'Mengatur pasang surut'}], a:0 }
+    ]
+  },
+  {
+    id:3, name:'Inti Dalam', sub:'Bola Emas Super Panas', color:'#E8B21E', color2:'#FFD93D',
+    emoji:'⚡', badge:'Master Bumi',
+    theory:{
+      title:'Inti Dalam',
+      desc:'Yeay! Kita sampai di pusat bumi! Ini inti dalam, bola padat yang super panas, terbuat dari besi dan nikel. Ini titik paling panas di bumi! Inti dalam merupakan bagian pusat Bumi yang memiliki suhu dan tekanan sangat tinggi. Lapisan ini menyimpan energi panas dari bagian terdalam Bumi dan berperan dalam dinamika bagian dalam Bumi bersama inti luar.',
+      fact:'Walaupun memiliki suhu yang sangat panas, inti dalam Bumi tetap berbentuk padat. Hal ini terjadi karena tekanan di bagian pusat Bumi sangat besar sehingga besi dan nikel tetap berada dalam keadaan padat. Bumi memiliki empat lapisan utama yang tersusun dari bagian paling luar hingga bagian paling dalam: Kerak Bumi (batuan padat, tempat kehidupan), Mantel Bumi (paling tebal, batuan panas bergerak), Inti Luar (logam cair besi/nikel, medan magnet), dan Inti Dalam (besi/nikel padat akibat tekanan besar).'
+    },
+    questions:[
+      { q:'Lapisan paling dalam bumi adalah…',
+        opts:[{e:'🟡',t:'Inti Dalam'},{e:'🟧',t:'Mantel'},{e:'🟫',t:'Kerak'},{e:'🟥',t:'Inti Luar'}], a:0 },
+      { q:'Inti dalam bumi berwujud…',
+        opts:[{e:'🟡',t:'Padat'},{e:'🟥',t:'Cair'},{e:'🟧',t:'Gas'},{e:'🟫',t:'Plasma'}], a:0 },
+      { q:'Mengapa inti dalam tetap padat meskipun sangat panas?',
+        opts:[{e:'🟡',t:'Karena tekanan sangat besar'},{e:'🟥',t:'Karena suhu rendah'},{e:'🟧',t:'Karena terbuat dari es'},{e:'🟫',t:'Karena dingin'}], a:0 },
+      { q:'Suhu inti dalam sekitar…',
+        opts:[{e:'🟡',t:'5.000 - 6.000°C'},{e:'🟥',t:'1.000°C'},{e:'🟧',t:'3.000°C'},{e:'🟫',t:'10.000°C'}], a:0 },
+      { q:'Inti dalam tersusun terutama dari…',
+        opts:[{e:'🟡',t:'Besi dan nikel'},{e:'🟥',t:'Granit'},{e:'🟧',t:'Pasir'},{e:'🟫',t:'Air'}], a:0 },
+      { q:'Bumi tersusun dari berapa lapisan utama?',
+        opts:[{e:'🟡',t:'4 lapisan'},{e:'🟥',t:'2 lapisan'},{e:'🟧',t:'3 lapisan'},{e:'🟫',t:'5 lapisan'}], a:0 },
+      { q:'Urutan lapisan bumi dari luar ke dalam adalah…',
+        opts:[{e:'🟡',t:'Kerak → Mantel → Inti Luar → Inti Dalam'},
+              {e:'🟥',t:'Mantel → Kerak → Inti Dalam → Inti Luar'},
+              {e:'🟧',t:'Inti Dalam → Inti Luar → Mantel → Kerak'},
+              {e:'🟫',t:'Kerak → Inti Luar → Mantel → Inti Dalam'}], a:0 }
+    ]
+  }
+];
+
+const LEVELS = [
+  {
+    id:0, name:'Level 1: Drag and Drop', short:'Seret Lapisan', sub:'Seret nama lapisan ke petunjuk yang tepat',
+    color:'#9B5DE5', color2:'#B388EB', mode:'drag', badge:'Penjelajah Pemula',
+    desc:'Tarik atau ketuk nama lapisan, lalu jatuhkan pada petunjuk yang sesuai.'
+  },
+  {
+    id:1, name:'Level 2: Mengurutkan', short:'Urutkan Lapisan', sub:'Susun lapisan dari luar ke dalam',
+    color:'#FF8C42', color2:'#FFAE73', mode:'urut', badge:'Sahabat Magma',
+    desc:'Letakkan lapisan bumi pada slot 1 sampai 4, mulai dari yang paling luar.'
+  },
+  {
+    id:2, name:'Level 3: Mengelompokkan', short:'Kelompokkan Bahan', sub:'Pisahkan bahan batuan dan logam',
+    color:'#FF4E3A', color2:'#FF7F70', mode:'kelompok', badge:'Ahli Bumi',
+    desc:'Masukkan setiap lapisan ke kelompok batuan atau logam yang tepat.'
+  }
+];
+
+const QUIZ_LEVELS = [
+  { id:0, name:'Level 1: Mudah', sub:'Pengenalan Lapisan', color:'#9B5DE5', color2:'#B388EB', emoji:'🌍', badge:'Penjelajah Pemula',
+    questions:[
+      { layer:0, q:'Lapisan paling luar bumi, tempat kita tinggal, disebut…', opts:[{e:'🟫',t:'Kerak Bumi'},{e:'🟧',t:'Mantel'},{e:'🟥',t:'Inti Luar'},{e:'🟡',t:'Inti Dalam'}], a:0 },
+      { layer:0, q:'Kerak bumi dibagi menjadi dua jenis. Yang membentuk daratan adalah…', opts:[{e:'🟫',t:'Kerak Benua'},{e:'🟧',t:'Kerak Samudra'}], a:0 },
+      { layer:1, q:'Lapisan yang ada tepat di bawah kerak bumi disebut…', opts:[{e:'🟧',t:'Mantel'},{e:'🟥',t:'Inti Luar'},{e:'🟡',t:'Inti Dalam'}], a:0 },
+      { layer:2, q:'Inti luar bumi berwujud…', opts:[{e:'🟥',t:'Cair'},{e:'🟡',t:'Padat'},{e:'🟧',t:'Gas'}], a:0 },
+      { layer:3, q:'Lapisan paling dalam bumi adalah…', opts:[{e:'🟡',t:'Inti Dalam'},{e:'🟥',t:'Inti Luar'},{e:'🟧',t:'Mantel'}], a:0 }
+    ]
+  }
+];
+
+/* ============================================================
+   5. NAVIGASI
+   ============================================================ */
+const screens = ['menu','poster','map','game','reward','profile','settings','challenge'];
+function go(name){
+  screens.forEach(s=>document.getElementById('screen-'+s).classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.screen').forEach(s=>s.scrollTop=0);
+  if(name==='menu'){ renderMenuStars(); syncMenuForm(); }
+  if(name==='map') renderMap();
+  if(name==='profile') renderProfile();
+  sfx.pop();
+}
+document.querySelectorAll('[data-nav]').forEach(b=>{
+  b.addEventListener('click',()=>go(b.dataset.nav));
+});
+
+/* ============================================================
+   6. MENU
+   ============================================================ */
+function renderMenuStars(){
+  document.querySelector('#menuStars span').textContent = state.totalStars;
+}
+const playName = document.getElementById('playName');
+const playClass = document.getElementById('playClass');
+const nameHint = document.getElementById('nameHint');
+let guideShown = false;
+
+function syncStartState(){
+  if(!playName) return;
+  const ok = cleanField(playName.value,40).length >= 2;
+  document.getElementById('btnStart').disabled = !ok;
+  nameHint.textContent = ok ? 'Siap! Tekan Mulai Petualangan.' : 'Isi nama dulu ya, baru tombol Mulai bisa dipakai.';
+  nameHint.classList.toggle('ok', ok);
+}
+
+function syncMenuForm(){
+  if(!playName) return;
+  playName.value = state.studentName || '';
+  playClass.value = state.studentClass || '';
+  syncStartState();
+}
+
+playName.addEventListener('input', ()=>{
+  const name = cleanField(playName.value,40);
+  if(name.length >= 2){ state.studentName=name; state.save(); }
+  syncStartState();
+});
+playClass.addEventListener('input', ()=>{
+  state.studentClass=cleanField(playClass.value,20);
+  state.save();
+});
+playName.addEventListener('blur', ()=>{
+  playName.value = cleanField(playName.value,40);
+  syncStartState();
+});
+playClass.addEventListener('blur', ()=>{
+  playClass.value = cleanField(playClass.value,20);
+});
+
+document.getElementById('btnStart').addEventListener('click', ()=>{
+  const name = cleanField(playName.value,40);
+  if(name.length < 2){
+    nameHint.textContent = 'Nama minimal 2 huruf ya, supaya Molie tahu namamu.';
+    nameHint.classList.remove('ok');
+    playName.focus();
+    sfx.boing();
+    return;
+  }
+  state.studentName = name;
+  state.studentClass = cleanField(playClass.value,20);
+  state.save();
+  const begin = ()=>startPoster('menu');
+  if(!guideShown){
+    guideShown = true;
+    showGuide(begin);
+  } else {
+    begin();
+  }
+});
+document.getElementById('btnProfile').addEventListener('click',()=>go('profile'));
+document.getElementById('btnSettings').addEventListener('click',()=>go('settings'));
+document.getElementById('btnGuide').addEventListener('click',()=>{ guideShown=true; showGuide(); });
+document.getElementById('btnChallengeGuide').addEventListener('click',()=>{ guideShown=true; showGuide(); });
+syncMenuForm();
+
+(function(){
+  const bulan=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const d=new Date();
+  document.getElementById('todayDate').textContent=`${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+})();
+
+function syncToggleUI(){
+  document.getElementById('btnSound').classList.toggle('off',!state.sound);
+  document.getElementById('btnMusic').classList.toggle('off',!state.music);
+  document.getElementById('setSound').classList.toggle('on',state.sound);
+  document.getElementById('setMusic').classList.toggle('on',state.music);
+  document.getElementById('setVoice').classList.toggle('on',state.voice);
+}
+document.getElementById('btnSound').addEventListener('click',()=>{ state.sound=!state.sound; state.save(); syncToggleUI(); sfx.pop(); });
+document.getElementById('btnMusic').addEventListener('click',()=>{
+  state.music=!state.music; state.save(); syncToggleUI();
+  if(state.music) startMusic(); else stopMusic();
+  sfx.pop();
+});
+document.getElementById('setSound').addEventListener('click',()=>{ state.sound=!state.sound; state.save(); syncToggleUI(); sfx.pop(); });
+document.getElementById('setMusic').addEventListener('click',()=>{
+  state.music=!state.music; state.save(); syncToggleUI();
+  if(state.music) startMusic(); else stopMusic();
+  sfx.pop();
+});
+document.getElementById('setVoice').addEventListener('click',()=>{ state.voice=!state.voice; state.save(); syncToggleUI(); sfx.pop(); });
+document.getElementById('btnReset').addEventListener('click',()=>{
+  showConfirm('Reset semua progres (bintang, lencana, jelajah poster, dan nilai)?', ()=>{
+    state.levelStars=[0,0,0];
+    state.visitedPoster=[];
+    state.records=[];
+    state.save();
+    renderMenuStars();
+    go('menu');
+  });
+});
+syncToggleUI();
+
+(function(){
+  const nameEl=document.getElementById('studentName');
+  const classEl=document.getElementById('studentClass');
+  nameEl.value=state.studentName;
+  classEl.value=state.studentClass;
+  nameEl.addEventListener('input',()=>{ state.studentName=cleanField(nameEl.value,40); state.save(); });
+  classEl.addEventListener('input',()=>{ state.studentClass=cleanField(classEl.value,20); state.save(); });
+  nameEl.addEventListener('blur',()=>{ nameEl.value=state.studentName; });
+  classEl.addEventListener('blur',()=>{ classEl.value=state.studentClass; });
+  document.getElementById('btnExport').addEventListener('click',exportRecords);
+  document.getElementById('btnKirim').addEventListener('click',sendAllRecords);
+})();
+
+window.addEventListener('online', ()=>{
+  if(pendingScores().length) flushPendingScores();
+});
+setTimeout(()=>{ if(pendingScores().length) flushPendingScores(); }, 1500);
+
+/* ============================================================
+   7. POSTER TEORI
+   ============================================================ */
+let visitedLayers = new Set();
+let posterSource = 'menu';
+
+function startPoster(source = 'menu'){
+  posterSource = source;
+  visitedLayers = new Set(state.visitedPoster);
+  document.querySelector('#posterChip span').textContent = state.totalStars;
+
+  const img = document.getElementById('posterImg');
+  const fallback = document.getElementById('posterFallback');
+
+  if(POSTER_CONFIG.image && POSTER_CONFIG.image.trim() !== ''){
+    img.src = POSTER_CONFIG.image;
+    img.style.display = 'block';
+    fallback.style.display = 'none';
+    img.onerror = () => {
+      img.style.display = 'none';
+      fallback.style.display = 'block';
+      renderFallbackPoster();
+    };
+  } else {
+    img.style.display = 'none';
+    fallback.style.display = 'block';
+    renderFallbackPoster();
+  }
+
+  const bar = document.getElementById('posterDepthbar');
+  bar.innerHTML = '';
+  LAYERS.forEach((l, idx)=>{
+    const p = document.createElement('span');
+    p.className = 'depth-pill' + (visitedLayers.has(idx) ? ' done' : '');
+    p.dataset.layerIdx = idx;
+    p.textContent = l.name;
+    bar.appendChild(p);
+  });
+
+  renderHotspots();
+
+  document.getElementById('piEmoji').textContent = '🌍';
+  document.getElementById('piTitle').textContent = 'Ayo Jelajahi!';
+  document.getElementById('piDesc').textContent = 'Ketuk titik berwarna di poster untuk mempelajari setiap lapisan bumi.';
+  document.getElementById('piFactCard').style.display = 'none';
+
+  updatePosterProgress();
+  go('poster');
+
+  if(visitedLayers.size >= 4){
+    speak('Poster lapisan bumi. Ketuk titik untuk mengulang pelajaran!');
+  } else {
+    speak('Selamat datang! Ketuk tiap titik berwarna pada poster untuk mengenal lapisan bumi!');
+  }
+}
+
+function renderFallbackPoster(){
+  document.getElementById('posterFallback').innerHTML = `
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bgGlow">
+          <stop offset="0%" stop-color="#FFF8E1"/>
+          <stop offset="100%" stop-color="#F5E6C8"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#bgGlow)" rx="20"/>
+      <g transform="translate(200,200)">
+        <circle r="170" fill="#E8F4FF" opacity=".5"/>
+        <circle r="150" fill="#3B82F6"/>
+        <path d="M-150 -40 Q-90 -60 -60 -20 Q-100 10 -130 40 Q-160 20 -150 -40Z" fill="#4ADE80"/>
+        <path d="M-120 80 Q-60 90 -40 130 Q-80 150 -120 130Z" fill="#4ADE80"/>
+        <path d="M-50 -130 Q-10 -140 10 -110 Q-20 -100 -50 -130Z" fill="#4ADE80"/>
+        <path d="M30 -140 Q80 -130 110 -90 Q60 -70 30 -140Z" fill="#4ADE80"/>
+        <path d="M-150 60 Q-120 100 -60 150 Q-40 180 20 160 Q60 140 80 90 Q100 40 90 -10 Q80 -60 40 -90 Q-20 -120 -80 -90 Q-130 -60 -150 60Z" fill="#4ADE80" opacity=".9"/>
+        <path d="M0 -150 A150 150 0 0 1 0 150 L0 0Z" fill="#B45309"/>
+        <path d="M0 -130 A130 130 0 0 1 0 130 L0 0Z" fill="#EA580C"/>
+        <path d="M0 -70 A70 70 0 0 1 0 70 L0 0Z" fill="#FACC15"/>
+        <path d="M0 -30 A30 30 0 0 1 0 30 L0 0Z" fill="#FEF08A"/>
+        <circle r="5" fill="#FFF3B0"/>
+        <text x="90" y="-120" font-size="20" fill="#B45309" font-weight="700">Kerak</text>
+        <text x="70" y="-30" font-size="18" fill="#EA580C" font-weight="700">Mantel</text>
+        <text x="30" y="30" font-size="16" fill="#DC2626" font-weight="700">Inti Luar</text>
+        <text x="-30" y="10" font-size="14" fill="#D97706" font-weight="700" text-anchor="end">Inti Dalam</text>
+      </g>
+      <text x="200" y="385" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="12" fill="#7A5A30">↑ Ketuk tiap titik untuk belajar!</text>
+    </svg>
+  `;
+}
+
+function renderHotspots(){
+  document.querySelectorAll('.hotspot').forEach(h => h.remove());
+  const wrap = document.getElementById('posterWrap');
+  POSTER_CONFIG.hotspots.forEach((h, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'hotspot' + (visitedLayers.has(h.layer) ? ' visited' : '');
+    btn.type = 'button';
+    btn.style.left = h.x + '%';
+    btn.style.top  = h.y + '%';
+    btn.style.setProperty('--hs-color', h.color || 'var(--gold)');
+    btn.dataset.layer = h.layer;
+    btn.dataset.side = h.side || 'right';
+    btn.setAttribute('aria-label', LAYERS[h.layer].theory.title);
+    btn.innerHTML = `
+      <span class="dot"></span>
+      <span class="line"></span>
+      <span class="label">${h.label || LAYERS[h.layer].name}</span>
+    `;
+    btn.addEventListener('click', () => onHotspotClick(h.layer, btn));
+    wrap.appendChild(btn);
+  });
+}
+
+function onHotspotClick(layerIdx, btn){
+  const isNew = !visitedLayers.has(layerIdx);
+  visitedLayers.add(layerIdx);
+  state.visitedPoster = Array.from(visitedLayers);
+  state.save();
+  btn.classList.add('visited');
+  if(isNew){
+    sfx.ding();
+    setTimeout(()=>sfx.twinkle(), 100);
+    const r = btn.getBoundingClientRect();
+    confettiBurstAt(r.left + r.width/2, r.top + r.height/2, 8);
+  }
+  showLayerInfo(layerIdx);
+  updatePosterProgress();
+}
+
+function showLayerInfo(layerIdx){
+  const lv = LAYERS[layerIdx];
+  document.getElementById('piEmoji').textContent = LAYER_COLORS[layerIdx];
+  document.getElementById('piTitle').textContent = lv.theory.title;
+  document.getElementById('piDesc').textContent = lv.theory.desc;
+  document.getElementById('piFact').textContent = lv.theory.fact;
+  document.getElementById('piFactCard').style.display = 'flex';
+  const info = document.getElementById('posterInfo');
+  info.style.animation = 'none';
+  void info.offsetWidth;
+  info.style.animation = '';
+  speak(lv.theory.desc + ' ' + lv.theory.fact);
+}
+
+function updatePosterProgress(){
+  const count = visitedLayers.size;
+  document.getElementById('ppFill').style.width = (count/4*100)+'%';
+  document.getElementById('ppText').textContent = `${count} / 4`;
+  document.querySelectorAll('#posterDepthbar .depth-pill').forEach((p, idx)=>{
+    if(visitedLayers.has(idx)) p.classList.add('done');
+    else p.classList.remove('done');
+  });
+  const btn = document.getElementById('btnStartFromPoster');
+  if(count >= 4){
+    btn.disabled = false;
+    btn.textContent = posterSource === 'map' ? '← Kembali ke Peta' : '▶ Mulai Petualangan!';
+    if(count === 4 && !btn.dataset.celebrated && posterSource === 'menu'){
+      btn.dataset.celebrated = '1';
+      setTimeout(()=>{
+        speak('Hebat! Kamu sudah menjelajahi semua lapisan bumi. Sekarang kita mulai petualangan!');
+        confettiBurst(25);
+      }, 400);
+    }
+  } else {
+    btn.disabled = true;
+    btn.textContent = `Jelajahi dulu (${count}/4)`;
+    delete btn.dataset.celebrated;
+  }
+}
+
+document.getElementById('btnStartFromPoster').addEventListener('click', ()=>{
+  if(posterSource === 'menu' && visitedLayers.size < 4) return;
+  go('map');
+});
+
+document.getElementById('btnPosterBack').addEventListener('click', ()=>{
+  go(posterSource === 'menu' ? 'menu' : 'map');
+});
+
+/* ============================================================
+   8. MAP
+   ============================================================ */
+function isUnlocked(i){ return i===0 || state.levelStars[i-1]>=1; }
+
+function renderMap(){
+  const wrap=document.getElementById('mapList');
+  wrap.innerHTML='';
+  document.querySelector('#mapStars span').textContent = state.totalStars;
+
+  const greet=document.createElement('div');
+  greet.className='map-greet';
+  greet.innerHTML=`Halo, <strong>${state.studentName || 'Penjelajah'}</strong>! Pilih aktivitasmu.`;
+  wrap.appendChild(greet);
+
+  LEVELS.forEach((lv,i)=>{
+    const unlocked=isUnlocked(i);
+    const stars=state.levelStars[i];
+    const starStr = stars>0 ? '⭐'.repeat(stars)+'☆'.repeat(3-stars) : '☆☆☆';
+    const btn=document.createElement('button');
+    btn.className='level-card'+(unlocked?'':' locked');
+    btn.style.background=`linear-gradient(135deg, ${lv.color2}, ${lv.color})`;
+    btn.style.animationDelay=(i*.08)+'s';
+    btn.innerHTML=`
+      <div class="emoji-badge">${unlocked?activityIcon(lv.mode,44):activityIcon('lock',38)}</div>
+      <div class="lc-text">
+        <div class="lc-num">AKTIVITAS ${i+1}</div>
+        <div class="lc-name">${lv.short}</div>
+        <div class="lc-sub">${lv.sub}</div>
+        <div class="lc-stars">${unlocked?starStr:'Selesaikan aktivitas sebelumnya'}</div>
+      </div>
+      ${unlocked?'<div class="lc-go">Mulai</div>':''}
+    `;
+    if(unlocked) btn.addEventListener('click',()=>startActivity(i));
+    wrap.appendChild(btn);
+  });
+}
+
+document.getElementById('btnReviewPoster').addEventListener('click', ()=>{
+  startPoster('map');
+});
+
+/* ============================================================
+   9. GAMEPLAY — CHALLENGE (drag, urut, kelompok, cocok)
+   ============================================================ */
+const challengeState = { currentLevel: 0, mode: null };
+
+function startActivity(i){
+  const lv = LEVELS[i];
+  if(!lv) return;
+  challengeState.currentLevel = i;
+  challengeState.mode = lv.mode;
+  selectChallengeTab(lv.mode);
+  go('challenge');
+  speak('Ayo mulai ' + lv.short);
+}
+
+function selectChallengeTab(mode){
+  document.querySelectorAll('.challenge-tabs .tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.ctab === mode));
+  challengeState.mode = mode;
+  renderChallenge(mode);
+}
+
+document.querySelectorAll('.challenge-tabs .tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const mode = tab.dataset.ctab;
+    const idx = LEVELS.findIndex(l => l.mode === mode);
+    if(idx >= 0 && !isUnlocked(idx)){
+      toast('Selesaikan aktivitas sebelumnya dulu!', 'fail');
+      sfx.boing();
+      return;
+    }
+    selectChallengeTab(mode);
+    sfx.pop();
+  });
+});
+
+function renderChallenge(mode){
+  const content = document.getElementById('challengeContent');
+  const meta = document.getElementById('challengeMeta');
+  content.innerHTML = ''; meta.innerHTML = '';
+
+  const idx = LEVELS.findIndex(l => l.mode === mode);
+  const lv = idx >= 0 ? LEVELS[idx] : null;
+  document.getElementById('challengeTitle').textContent = mode === 'kuis' ? 'Kuis Petualangan' : (lv ? lv.short : 'Bonus: Mencocokkan');
+
+  if(mode === 'kuis'){
+    meta.innerHTML = '<div class="meta-row"><span class="meta-chip">Soal kuis dari guru</span></div>';
+    buildKuisChallenge(content);
+    return;
+  }
+
+  if(lv){
+    const s = state.levelStars[idx];
+    meta.innerHTML = `<div class="meta-row">
+      <span class="meta-chip">⭐ ${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>
+      <span class="meta-chip">🎯 ${lv.sub}</span></div>`;
+  } else {
+    meta.innerHTML = `<div class="meta-row"><span class="meta-chip">🎁 Aktivitas bonus</span></div>`;
+  }
+
+  if(mode === 'drag') buildDragChallenge(content);
+  else if(mode === 'urut') buildUrutChallenge(content);
+  else if(mode === 'kelompok') buildKelompokChallenge(content);
+  else if(mode === 'cocok') buildCocokChallenge(content);
+}
+
+function buildDragChallenge(container){
+  const items = [
+    {id:0, name:'Kerak Bumi', hint:'Lapisan paling luar tempat kita tinggal, tersusun dari batuan granit (benua) dan basalt (samudra).'},
+    {id:1, name:'Mantel', hint:'Lapisan paling tebal ±2.900 km, batuan panas yang mengalir seperti karamel.'},
+    {id:2, name:'Inti Luar', hint:'Logam cair besi dan nikel. Gerakannya menghasilkan medan magnet Bumi.'},
+    {id:3, name:'Inti Dalam', hint:'Bola padat besi dan nikel di pusat Bumi. Sangat panas, tapi padat karena tekanan besar.'}
+  ];
+  const st = { placed:{}, selected:null };
+  const chips = [...items].sort(()=>Math.random()-0.5);
+
+  container.innerHTML = `
+    <div class="ch-card">
+      <div class="ch-head">
+        <div class="ch-head-ico">${activityIcon('drag',46)}</div>
+        <div class="ch-head-text"><h3 class="ch-title">Seret Lapisan</h3>
+        <p class="ch-desc">Ketuk nama lapisan, lalu ketuk kotak petunjuk yang sesuai. Ketuk kotak terisi untuk mengembalikan.</p></div>
+      </div>
+      <div class="ch-board-desc">📌 Petunjuk lapisan:</div>
+      <div id="chZones"></div>
+      <div class="ch-board-desc" style="margin-top:14px;">🏷️ Nama lapisan:</div>
+      <div class="ch-tray" id="chTray"></div>
+      <div class="ch-actions">
+        <button class="btn btn-ghost" data-ch-reset>🔁 Ulangi</button>
+        <button class="btn btn-green" data-ch-check>✓ Periksa</button>
+      </div>
+      <div class="ch-result" id="chResult" style="display:none;"></div>
+    </div>`;
+
+  const zones = container.querySelector('#chZones');
+  items.forEach(it => {
+    const z = document.createElement('button');
+    z.type = 'button'; z.className = 'ch-zone'; z.dataset.zoneId = it.id;
+    z.innerHTML = `<span class="zlabel">${it.hint}</span>`;
+    z.addEventListener('click', () => {
+      if(st.selected === null){
+        if(st.placed[it.id] !== undefined){
+          const oldId = st.placed[it.id];
+          const oldChip = container.querySelector(`.ch-chip[data-chip-id="${oldId}"]`);
+          if(oldChip){ oldChip.classList.remove('placed'); oldChip.style.opacity=''; }
+          z.classList.remove('filled');
+          z.innerHTML = `<span class="zlabel">${it.hint}</span>`;
+          delete st.placed[it.id];
+          sfx.pop();
+        }
+        return;
+      }
+      if(st.placed[it.id] !== undefined){
+        const oldId = st.placed[it.id];
+        const old = container.querySelector(`.ch-chip[data-chip-id="${oldId}"]`);
+        if(old){ old.classList.remove('placed'); old.style.opacity=''; }
+      }
+      st.placed[it.id] = st.selected;
+      const chipEl = container.querySelector(`.ch-chip[data-chip-id="${st.selected}"]`);
+      z.classList.add('filled');
+      z.innerHTML = `<span class="zlabel">${chipEl.dataset.chipName}</span>`;
+      chipEl.classList.add('placed'); chipEl.classList.remove('selected');
+      chipEl.style.opacity = '.4';
+      st.selected = null; sfx.pop();
+    });
+    zones.appendChild(z);
+  });
+
+  const tray = container.querySelector('#chTray');
+  chips.forEach(it => {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'ch-chip';
+    c.dataset.chipId = it.id; c.dataset.chipName = it.name;
+    c.textContent = it.name;
+    c.addEventListener('click', () => {
+      for(const [zid, cid] of Object.entries(st.placed)){
+        if(Number(cid) === it.id){
+          const zEl = container.querySelector(`.ch-zone[data-zone-id="${zid}"]`);
+          zEl.classList.remove('filled');
+          zEl.innerHTML = `<span class="zlabel">${items[Number(zid)].hint}</span>`;
+          delete st.placed[zid];
+        }
+      }
+      container.querySelectorAll('.ch-chip.selected').forEach(x=>x.classList.remove('selected'));
+      if(st.selected === it.id){ st.selected = null; c.classList.remove('selected'); }
+      else { st.selected = it.id; c.classList.add('selected'); sfx.pop(); }
+    });
+    tray.appendChild(c);
+  });
+
+  container.querySelector('[data-ch-reset]').onclick = () => buildDragChallenge(container);
+  container.querySelector('[data-ch-check]').onclick = () => {
+    if(Object.keys(st.placed).length < 4) return showResult(container, false, 'Isi dulu semua kotak ya!');
+    let ok = 0;
+    for(const [zid, cid] of Object.entries(st.placed)) if(Number(zid)===Number(cid)) ok++;
+    finishChallenge(container, ok===4?3:ok>=3?2:ok>=2?1:0, ok, 4, 'drag');
+  };
+}
+
+/* Kuis dinamis dari portal (Supabase questions, category game_kuis) */
+function buildKuisChallenge(container){
+  const fallback = (typeof QUIZ_LEVELS !== 'undefined' && QUIZ_LEVELS[0] && QUIZ_LEVELS[0].questions) ? QUIZ_LEVELS[0].questions : [];
+  const source = (Array.isArray(portalQuizQuestions) && portalQuizQuestions.length) ? portalQuizQuestions : fallback;
+  const items = source.filter(function(q){
+    return q && q.q && Array.isArray(q.opts) && q.opts.length >= 2;
+  }).slice(0, 10);
+
+  if(!items.length){
+    container.innerHTML = '<div class="ch-card"><div class="ch-head"><div class="ch-head-ico">' + activityIcon('cocok',46) + '</div><div class="ch-head-text"><h3 class="ch-title">Kuis Petualangan</h3><p class="ch-desc">Belum ada soal kuis. Guru dapat menambahkan soal di Dashboard Guru pada tab Soal Game.</p></div></div></div>';
+    return;
+  }
+
+  const letters = ['A','B','C','D','E'];
+  const st = { answers:{}, done:false };
+
+  container.innerHTML = `
+    <div class="ch-card">
+      <div class="ch-head">
+        <div class="ch-head-ico">${activityIcon('cocok',46)}</div>
+        <div class="ch-head-text"><h3 class="ch-title">Kuis Petualangan</h3>
+        <p class="ch-desc">Jawab semua pertanyaan, lalu ketuk Periksa untuk melihat nilai dan pembahasan.</p></div>
+      </div>
+      <div id="chKuisList"></div>
+      <div class="ch-actions">
+        <button class="btn btn-ghost" data-kuis-reset>Ulangi</button>
+        <button class="btn btn-green" data-kuis-check>Periksa</button>
+      </div>
+      <div class="ch-result" id="chResult" style="display:none;"></div>
+    </div>`;
+
+  const list = container.querySelector('#chKuisList');
+
+  items.forEach(function(q, qi){
+    const card = document.createElement('div');
+    card.style.cssText = 'background:#FFF8ED;border:2px solid #E4D5C0;border-radius:16px;padding:14px;margin-bottom:10px;';
+    const title = document.createElement('p');
+    title.style.cssText = 'margin:0 0 10px;font-weight:700;color:#4A2C00;line-height:1.6;';
+    title.textContent = (qi + 1) + '. ' + q.q;
+    card.appendChild(title);
+
+    const opts = document.createElement('div');
+    opts.dataset.opts = String(qi);
+    opts.style.cssText = 'display:grid;gap:8px;';
+    card.appendChild(opts);
+
+    const exp = document.createElement('div');
+    exp.dataset.exp = String(qi);
+    exp.style.cssText = 'display:none;margin-top:8px;font-size:.9rem;color:#5B4326;line-height:1.6;';
+    card.appendChild(exp);
+
+    q.opts.forEach(function(opt, oi){
+      const text = typeof opt === 'string' ? opt : (opt && (opt.t || opt.text)) || '';
+      if(!text) return;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ch-chip';
+      b.style.cssText = 'width:100%;justify-content:flex-start;text-align:left;padding:10px 12px;border-radius:12px;box-shadow:0 3px 0 #E9DCC9;background:#fff;border:2px solid #E4D5C0;';
+      const key = document.createElement('strong');
+      key.style.cssText = 'margin-right:8px;color:#7A5A30;';
+      key.textContent = (letters[oi] || '') + '.';
+      const span = document.createElement('span');
+      span.textContent = text;
+      b.appendChild(key); b.appendChild(span);
+      b.addEventListener('click', function(){
+        if(st.done) return;
+        st.answers[qi] = oi;
+        opts.querySelectorAll('.ch-chip').forEach(function(x){
+          x.style.borderColor = '#E4D5C0'; x.style.background = '#fff';
+        });
+        b.style.borderColor = '#9B5DE5'; b.style.background = '#F6EFFF';
+        sfx.pop();
+      });
+      opts.appendChild(b);
+    });
+
+    list.appendChild(card);
+  });
+
+  container.querySelector('[data-kuis-reset]').onclick = function(){ buildKuisChallenge(container); };
+  container.querySelector('[data-kuis-check]').onclick = function(){
+    if(Object.keys(st.answers).length < items.length){
+      showResult(container, false, 'Jawab semua pertanyaan dulu ya!');
+      return;
+    }
+    st.done = true;
+    let correct = 0;
+    items.forEach(function(q, qi){
+      const chosen = st.answers[qi];
+      const correctIndex = Number.isFinite(Number(q.a)) ? Number(q.a) : 0;
+      const opts = container.querySelector('[data-opts="' + qi + '"]');
+      if(opts){
+        opts.querySelectorAll('.ch-chip').forEach(function(b, oi){
+          b.disabled = true;
+          if(oi === correctIndex){ b.style.borderColor = '#4CC38A'; b.style.background = '#E9F9F0'; }
+          else if(oi === chosen){ b.style.borderColor = '#FF6B5E'; b.style.background = '#FFECEA'; }
+        });
+      }
+      if(chosen === correctIndex) correct++;
+      const expEl = container.querySelector('[data-exp="' + qi + '"]');
+      if(expEl && q.explanation){
+        expEl.style.display = 'block';
+        expEl.textContent = 'Pembahasan: ' + q.explanation;
+      }
+    });
+    const total = items.length;
+    const ratio = correct / total;
+    const stars = ratio === 1 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0;
+    finishKuisChallenge(container, stars, correct, total);
+  };
+}
+
+function finishKuisChallenge(container, stars, correct, total){
+  const ok = stars >= 1;
+  showResult(container, ok, ok
+    ? 'Benar ' + correct + '/' + total + '! Kamu dapat ' + stars + ' bintang.'
+    : 'Baru benar ' + correct + '/' + total + '. Coba lagi ya!');
+
+  if(stars > 0){
+    confettiBurst(15 + stars * 5);
+    setTimeout(function(){ sfx.twinkle(); }, 200);
+    const rec = {
+      id: newRecordId(),
+      waktu: new Date().toISOString(), nama: state.studentName, kelas: state.studentClass,
+      level: 4, levelNama: 'Kuis Petualangan', aktivitas: 'kuis',
+      bintang: stars, salah: total - correct, nyawa: 0, kombo: 0, skor: stars * 100, benar: correct
+    };
+    state.records.push(rec);
+    state.save();
+    sendScore(rec, true);
+  }
+
+  setTimeout(function(){
+    const r = container.querySelector('#chResult');
+    if(!r || r.querySelector('.back-nav')) return;
+    const wrap = document.createElement('div');
+    wrap.className = 'back-nav';
+    wrap.style.cssText = 'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;';
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-ghost';
+    btn.textContent = 'Kembali ke Peta';
+    btn.onclick = function(){ go('map'); };
+    wrap.appendChild(btn);
+    r.appendChild(wrap);
+  }, 350);
+}
+
+function buildUrutChallenge(container){
+  const items = [
+    {id:0, name:'Kerak Bumi', color:'#C68642'},
+    {id:1, name:'Mantel', color:'#FF8C42'},
+    {id:2, name:'Inti Luar', color:'#FF4E3A'},
+    {id:3, name:'Inti Dalam', color:'#E8B21E'}
+  ];
+  const correctOrder = [0,1,2,3];
+  const st = { slots:{}, selected:null };
+  const shuffled = [...items].sort(()=>Math.random()-0.5);
+
+  container.innerHTML = `
+    <div class="ch-card">
+      <div class="ch-head">
+        <div class="ch-head-ico">${activityIcon('urut',46)}</div>
+        <div class="ch-head-text"><h3 class="ch-title">Urutkan Lapisan</h3>
+        <p class="ch-desc">Susun lapisan dari paling luar (slot 1) ke paling dalam (slot 4). Ketuk slot terisi untuk mengosongkan.</p></div>
+      </div>
+      <div class="ch-board-desc">📌 Slot urutan:</div>
+      <div id="chSlots"></div>
+      <div class="ch-board-desc" style="margin-top:14px;">🏷️ Pilih lapisan:</div>
+      <div class="ch-tray" id="chTray"></div>
+      <div class="ch-actions">
+        <button class="btn btn-ghost" data-ch-reset>🔁 Ulangi</button>
+        <button class="btn btn-green" data-ch-check>✓ Periksa</button>
+      </div>
+      <div class="ch-result" id="chResult" style="display:none;"></div>
+    </div>`;
+
+  const slots = container.querySelector('#chSlots');
+  [0,1,2,3].forEach(i => {
+    const s = document.createElement('button');
+    s.type = 'button'; s.className = 'ch-slot'; s.dataset.slotId = i;
+    s.innerHTML = `<span class="slot-num">${i+1}</span><span class="slot-value">Letakkan di sini</span>`;
+    s.addEventListener('click', () => {
+      if(st.selected === null){
+        if(st.slots[i] !== undefined){
+          const chipId = st.slots[i];
+          const chip = container.querySelector(`.ch-chip[data-chip-id="${chipId}"]`);
+          if(chip){ chip.classList.remove('placed'); chip.style.opacity=''; }
+          s.classList.remove('filled');
+          s.innerHTML = `<span class="slot-num">${i+1}</span><span class="slot-value">Letakkan di sini</span>`;
+          delete st.slots[i];
+          sfx.pop();
+        }
+        return;
+      }
+      if(st.slots[i] !== undefined){
+        const old = container.querySelector(`.ch-chip[data-chip-id="${st.slots[i]}"]`);
+        if(old){ old.classList.remove('placed'); old.style.opacity=''; }
+      }
+      st.slots[i] = st.selected;
+      const chipEl = container.querySelector(`.ch-chip[data-chip-id="${st.selected}"]`);
+      s.classList.add('filled');
+      s.innerHTML = `<span class="slot-num">${i+1}</span><span class="slot-value">${chipEl.dataset.chipName}</span>`;
+      chipEl.classList.add('placed'); chipEl.classList.remove('selected');
+      chipEl.style.opacity = '.4';
+      st.selected = null; sfx.pop();
+    });
+    slots.appendChild(s);
+  });
+
+  const tray = container.querySelector('#chTray');
+  shuffled.forEach(it => {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'ch-chip';
+    c.dataset.chipId = it.id; c.dataset.chipName = it.name;
+    c.textContent = it.name; c.style.borderBottom = `4px solid ${it.color}`;
+    c.addEventListener('click', () => {
+      for(const [sid, cid] of Object.entries(st.slots)){
+        if(Number(cid) === it.id){
+          const sEl = container.querySelector(`.ch-slot[data-slot-id="${sid}"]`);
+          sEl.classList.remove('filled');
+          sEl.innerHTML = `<span class="slot-num">${Number(sid)+1}</span><span class="slot-value">Letakkan di sini</span>`;
+          delete st.slots[sid];
+        }
+      }
+      container.querySelectorAll('.ch-chip.selected').forEach(x=>x.classList.remove('selected'));
+      if(st.selected === it.id){ st.selected = null; c.classList.remove('selected'); }
+      else { st.selected = it.id; c.classList.add('selected'); sfx.pop(); }
+    });
+    tray.appendChild(c);
+  });
+
+  container.querySelector('[data-ch-reset]').onclick = () => buildUrutChallenge(container);
+  container.querySelector('[data-ch-check]').onclick = () => {
+    if(Object.keys(st.slots).length < 4) return showResult(container, false, 'Isi dulu semua slot ya!');
+    let ok = 0;
+    for(let i=0;i<4;i++) if(Number(st.slots[i]) === correctOrder[i]) ok++;
+    finishChallenge(container, ok===4?3:ok>=3?2:ok>=2?1:0, ok, 4, 'urut');
+  };
+}
+
+function buildKelompokChallenge(container){
+  const items = [
+    {id:0, name:'Kerak Bumi', group:'batuan'},
+    {id:1, name:'Mantel', group:'batuan'},
+    {id:2, name:'Inti Luar', group:'logam'},
+    {id:3, name:'Inti Dalam', group:'logam'}
+  ];
+  const st = { placed:{}, selected:null };
+  const shuffled = [...items].sort(()=>Math.random()-0.5);
+
+  container.innerHTML = `
+    <div class="ch-card">
+      <div class="ch-head">
+        <div class="ch-head-ico">${activityIcon('kelompok',46)}</div>
+        <div class="ch-head-text"><h3 class="ch-title">Kelompokkan Bahan</h3>
+        <p class="ch-desc">Pisahkan lapisan ke kelompok batuan atau logam. Ketuk nama, lalu ketuk kelompok.</p></div>
+      </div>
+      <div class="ch-board-desc">📌 Kelompok:</div>
+      <div class="ch-zone" data-group-drop="batuan" style="min-height:80px;margin-bottom:8px;">
+        <div style="font-weight:700;color:#7A5A30;margin-bottom:6px;">🪨 Batuan</div>
+        <div class="grp" style="min-height:40px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div class="ch-zone" data-group-drop="logam" style="min-height:80px;margin-bottom:8px;">
+        <div style="font-weight:700;color:#7A5A30;margin-bottom:6px;">⚙️ Logam</div>
+        <div class="grp" style="min-height:40px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+      </div>
+      <div class="ch-board-desc" style="margin-top:10px;">🏷️ Pilih bahan:</div>
+      <div class="ch-tray" id="chTray"></div>
+      <div class="ch-actions">
+        <button class="btn btn-ghost" data-ch-reset>🔁 Ulangi</button>
+        <button class="btn btn-green" data-ch-check>✓ Periksa</button>
+      </div>
+      <div class="ch-result" id="chResult" style="display:none;"></div>
+    </div>`;
+
+  const tray = container.querySelector('#chTray');
+  shuffled.forEach(it => {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'ch-chip';
+    c.dataset.chipId = it.id; c.dataset.chipName = it.name;
+    c.textContent = it.name;
+    c.addEventListener('click', () => {
+      if(st.placed[it.id]){
+        const gEl = container.querySelector(`[data-group-drop="${st.placed[it.id]}"] .grp`);
+        const mini = gEl.querySelector(`[data-mini-id="${it.id}"]`);
+        if(mini) mini.remove();
+        delete st.placed[it.id];
+        c.style.opacity = '';
+      }
+      container.querySelectorAll('.ch-chip.selected').forEach(x=>x.classList.remove('selected'));
+      if(st.selected === it.id){ st.selected = null; c.classList.remove('selected'); }
+      else { st.selected = it.id; c.classList.add('selected'); sfx.pop(); }
+    });
+    tray.appendChild(c);
+  });
+
+  container.querySelectorAll('[data-group-drop]').forEach(drop => {
+    drop.addEventListener('click', (e) => {
+      const miniHit = e.target.closest('[data-mini-id]');
+      if(miniHit){
+        const mid = Number(miniHit.dataset.miniId);
+        delete st.placed[mid];
+        miniHit.remove();
+        const orig = container.querySelector(`.ch-chip[data-chip-id="${mid}"]`);
+        if(orig){ orig.style.opacity = ''; orig.classList.remove('placed'); }
+        sfx.pop();
+        return;
+      }
+      if(st.selected === null) return;
+      const chipEl = container.querySelector(`.ch-chip[data-chip-id="${st.selected}"]`);
+      const mini = document.createElement('div');
+      mini.className = 'ch-chip'; mini.style.fontSize = '.85rem';
+      mini.style.padding = '6px 10px'; mini.dataset.miniId = st.selected;
+      mini.title = 'Ketuk untuk mengembalikan';
+      mini.textContent = chipEl.dataset.chipName + ' ✕';
+      drop.querySelector('.grp').appendChild(mini);
+      st.placed[st.selected] = drop.dataset.groupDrop;
+      chipEl.style.opacity = '.4'; chipEl.classList.add('placed'); chipEl.classList.remove('selected');
+      st.selected = null; sfx.pop();
+    });
+  });
+
+  container.querySelector('[data-ch-reset]').onclick = () => buildKelompokChallenge(container);
+  container.querySelector('[data-ch-check]').onclick = () => {
+    if(Object.keys(st.placed).length < 4) return showResult(container, false, 'Kelompokkan dulu semua bahannya!');
+    let ok = 0;
+    items.forEach(it => { if(st.placed[it.id] === it.group) ok++; });
+    finishChallenge(container, ok===4?3:ok>=3?2:ok>=2?1:0, ok, 4, 'kelompok');
+  };
+}
+
+function buildCocokChallenge(container){
+  const pairs = [
+    {id:0, left:'Kerak Bumi', right:'30-70 km, granit & basalt'},
+    {id:1, left:'Mantel', right:'2.900 km, batuan panas'},
+    {id:2, left:'Inti Luar', right:'Besi-nikel cair, medan magnet'},
+    {id:3, left:'Inti Dalam', right:'Besi-nikel padat, tekanan besar'}
+  ];
+  const st = { selected:null, selectedSide:null, matched:new Set() };
+  const right = [...pairs].sort(()=>Math.random()-0.5);
+
+  container.innerHTML = `
+    <div class="ch-card">
+      <div class="ch-head">
+        <div class="ch-head-ico">${activityIcon('drag',46)}</div>
+        <div class="ch-head-text"><h3 class="ch-title">Mencocokkan</h3>
+        <p class="ch-desc">Seret atau ketuk nama lapisan di kiri ke ciri utamanya di kanan (atau sebaliknya).</p></div>
+      </div>
+      <div class="match-grid">
+        <div class="match-col" id="leftCol"></div>
+        <div class="match-col" id="rightCol"></div>
+      </div>
+      <div class="ch-actions" style="margin-top:12px;">
+        <button class="btn btn-ghost" data-ch-reset>🔁 Ulangi</button>
+      </div>
+      <div class="ch-result" id="chResult" style="display:none;"></div>
+    </div>`;
+
+  const L = container.querySelector('#leftCol');
+  const R = container.querySelector('#rightCol');
+
+  function clearSel(){
+    container.querySelectorAll('.ch-chip.selected').forEach(x=>x.classList.remove('selected'));
+    st.selected = null;
+    st.selectedSide = null;
+  }
+
+  function tryPair(leftId, rightId){
+    const l = container.querySelector(`[data-side="left"][data-match-id="${leftId}"]`);
+    const r = container.querySelector(`[data-side="right"][data-match-id="${rightId}"]`);
+    clearSel();
+    if(leftId === rightId){
+      st.matched.add(leftId);
+      l.classList.add('match-done');
+      r.classList.add('match-done');
+      l.disabled = true;
+      r.disabled = true;
+      sfx.ding();
+      if(st.matched.size >= pairs.length){
+        setTimeout(()=>{
+          showResult(container, true, '🎉 Semua cocok! Hebat!');
+          confettiBurst(20);
+          sfx.twinkle();
+          const res = container.querySelector('#chResult');
+          if(res && !res.querySelector('.back-nav')){
+            const nav = document.createElement('div');
+            nav.className = 'back-nav';
+            nav.style.cssText = 'margin-top:12px;display:flex;gap:8px;justify-content:center;';
+            const btnMap = document.createElement('button');
+            btnMap.className = 'btn btn-ghost';
+            btnMap.textContent = '🗺️ Kembali ke Peta';
+            btnMap.onclick = () => go('map');
+            nav.appendChild(btnMap);
+            res.appendChild(nav);
+          }
+        }, 220);
+      }
+    } else {
+      l.classList.add('ch-fb-fail', 'match-wrong');
+      r.classList.add('ch-fb-fail', 'match-wrong');
+      setTimeout(()=>{
+        l.classList.remove('ch-fb-fail', 'match-wrong');
+        r.classList.remove('ch-fb-fail', 'match-wrong');
+      }, 480);
+      sfx.boing();
+    }
+  }
+
+  function onCardClick(side, id, btn){
+    if(st.matched.has(id)) return;
+    if(st.selected === null || st.selectedSide === side){
+      if(st.selected === id && st.selectedSide === side){
+        clearSel();
+        return;
+      }
+      clearSel();
+      st.selected = id;
+      st.selectedSide = side;
+      btn.classList.add('selected');
+      sfx.pop();
+    } else {
+      const leftId = side === 'left' ? id : st.selected;
+      const rightId = side === 'right' ? id : st.selected;
+      tryPair(leftId, rightId);
+    }
+  }
+
+  pairs.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ch-chip match-card match-left';
+    b.dataset.matchId = p.id; b.dataset.side = 'left';
+    b.textContent = p.left;
+    b.addEventListener('click', () => onCardClick('left', p.id, b));
+    L.appendChild(b);
+  });
+
+  right.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ch-chip match-card match-right';
+    b.dataset.matchId = p.id; b.dataset.side = 'right';
+    b.textContent = p.right;
+    b.addEventListener('click', () => onCardClick('right', p.id, b));
+    R.appendChild(b);
+  });
+
+  container.querySelector('[data-ch-reset]').onclick = () => buildCocokChallenge(container);
+}
+
+function showResult(container, ok, msg){
+  const r = container.querySelector('#chResult');
+  if(!r) return;
+  r.style.display = 'block';
+  r.className = 'ch-result ' + (ok ? 'ok' : 'fail');
+  r.innerHTML = `${feedbackIcon(ok)} <span>${msg}</span>`;
+  if(ok) sfx.ding(); else sfx.boing();
+}
+
+function finishChallenge(container, stars, correct, total, mode){
+  const idx = LEVELS.findIndex(l => l.mode === mode);
+  if(idx >= 0 && stars > 0){
+    state.levelStars[idx] = Math.max(state.levelStars[idx], stars);
+    state.save();
+  }
+  const ok = stars >= 1;
+  showResult(container, ok, ok
+    ? `Benar ${correct}/${total}! Kamu dapat ${stars} ⭐`
+    : `Baru benar ${correct}/${total}. Coba lagi ya!`);
+
+  if(stars > 0){
+    confettiBurst(15 + stars*5);
+    setTimeout(()=>sfx.twinkle(), 200);
+    if(idx >= 0){
+      const rec = {
+        id:newRecordId(),
+        waktu:new Date().toISOString(), nama:state.studentName, kelas:state.studentClass,
+        level:idx+1, levelNama:LEVELS[idx].short, aktivitas:mode,
+        bintang:stars, salah:total-correct, nyawa:0, kombo:0, skor:stars*100, benar:correct
+      };
+      state.records.push(rec);
+      state.save();
+      sendScore(rec, true);
+    }
+
+    setTimeout(()=>{
+      const r = container.querySelector('#chResult');
+      if(!r || r.querySelector('.back-nav')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'back-nav';
+      wrap.style.cssText = 'margin-top:12px;display:flex;flex-direction:column;gap:8px;width:100%;';
+
+      const nextIdx = idx >= 0 ? idx + 1 : -1;
+      if(nextIdx > 0 && nextIdx < LEVELS.length && isUnlocked(nextIdx)){
+        const btnNext = document.createElement('button');
+        btnNext.className = 'btn btn-green';
+        btnNext.style.width = '100%';
+        btnNext.textContent = `➡️ ${LEVELS[nextIdx].short}`;
+        btnNext.onclick = () => startActivity(nextIdx);
+        wrap.appendChild(btnNext);
+      }
+      const btnMap = document.createElement('button');
+      btnMap.className = 'btn btn-ghost';
+      btnMap.style.width = '100%';
+      btnMap.textContent = '🗺️ Kembali ke Peta';
+      btnMap.onclick = () => go('map');
+      wrap.appendChild(btnMap);
+
+      r.appendChild(wrap);
+    }, 400);
+  }
+
+  const meta = document.getElementById('challengeMeta');
+  if(idx >= 0){
+    const s = state.levelStars[idx];
+    meta.innerHTML = `<div class="meta-row">
+      <span class="meta-chip">⭐ ${'★'.repeat(s)}${'☆'.repeat(3-s)}</span>
+      <span class="meta-chip">🎯 ${LEVELS[idx].sub}</span></div>`;
+  }
+}
+
+/* ============================================================
+   10. REWARD
+   ============================================================ */
+function showReward(levelIdx, stars, correct, total){
+  const lv = QUIZ_LEVELS[levelIdx] || {badge:'Penjelajah'};
+  document.getElementById('rewardTitle').textContent =
+    stars===3?'LUAR BIASA!':stars===2?'HEBAT!':stars===1?'BAGUS!':'AYO COBA LAGI!';
+  document.getElementById('rewardMsg').textContent =
+    `Benar ${correct} dari ${total}. ${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}`;
+  const b = document.getElementById('rewardBadge');
+  if(stars >= 2){ b.style.display='block'; b.textContent = `🏅 Lencana: ${lv.badge}`; }
+  else b.style.display = 'none';
+  ['rs1','rs2','rs3'].forEach((id,i)=>{
+    const el = document.getElementById(id); el.classList.remove('lit');
+    if(i < stars) setTimeout(()=>{ el.classList.add('lit'); sfx.twinkle(); }, 300+i*250);
+  });
+  document.getElementById('btnRetry').onclick = () => go('map');
+  document.getElementById('btnNext').onclick = () => go('map');
+  go('reward');
+  if(stars >= 2){ confettiBurst(30); sfx.win(); }
+}
+
+/* ============================================================
+   11. PROFIL
+   ============================================================ */
+const BADGES = [
+  {id:'k0', icon:'🪱', name:'Penjelajah Pemula', req:'Selesaikan Aktivitas 1'},
+  {id:'k1', icon:'🌋', name:'Sahabat Magma', req:'Selesaikan Aktivitas 2'},
+  {id:'k2', icon:'🧲', name:'Ahli Magnet', req:'Selesaikan Aktivitas 3'},
+  {id:'k3', icon:'⚡', name:'Master Bumi', req:'Semua aktivitas 3 ⭐'},
+  {id:'k4', icon:'📖', name:'Kutu Buku', req:'Jelajahi semua titik poster'},
+  {id:'k5', icon:'🌟', name:'Kolektor Bintang', req:'Kumpulkan 9 bintang'}
+];
+function renderProfile(){
+  document.getElementById('pStars').textContent = state.totalStars;
+  document.getElementById('pPoints').textContent = state.points;
+  const grid = document.getElementById('badgeGrid'); grid.innerHTML = '';
+  const u = new Set();
+  if(state.levelStars[0] >= 1) u.add('k0');
+  if(state.levelStars[1] >= 1) u.add('k1');
+  if(state.levelStars[2] >= 1) u.add('k2');
+  if(state.levelStars.every(s=>s===3)) u.add('k3');
+  if((state.visitedPoster||[]).length >= 4) u.add('k4');
+  if(state.totalStars >= 9) u.add('k5');
+  BADGES.forEach(b=>{
+    const d = document.createElement('div');
+    d.className = 'badge' + (u.has(b.id) ? '' : ' locked');
+    d.innerHTML = `<span class="b-ico">${b.icon}</span>${b.name}`;
+    if(!u.has(b.id)) d.title = b.req;
+    grid.appendChild(d);
+  });
+}
+
+/* ============================================================
+   12. EFEK VISUAL
+   ============================================================ */
+function confettiBurst(n){
+  n = n || 20;
+  const layer = document.getElementById('confettiLayer');
+  const emo = ['⭐','✨','🌟','💫','🎉','🎊','💛','🧡'];
+  for(let i=0;i<n;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.textContent = emo[Math.floor(Math.random()*emo.length)];
+    c.style.left = (Math.random()*100)+'vw';
+    c.style.animationDuration = (1.5+Math.random()*1.5)+'s';
+    c.style.animationDelay = (Math.random()*0.5)+'s';
+    layer.appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+}
+function confettiBurstAt(x, y, n){
+  n = n || 8;
+  const emo = ['⭐','✨','🌟','💫'];
+  for(let i=0;i<n;i++){
+    const s = document.createElement('div');
+    s.className = 'float-star';
+    s.textContent = emo[Math.floor(Math.random()*emo.length)];
+    s.style.left = x+'px'; s.style.top = y+'px';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 1000);
+  }
+}
+let toastTimer = null;
+function toast(msg, type){
+  const t = document.getElementById('toastBox');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type||'ok');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ t.className = 'toast ' + (type||'ok'); }, 2200);
+}
+
+/* ============================================================
+   13. GUIDE
+   ============================================================ */
+function showGuide(onClose){
+  const m = document.createElement('div');
+  m.className = 'modal-back';
+  m.innerHTML = `
+    <div class="modal">
+      <div class="guide-art">
+        <div>${activityIcon('drag',46)}</div>
+        <div>${activityIcon('urut',46)}</div>
+        <div>${activityIcon('kelompok',46)}</div>
+      </div>
+      <h3 style="margin:0 0 10px;color:var(--purple);">Cara Bermain</h3>
+      <ol class="guide-list">
+        <li><span class="guide-num">1</span> Ketuk titik berwarna di poster untuk mengenal tiap lapisan bumi.</li>
+        <li><span class="guide-num">2</span> Selesaikan 3 aktivitas: seret, urutkan, kelompokkan.</li>
+        <li><span class="guide-num">3</span> Kumpulkan bintang untuk membuka aktivitas berikutnya.</li>
+      </ol>
+      <div class="guide-note">💡 <strong>Tips:</strong> Kamu bisa mengulang aktivitas untuk memperbaiki bintang.</div>
+      <div style="text-align:center;"><button class="btn btn-primary" id="guideOk">Mengerti!</button></div>
+    </div>`;
+  document.body.appendChild(m);
+  const close = () => { m.remove(); if(onClose) onClose(); };
+  m.querySelector('#guideOk').onclick = close;
+  m.addEventListener('click', e => { if(e.target === m) close(); });
+}
+
+/* ============================================================
+   14. MUSIK LATAR
+   ============================================================ */
+let musicCtx = null, musicTimer = null;
+const MELODY = [261.63, 329.63, 392.00, 329.63, 261.63, 392.00, 329.63, 293.66];
+function startMusic(){
+  if(musicCtx || !state.music) return;
+  try{
+    musicCtx = new (window.AudioContext||window.webkitAudioContext)();
+    let i = 0;
+    const play = () => {
+      if(!state.music || !musicCtx) return;
+      const t = musicCtx.currentTime;
+      const o = musicCtx.createOscillator(), g = musicCtx.createGain();
+      o.type = 'sine'; o.frequency.value = MELODY[i % MELODY.length];
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.03, t+0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t+1.2);
+      o.connect(g); g.connect(musicCtx.destination);
+      o.start(t); o.stop(t+1.3); i++;
+      musicTimer = setTimeout(play, 1400);
+    };
+    play();
+  }catch(e){}
+}
+function stopMusic(){
+  if(musicTimer){ clearTimeout(musicTimer); musicTimer = null; }
+  if(musicCtx){ try{ musicCtx.close(); }catch(e){} musicCtx = null; }
+}
+document.body.addEventListener('click', () => {
+  if(state.music && !musicCtx) startMusic();
+});
+
+console.log('✅ Molie Bumi siap dimainkan!');
+</script>
+  <!-- ===== TAMBAHAN: TAMPILAN BARU + SUARA BARU + SERET (mulai) =====
+     Tempel SELURUH isi file ini tepat sebelum </body> di index.html. -->
+<style>
+/* ===== TAMPILAN BARU - menimpa gaya bawaan. Pasang SETELAH <style> lama ===== */
+:root{
+  --purple:#8B5CF6; --purple-dark:#6D3FD1;
+  --soft:0 14px 34px rgba(70,45,120,.16);
+}
+
+/* Latar: langit senja cerah + matahari + bukit */
+body{
+  background:
+    radial-gradient(circle at 82% 9%, #FFF8D0 0, #FFE88A 5%, rgba(255,232,138,0) 17%),
+    linear-gradient(180deg,#7CCBFF 0%,#BFE8FF 40%,#D8F3C8 74%,#93D68E 100%);
+}
+body::after{
+  content:'';position:fixed;left:0;right:0;bottom:0;height:22vh;z-index:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 200' preserveAspectRatio='none'%3E%3Cpath d='M0 120 Q200 40 420 100 T800 90 T1200 70 V200 H0Z' fill='%2378C46D' opacity='.55'/%3E%3Cpath d='M0 160 Q250 100 520 150 T1200 130 V200 H0Z' fill='%2362B05C'/%3E%3C/svg%3E") bottom/100% 100% no-repeat;
+}
+.cloud{opacity:.9;filter:blur(.3px);}
+
+/* Tombol */
+.btn{
+  background:linear-gradient(180deg,#A47BFA,#7C4BE0);
+  box-shadow:0 5px 0 var(--purple-dark),0 14px 24px rgba(109,63,209,.32);
+  border-radius:20px;letter-spacing:.2px;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+}
+.btn:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07);}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--purple-dark);}
+.btn-ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 #E2D4BE,0 10px 18px rgba(0,0,0,.08);}
+.btn-ghost:active:not(:disabled){box-shadow:0 1px 0 #E2D4BE;}
+.btn-green{background:linear-gradient(180deg,#5FD9A0,#35B27A);box-shadow:0 5px 0 #2A8F63,0 14px 24px rgba(42,143,99,.3);}
+.btn-red{background:linear-gradient(180deg,#FF8A7C,#E8503F);box-shadow:0 5px 0 #B93A2C,0 12px 20px rgba(185,58,44,.28);}
+.btn:disabled{background:linear-gradient(180deg,#C9BCE6,#B0A0D0);box-shadow:0 5px 0 #8F80B5;filter:none;}
+.icon-btn{border-radius:18px;box-shadow:0 4px 0 #E2D4BE,0 8px 14px rgba(0,0,0,.08);}
+.icon-btn:hover{transform:translateY(-2px);}
+.chip{background:rgba(255,255,255,.9);box-shadow:0 4px 0 #E2D4BE,0 8px 14px rgba(0,0,0,.06);}
+
+/* Judul & kartu nama */
+.game-title{letter-spacing:.3px;text-shadow:0 4px 0 #5B3A99,0 12px 24px rgba(60,30,120,.35);}
+.tagline{background:rgba(255,255,255,.6);padding:8px 14px;border-radius:16px;backdrop-filter:blur(6px);}
+.name-card,.panel{
+  background:rgba(255,255,255,.9);
+  border:1px solid rgba(255,255,255,.95);
+  border-radius:28px;
+  box-shadow:var(--soft);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.input{border-radius:16px;border:2px solid #EADFCB;background:#FFFBF4;transition:border-color .15s,box-shadow .15s;}
+.input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 4px rgba(139,92,246,.18);}
+
+/* Bilah atas kaca */
+.topbar{
+  background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.85);
+  border-radius:24px;padding:8px 10px;
+  box-shadow:0 8px 22px rgba(70,45,120,.12);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+
+/* Peta aktivitas */
+.map-list{position:relative;}
+.map-list::before{
+  content:'';position:absolute;left:49px;top:80px;bottom:40px;
+  border-left:5px dotted rgba(255,255,255,.9);z-index:0;
+}
+.level-card{
+  z-index:1;overflow:hidden;border-radius:28px;
+  box-shadow:0 9px 0 rgba(0,0,0,.14),0 18px 30px rgba(0,0,0,.14);
+}
+.level-card::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.3),rgba(255,255,255,0) 48%);
+}
+.level-card:hover:not(.locked){transform:translateY(-4px);}
+.level-card .emoji-badge{border-radius:22px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5);}
+.level-card .lc-go{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.15);}
+
+/* Poster */
+/* Poster: ukuran sudah diatur HTML (kotak 1:1 + object-fit). Di sini hanya bingkai,
+   memakai ring luar supaya posisi titik hotspot tetap tepat. */
+#posterImg,#posterFallback svg{
+  border-radius:28px;
+  box-shadow:0 0 0 6px #fff,0 16px 36px rgba(70,45,120,.24);
+}
+.poster-instruction{border-radius:999px;background:linear-gradient(135deg,#FFF6C2,#FFE066);box-shadow:0 4px 0 #E8B21E,0 10px 18px rgba(232,178,30,.25);}
+.poster-info{border-radius:24px;box-shadow:var(--soft);}
+.hotspot .dot{width:24px;height:24px;}
+.depth-pill{box-shadow:0 3px 0 #E2D4BE;}
+
+/* Kartu tantangan & kuis */
+.ch-card{border-radius:28px;box-shadow:var(--soft);padding:18px;}
+.ch-zone,.ch-slot{border-radius:18px;border-width:2px;background:#FFFBF4;}
+.ch-zone:hover,.ch-slot:hover{border-color:var(--purple);background:#F7F1FF;}
+.ch-zone.filled,.ch-slot.filled{background:#D9F7E4;border-color:#4CC38A;}
+.ch-chip{
+  background:linear-gradient(180deg,#A47BFA,#7C4BE0);
+  border-radius:16px;padding:8px 16px;
+  box-shadow:0 4px 0 var(--purple-dark),0 8px 14px rgba(109,63,209,.25);
+  transition:transform .12s,filter .12s;
+}
+.ch-chip:hover{transform:translateY(-2px);filter:brightness(1.07);}
+.ch-chip.selected{background:linear-gradient(180deg,#FFE066,#FFC400);color:var(--ink);box-shadow:0 4px 0 #C99A00;}
+.challenge-tabs .tab{box-shadow:0 3px 0 #E2D4BE;}
+.meta-chip{box-shadow:0 3px 0 #E2D4BE;}
+.meta-bar{height:12px;box-shadow:inset 0 2px 3px rgba(0,0,0,.1);}
+.option{border-radius:26px;border-width:3px;}
+.option:hover:not(:disabled){transform:translateY(-3px);}
+.fact-card{border-radius:16px;background:#FFF4D6;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media (max-width:480px){.grid2{grid-template-columns:1fr;}}
+
+/* Hadiah */
+#screen-reward{background:radial-gradient(circle at 50% 32%,rgba(255,255,255,.8),rgba(255,255,255,0) 62%);}
+.rstar.lit{filter:drop-shadow(0 6px 10px rgba(255,170,0,.55));}
+.badge-new{border-radius:20px;box-shadow:var(--soft);}
+.badge{border-radius:20px;box-shadow:0 4px 0 #EAD9A8;}
+.stat{border-radius:22px;box-shadow:var(--soft);}
+
+/* Modal */
+.modal-back{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);background:rgba(40,25,70,.45);}
+.modal{border-radius:28px;box-shadow:0 22px 50px rgba(0,0,0,.28);}
+.modal .row{display:flex;gap:10px;}
+.toast{border-radius:18px;}
+
+/* Seret & lepas + Mencocokkan */
+.ch-chip{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;}
+.ch-chip.placed{cursor:default;}
+.ch-chip.seret-asal{opacity:.35;transform:scale(.95);}
+body.seret-aktif{cursor:grabbing;user-select:none;-webkit-user-select:none;}
+.seret-ghost{
+  position:fixed;left:0;top:0;transform:translate(-50%,-50%) rotate(-3deg);z-index:300;
+  pointer-events:none;display:none;max-width:min(280px,80vw);
+  background:#fff;color:var(--ink);font-family:inherit;font-weight:700;font-size:.95rem;
+  border:3px solid var(--gold);border-radius:16px;padding:10px 16px;
+  box-shadow:0 12px 26px rgba(0,0,0,.28);
+}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch;}
+.match-col{display:grid;grid-template-rows:repeat(4,1fr);gap:8px;}
+.match-card{width:100%;height:100%;min-height:62px;margin:0;padding:10px 12px;text-align:center;line-height:1.25;white-space:normal;word-break:break-word;}
+.match-right{background:#fff;color:var(--ink);border:2px solid #D9C8B0;box-shadow:0 4px 0 #E2D4BE,0 6px 12px rgba(0,0,0,.06);}
+.match-right.selected{background:linear-gradient(180deg,#FFE066,#FFC400);color:var(--ink);border-color:#E8B21E;box-shadow:0 4px 0 #C99A00;}
+.match-card.match-done{background:linear-gradient(180deg,#5FD9A0,#35B27A);color:#fff;border-color:#2A8F63;box-shadow:0 4px 0 #2A8F63;cursor:default;}
+.match-card.match-wrong{background:#FFD9D6 !important;color:#922018 !important;border-color:#FF6B5E !important;}
+.ch-zone-hover{transform:scale(1.03) translateY(-2px) !important;box-shadow:0 0 0 4px var(--gold),0 10px 20px rgba(0,0,0,.2) !important;border-color:var(--gold) !important;background:#FFF3B0 !important;color:var(--ink) !important;}
+
+</style>
+<script>
+/* ===== SUARA BARU: bunyi marimba/lonceng lembut + musik latar santai =====
+   Pasang SETELAH skrip utama (sebelum </body>). Menimpa AC, tone, speak, startMusic dan isi sfx. */
+(function(){
+  let ctx=null, master, fx, musicGain, noiseBuf, timer=null, nextT=0, bar=0, last=2;
+
+  function setup(){
+    const c=ctx;
+    const comp=c.createDynamicsCompressor();
+    comp.threshold.value=-20; comp.ratio.value=5;
+    master=c.createGain(); master.gain.value=.9;
+    master.connect(comp); comp.connect(c.destination);
+    // gema lembut (delay + lowpass) supaya bunyi terasa luas
+    fx=c.createGain();
+    const dl=c.createDelay(1), fb=c.createGain(), lp=c.createBiquadFilter(), wet=c.createGain();
+    dl.delayTime.value=.27; fb.gain.value=.32; lp.type='lowpass'; lp.frequency.value=2400; wet.gain.value=.8;
+    fx.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(master);
+    musicGain=c.createGain(); musicGain.gain.value=.55;
+    musicGain.connect(master); musicGain.connect(fx);
+    const n=Math.floor(c.sampleRate*.8);
+    noiseBuf=c.createBuffer(1,n,c.sampleRate);
+    const d=noiseBuf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+  }
+
+  window.AC=function(){
+    if(!ctx){
+      try{ ctx=new (window.AudioContext||window.webkitAudioContext)(); setup(); }
+      catch(e){ ctx=null; }
+    }
+    if(ctx && ctx.state==='suspended') ctx.resume();
+    return ctx;
+  };
+  const on=()=>state.sound && window.AC();
+
+  /* Nada marimba: sinus + overtone singkat */
+  function bell(f,t,dur,vol,out,send){
+    const c=ctx, g=c.createGain(), o=c.createOscillator(), o2=c.createOscillator(), g2=c.createGain();
+    o.frequency.value=f; o2.frequency.value=f*3.98;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.008);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    g2.gain.setValueAtTime(.3,t);
+    g2.gain.exponentialRampToValueAtTime(.0001,t+dur*.2);
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    g.connect(out||master);
+    if(send){ const s=c.createGain(); s.gain.value=send; g.connect(s); s.connect(fx); }
+    o.start(t); o2.start(t); o.stop(t+dur+.05); o2.stop(t+dur+.05);
+  }
+
+  /* Nada meluncur (gelembung / "oops" lembut) */
+  function glide(f1,f2,t,dur,vol,type){
+    const c=ctx, o=c.createOscillator(), g=c.createGain();
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f1,t); o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05);
+  }
+
+  /* Desir angin */
+  function swoosh(t){
+    const c=ctx, s=c.createBufferSource(), f=c.createBiquadFilter(), g=c.createGain();
+    s.buffer=noiseBuf; f.type='bandpass'; f.Q.value=1.2;
+    f.frequency.setValueAtTime(400,t); f.frequency.exponentialRampToValueAtTime(2600,t+.35);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(.12,t+.12);
+    g.gain.exponentialRampToValueAtTime(.0001,t+.4);
+    s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+.45);
+  }
+
+  /* Efek suara (nama sama dengan versi lama, jadi kode game tidak perlu diubah) */
+  Object.assign(sfx,{
+    pop(){ const c=on(); if(!c) return; glide(420,880,c.currentTime,.09,.12); },
+    ding(){
+      const c=on(); if(!c) return; const t=c.currentTime;
+      [1047,1319,1568].forEach((f,i)=>bell(f,t+i*.08,.8,.17,null,.35));
+    },
+    boing(){
+      const c=on(); if(!c) return; const t=c.currentTime;
+      glide(392,294,t,.22,.1,'triangle');
+      glide(294,220,t+.14,.3,.09,'triangle');
+    },
+    twinkle(){
+      const c=on(); if(!c) return; const t=c.currentTime;
+      [2093,2637,3136,2637,3520].forEach((f,i)=>bell(f,t+i*.07,.5,.06,null,.5));
+    },
+    whoosh(){ const c=on(); if(!c) return; swoosh(c.currentTime); },
+    win(){
+      const c=on(); if(!c) return; const t=c.currentTime;
+      [[523,0],[659,.16],[784,.32],[1047,.48]].forEach(([f,d])=>bell(f,t+d,.9,.18,null,.4));
+      [523,659,784,1047].forEach(f=>bell(f,t+.8,1.8,.12,null,.5));
+    }
+  });
+
+  /* Kompatibilitas: fungsi tone() lama */
+  window.tone=function(freq,dur,type,vol,delay){
+    const c=on(); if(!c) return;
+    bell(freq,c.currentTime+(delay||0),Math.max(dur||.3,.3),vol||.12);
+  };
+
+  /* Musik latar: progresi C - Am - F - G, bas lembut, pad hangat, melodi pentatonik acak */
+  const BAR=2.8;
+  const CH=[[261.63,329.63,392],[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66]];
+  const BASS=[130.81,110,87.31,98];
+  const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.66];
+
+  function pad(f,t,dur){
+    const c=ctx, o=c.createOscillator(), g=c.createGain(), lp=c.createBiquadFilter();
+    o.type='triangle'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.value=900;
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.linearRampToValueAtTime(.035,t+.9);
+    g.gain.linearRampToValueAtTime(.0001,t+dur);
+    o.connect(lp); lp.connect(g); g.connect(musicGain);
+    o.start(t); o.stop(t+dur+.05);
+  }
+
+  function scheduleBar(t){
+    const i=bar%4, step=BAR/8;
+    CH[i].forEach(f=>pad(f,t,BAR+.8));
+    bell(BASS[i],t,1.4,.1,musicGain);
+    bell(BASS[i],t+BAR/2,1.1,.07,musicGain);
+    for(let k=0;k<8;k++){
+      if(Math.random()<.4) continue;
+      last=Math.max(0,Math.min(SCALE.length-1,last+Math.floor(Math.random()*5)-2));
+      bell(SCALE[last],t+k*step,1,.055,musicGain);
+    }
+    bar++;
+  }
+
+  function tick(){
+    const c=ctx; if(!c) return;
+    const playing=state.music && state.sound && !document.hidden;
+    musicGain.gain.setTargetAtTime(playing?.55:0,c.currentTime,.15);
+    if(!playing){ nextT=c.currentTime+.3; return; }
+    if(nextT<c.currentTime) nextT=c.currentTime+.1;
+    while(nextT<c.currentTime+1.5){ scheduleBar(nextT); nextT+=BAR; }
+  }
+
+  window.startMusic=function(){
+    if(timer || !window.AC()) return;
+    timer=setInterval(tick,300);
+    tick();
+  };
+
+  /* Suara narasi dibuat sedikit lebih natural */
+  window.speak=function(text){
+    if(!state.voice || !state.sound) return;
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='id-ID'; u.rate=1; u.pitch=1.15; u.volume=.95;
+      const v=pickIndonesianVoice(); if(v) u.voice=v;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+})();
+
+</script>
+<script>
+/* ===== SERET (DRAG & DROP) untuk Seret / Urutkan / Kelompokkan / Cocokkan ===== */
+(function(){
+  const root = document.getElementById('challengeContent');
+  if(!root) return;
+  let drag = null, ghost = null, hover = null, suppress = false, own = false;
+
+  function ghostEl(){
+    if(!ghost){
+      ghost = document.createElement('div');
+      ghost.className = 'seret-ghost';
+      document.body.appendChild(ghost);
+    }
+    return ghost;
+  }
+
+  function targetAt(x, y, chip){
+    const el = document.elementFromPoint(x, y);
+    if(!el) return null;
+    if(chip.dataset.side === 'left') return el.closest('[data-side="right"]:not(.match-done)');
+    if(chip.dataset.side === 'right') return el.closest('[data-side="left"]:not(.match-done)');
+    return el.closest('.ch-zone, .ch-slot');
+  }
+
+  function setHover(t){
+    if(hover && hover !== t) hover.classList.remove('ch-zone-hover');
+    hover = t;
+    if(hover) hover.classList.add('ch-zone-hover');
+  }
+
+  root.addEventListener('dragstart', e => e.preventDefault());
+
+  root.addEventListener('pointerdown', e => {
+    const chip = e.target.closest('button.ch-chip');
+    if(!chip || chip.disabled) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(chip.classList.contains('placed') || chip.classList.contains('match-done') || chip.style.opacity === '0.4') return;
+    drag = { chip, x:e.clientX, y:e.clientY, id:e.pointerId, moved:false };
+  });
+
+  window.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    if(!drag.moved){
+      if(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+      drag.moved = true;
+      drag.chip.classList.add('seret-asal');
+      document.body.classList.add('seret-aktif');
+      const g = ghostEl();
+      g.textContent = drag.chip.textContent;
+      g.style.display = 'block';
+    }
+    const g = ghostEl();
+    g.style.left = e.clientX + 'px';
+    g.style.top = e.clientY + 'px';
+    setHover(targetAt(e.clientX, e.clientY, drag.chip));
+  });
+
+  function finish(e, cancelled){
+    if(!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    d.chip.classList.remove('seret-asal');
+    document.body.classList.remove('seret-aktif');
+    if(ghost) ghost.style.display = 'none';
+    setHover(null);
+    if(!d.moved) return;
+    if(!cancelled){
+      const t = targetAt(e.clientX, e.clientY, d.chip);
+      if(t && t !== d.chip){
+        own = true;
+        if(!d.chip.classList.contains('selected')) d.chip.click();
+        t.click();
+        own = false;
+      }
+    }
+    suppress = true;
+    setTimeout(() => { suppress = false; }, 120);
+  }
+  window.addEventListener('pointerup', e => finish(e, false));
+  window.addEventListener('pointercancel', e => finish(e, true));
+  root.addEventListener('click', e => {
+    if(suppress && !own){ e.stopPropagation(); e.preventDefault(); }
+  }, true);
+})();
+
+</script>
+<!-- ===== TAMBAHAN (selesai) ===== -->
+
+</body>
+</html>
+
+

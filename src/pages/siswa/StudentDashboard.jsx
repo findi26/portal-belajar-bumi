@@ -1,0 +1,201 @@
+import { useState } from 'react'
+import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, LogOut, Compass, User } from 'lucide-react'
+import { useAuth } from '../../context/AuthContext'
+import ScrapbookViewer from '../../components/ScrapbookViewer'
+import InteractivePoster from '../../components/InteractivePoster'
+import EarthDragDropSim from '../../components/EarthDragDropSim'
+import GamePetualangan from '../../components/game/GamePetualangan'
+import BankSoal from '../../components/BankSoal'
+import Molie from '../../components/Molie'
+import { sound } from '../../lib/sound'
+
+const MENU = [
+  { id: 'scrapbook', label: 'Scrapbook Digital', icon: BookOpen, desc: 'Mengenal susunan lapisan bumi' },
+  { id: 'poster', label: 'Poster Interaktif', icon: Image, desc: 'Ciri tiap lapisan bumi' },
+  { id: 'video', label: 'Video Pembelajaran', icon: PlayCircle, desc: 'Pergerakan mantel dan lempeng' },
+  { id: 'simulasi', label: 'Simulasi Drag and Drop', icon: Layers, desc: 'Urutkan lapisan bumi' },
+  { id: 'game', label: 'Game Petualangan', icon: Gamepad2, desc: 'Belajar lewat permainan' },
+  { id: 'banksoal', label: 'Bank Soal', icon: FileQuestion, desc: 'Latihan dan evaluasi' },
+]
+
+export default function StudentDashboard() {
+  const { profile, signOut, user } = useAuth()
+  const [active, setActive] = useState('scrapbook')
+
+  const pindahMenu = (id) => {
+    if (id === active) return
+    sound.back()
+    setActive(id)
+  }
+
+  const renderContent = () => {
+    switch (active) {
+      case 'scrapbook':
+        return <ScrapbookViewer />
+      case 'poster':
+        return <InteractivePoster />
+      case 'video':
+        return <VideoPembelajaran />
+      case 'simulasi':
+        return <EarthDragDropSim studentId={user?.id} />
+      case 'game':
+        return <GamePetualangan userId={user?.id} />
+      case 'banksoal':
+        return <BankSoal studentId={user?.id} />
+      default:
+        return <ScrapbookViewer />
+    }
+  }
+
+  const activeItem = MENU.find((m) => m.id === active)
+
+  return (
+    <div style={{ minHeight: '100vh', display: 'flex' }}>
+      <aside className="siswa-sidebar" style={{ width: 286, background: '#FFF8ED', borderRight: '3px solid #E4D5C0', padding: 18, display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18, padding: '4px 4px 16px', borderBottom: '2px dashed #E4D5C0' }}>
+          <div style={{ width: 46, height: 46, borderRadius: 16, background: 'linear-gradient(180deg, #B07EF0 0%, #9B5DE5 100%)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 5px 0 #7A3FC4', flexShrink: 0 }}>
+            <Compass size={22} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontFamily: 'Fredoka, sans-serif', fontSize: 17, color: '#4A2C00', lineHeight: 1.2 }}>Kelas Digital</div>
+            <div style={{ fontSize: 12, color: '#7A5A30', fontWeight: 600 }}>Ruang Belajar Siswa</div>
+          </div>
+        </div>
+
+        <nav aria-label="Menu siswa" style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: 1, overflowY: 'auto', paddingRight: 2 }}>
+          {MENU.map((item) => {
+            const Icon = item.icon
+            const isActive = active === item.id
+            return (
+              <button
+                key={item.id}
+                onClick={() => pindahMenu(item.id)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px',
+                  borderRadius: 16, border: 'none', cursor: 'pointer', textAlign: 'left',
+                  background: isActive ? 'linear-gradient(180deg, #B07EF0 0%, #9B5DE5 100%)' : '#FFFFFF',
+                  color: isActive ? '#fff' : '#5B4326',
+                  fontWeight: 700, fontSize: 15, fontFamily: 'Fredoka, sans-serif',
+                  boxShadow: isActive ? '0 5px 0 #7A3FC4, 0 8px 14px rgba(122,63,196,.22)' : '0 4px 0 #E9DCC9',
+                  transition: 'transform .12s ease, box-shadow .12s ease',
+                  transform: isActive ? 'translateY(-1px)' : 'none',
+                }}
+              >
+                <Icon size={20} />
+                <span>{item.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+
+        <div style={{ margin: '12px 0 6px', display: 'flex', justifyContent: 'center' }} aria-hidden="true">
+          <div className="bob"><Molie size={68} /></div>
+        </div>
+
+        <div style={{ borderTop: '2px dashed #E4D5C0', paddingTop: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10, padding: '0 4px' }}>
+            <div style={{ width: 38, height: 38, borderRadius: 12, background: '#F3E9DA', color: '#7A5A30', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <User size={18} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#4A2C00', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{profile?.full_name || 'Siswa'}</div>
+              <div style={{ fontSize: 12, color: '#7A5A30' }}>Siswa</div>
+            </div>
+          </div>
+          <button onClick={() => { sound.back(); signOut() }} className="btn-ghost" style={{ width: '100%', justifyContent: 'flex-start', color: '#A6503C', fontWeight: 700 }}>
+            <LogOut size={18} /> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <main style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ padding: '20px 26px', borderBottom: '3px solid #E4D5C0', background: 'rgba(255,255,255,0.78)', backdropFilter: 'blur(10px)', position: 'sticky', top: 0, zIndex: 10 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+            <div>
+              <p className="label-pill" style={{ margin: '0 0 8px 0', fontSize: 12 }}>Ruang Belajar Siswa</p>
+              <h1 style={{ margin: 0, fontSize: 30, color: '#4A2C00', fontFamily: 'Fredoka, sans-serif', lineHeight: 1.15 }}>{activeItem?.label}</h1>
+              <p style={{ margin: '6px 0 0 0', color: '#7A5A30', fontSize: 15, fontWeight: 600 }}>{activeItem?.desc}</p>
+            </div>
+            <div className="siswa-mobile-user" style={{ display: 'none', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 14, color: '#5B4326', fontWeight: 700 }}>{profile?.full_name || 'Siswa'}</span>
+              <button onClick={() => { sound.back(); signOut() }} className="btn-secondary" style={{ color: '#A6503C', padding: '8px 12px', fontSize: 14 }}><LogOut size={18} /> Keluar</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="siswa-mobile-nav" style={{ display: 'none', padding: '12px 14px', background: '#FFF8ED', borderBottom: '3px solid #E4D5C0', overflowX: 'auto', gap: 8 }}>
+          {MENU.map((item) => {
+            const Icon = item.icon
+            const isActive = active === item.id
+            return (
+              <button
+                key={item.id}
+                onClick={() => pindahMenu(item.id)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 14px',
+                  borderRadius: 14, border: 'none',
+                  background: isActive ? '#9B5DE5' : '#FFFFFF',
+                  color: isActive ? '#fff' : '#5B4326',
+                  fontWeight: 700, fontSize: 13, whiteSpace: 'nowrap', cursor: 'pointer', minHeight: 44,
+                  fontFamily: 'Fredoka, sans-serif',
+                  boxShadow: isActive ? '0 4px 0 #7A3FC4' : '0 4px 0 #E9DCC9',
+                }}
+              >
+                <Icon size={16} /> {item.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div style={{ padding: '24px 26px 40px' }}>
+          <div key={active} className="animate-in">{renderContent()}</div>
+        </div>
+      </main>
+
+      <style>{`
+        @media (max-width: 980px) {
+          .siswa-sidebar { display: none !important; }
+          .siswa-mobile-nav { display: flex !important; }
+          .siswa-mobile-user { display: flex !important; }
+        }
+      `}</style>
+    </div>
+  )
+}
+
+function VideoPembelajaran() {
+  return (
+    <div style={{ display: 'grid', gap: 20 }}>
+      <div className="card-surface" style={{ padding: 22 }}>
+        <p className="label-pill" style={{ marginBottom: 10, fontSize: 12 }}>
+          <PlayCircle size={14} /> Video Pembelajaran
+        </p>
+        <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Video Animasi Pembelajaran</h2>
+        <p style={{ margin: '0 0 16px 0', color: '#7A5A30', lineHeight: 1.8 }}>
+          Tonton video ini untuk memahami bagaimana material di dalam mantel bumi bergerak dan bagaimana gerakan itu memengaruhi lempeng bumi di atasnya.
+        </p>
+        <div style={{ borderRadius: 20, overflow: 'hidden', background: '#1F2A33', aspectRatio: '16 / 9', border: '3px solid #E4D5C0' }}>
+          <iframe
+            src="https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview"
+            title="Video pembelajaran struktur lapisan bumi"
+            style={{ width: '100%', height: '100%', border: 0 }}
+            allow="autoplay"
+            allowFullScreen
+          />
+        </div>
+      </div>
+
+      <div className="card-cream" style={{ padding: 22 }}>
+        <h3 style={{ margin: '0 0 10px 0', fontSize: 21, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Panduan pengamatan</h3>
+        <p style={{ margin: '0 0 10px 0', color: '#7A5A30', lineHeight: 1.8 }}>
+          Saat menonton, coba jawab pertanyaan berikut:
+        </p>
+        <ul style={{ margin: 0, paddingLeft: 20, color: '#5B4326', lineHeight: 1.9 }}>
+          <li>Apa yang terjadi pada material panas di dalam mantel bumi?</li>
+          <li>Bagaimana pergerakan material mantel memengaruhi lempeng bumi di atasnya?</li>
+          <li>Mengapa pergerakan lempeng bumi dapat menyebabkan perubahan pada permukaan bumi?</li>
+        </ul>
+      </div>
+    </div>
+  )
+}
