@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, LogOut, Compass, User } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, LogOut, Compass, User, School, ArrowRightLeft, X, DoorOpen } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { supabase } from '../../lib/supabaseClient'
 import ScrapbookViewer from '../../components/ScrapbookViewer'
 import InteractivePoster from '../../components/InteractivePoster'
 import EarthDragDropSim from '../../components/EarthDragDropSim'
@@ -19,8 +20,36 @@ const MENU = [
 ]
 
 export default function StudentDashboard() {
-  const { profile, signOut, user } = useAuth()
+  const { profile, signOut, user, refreshProfile } = useAuth()
   const [active, setActive] = useState('scrapbook')
+  const [classInfo, setClassInfo] = useState(null)
+  const [classLoading, setClassLoading] = useState(false)
+  const [openKelas, setOpenKelas] = useState(false)
+
+  useEffect(() => {
+    let aktif = true
+    const muatKelas = async () => {
+      if (!profile?.class_id) {
+        if (aktif) {
+          setClassInfo(null)
+          setClassLoading(false)
+        }
+        return
+      }
+      setClassLoading(true)
+      const { data, error } = await supabase
+        .from('classes')
+        .select('id, class_name, class_code')
+        .eq('id', profile.class_id)
+        .maybeSingle()
+      if (!aktif) return
+      if (error) console.error('Gagal memuat kelas siswa:', error.message)
+      setClassInfo(error ? null : data)
+      setClassLoading(false)
+    }
+    muatKelas()
+    return () => { aktif = false }
+  }, [profile?.class_id])
 
   const pindahMenu = (id) => {
     if (id === active) return
@@ -116,9 +145,24 @@ export default function StudentDashboard() {
               <h1 style={{ margin: 0, fontSize: 30, color: '#4A2C00', fontFamily: 'Fredoka, sans-serif', lineHeight: 1.15 }}>{activeItem?.label}</h1>
               <p style={{ margin: '6px 0 0 0', color: '#7A5A30', fontSize: 15, fontWeight: 600 }}>{activeItem?.desc}</p>
             </div>
-            <div className="siswa-mobile-user" style={{ display: 'none', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 14, color: '#5B4326', fontWeight: 700 }}>{profile?.full_name || 'Siswa'}</span>
-              <button onClick={() => { sound.back(); signOut() }} className="btn-secondary" style={{ color: '#A6503C', padding: '8px 12px', fontSize: 14 }}><LogOut size={18} /> Keluar</button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => { sound.click(); setOpenKelas(true) }}
+                style={{ padding: '10px 14px', fontSize: 14, maxWidth: 280 }}
+                title={classInfo ? `Kode kelas: ${classInfo.class_code}` : 'Klik untuk bergabung ke kelas'}
+                aria-label="Kelola kelas saya"
+              >
+                <School size={18} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {classLoading ? 'Memuat kelas...' : classInfo ? classInfo.class_name : 'Belum ada kelas'}
+                </span>
+              </button>
+              <div className="siswa-mobile-user" style={{ display: 'none', alignItems: 'center', gap: 10 }}>
+                <span style={{ fontSize: 14, color: '#5B4326', fontWeight: 700 }}>{profile?.full_name || 'Siswa'}</span>
+                <button onClick={() => { sound.back(); signOut() }} className="btn-secondary" style={{ color: '#A6503C', padding: '8px 12px', fontSize: 14 }}><LogOut size={18} /> Keluar</button>
+              </div>
             </div>
           </div>
         </div>
@@ -152,6 +196,14 @@ export default function StudentDashboard() {
         </div>
       </main>
 
+      <KelolaKelasSiswa
+        open={openKelas}
+        onClose={() => setOpenKelas(false)}
+        profile={profile}
+        classInfo={classInfo}
+        refreshProfile={refreshProfile}
+      />
+
       <style>{`
         @media (max-width: 980px) {
           .siswa-sidebar { display: none !important; }
@@ -159,6 +211,200 @@ export default function StudentDashboard() {
           .siswa-mobile-user { display: flex !important; }
         }
       `}</style>
+    </div>
+  )
+}
+
+function KelolaKelasSiswa({ open, onClose, profile, classInfo, refreshProfile }) {
+  const [kode, setKode] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
+
+  useEffect(() => {
+    if (!open) return
+    setKode('')
+    setError('')
+    setInfo('')
+    setSubmitting(false)
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  if (!open) return null
+
+  const gabungKelas = async (e) => {
+    e.preventDefault()
+    if (!profile?.id) {
+      setError('Sesi pengguna tidak ditemukan. Silakan masuk lagi.')
+      return
+    }
+    const kodeBersih = kode.trim().toUpperCase()
+    if (!kodeBersih) {
+      setError('Masukkan kode kelas dari guru.')
+      return
+    }
+
+    setSubmitting(true)
+    setError('')
+    setInfo('')
+
+    const { data: kelas, error: cariError } = await supabase
+      .from('classes')
+      .select('id, class_name, class_code')
+      .eq('class_code', kodeBersih)
+      .maybeSingle()
+
+    if (cariError) {
+      setSubmitting(false)
+      setError('Gagal memeriksa kode kelas. Coba lagi.')
+      console.error(cariError.message)
+      return
+    }
+    if (!kelas) {
+      setSubmitting(false)
+      setError('Kode kelas tidak ditemukan. Periksa kembali kode dari guru.')
+      sound.error()
+      return
+    }
+    if (kelas.id === profile.class_id) {
+      setSubmitting(false)
+      setInfo(`Kamu sudah berada di ${kelas.class_name}.`)
+      return
+    }
+
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ class_id: kelas.id })
+      .eq('id', profile.id)
+
+    setSubmitting(false)
+    if (updateError) {
+      setError('Gagal memindahkan kelas. Coba lagi.')
+      console.error(updateError.message)
+      sound.error()
+      return
+    }
+
+    await refreshProfile()
+    setKode('')
+    setInfo(`Berhasil ${classInfo ? 'pindah' : 'bergabung'} ke ${kelas.class_name}.`)
+    sound.success()
+  }
+
+  const keluarKelas = async () => {
+    if (!profile?.id || !classInfo) return
+    const yakin = window.confirm(`Keluar dari ${classInfo.class_name}? Akun dan nilaimu tetap aman. Kamu bisa bergabung lagi dengan kode kelas.`)
+    if (!yakin) return
+
+    setSubmitting(true)
+    setError('')
+    setInfo('')
+
+    const { error: updateError } = await supabase
+      .from('profiles')
+      .update({ class_id: null })
+      .eq('id', profile.id)
+
+    setSubmitting(false)
+    if (updateError) {
+      setError('Gagal keluar dari kelas. Coba lagi.')
+      console.error(updateError.message)
+      sound.error()
+      return
+    }
+
+    await refreshProfile()
+    setInfo('Kamu sudah keluar dari kelas.')
+    sound.back()
+  }
+
+  return (
+    <div
+      style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(74,44,0,.48)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}
+      onClick={onClose}
+    >
+      <div
+        className="card-surface"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="judul-kelas-siswa"
+        onClick={(e) => e.stopPropagation()}
+        style={{ width: '100%', maxWidth: 500, padding: 24, position: 'relative', maxHeight: '90vh', overflowY: 'auto' }}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Tutup"
+          style={{ position: 'absolute', top: 12, right: 12, width: 40, height: 40, borderRadius: 12, border: '2px solid #E4D5C0', background: '#FFF8ED', color: '#7A5A30', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <X size={20} />
+        </button>
+
+        <p className="label-pill" style={{ marginBottom: 10, fontSize: 12 }}>
+          <School size={14} /> Kelas Saya
+        </p>
+        <h2 id="judul-kelas-siswa" style={{ margin: '0 0 8px 0', fontSize: 28, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', paddingRight: 44 }}>
+          {classInfo ? classInfo.class_name : 'Belum ada kelas'}
+        </h2>
+
+        {classInfo ? (
+          <p style={{ margin: '0 0 12px 0', color: '#7A5A30', fontSize: 14 }}>
+            Kode kelas: <code style={{ background: '#FFF8ED', padding: '4px 8px', borderRadius: 6, fontWeight: 700 }}>{classInfo.class_code}</code>
+          </p>
+        ) : (
+          <p style={{ margin: '0 0 12px 0', color: '#7A5A30', lineHeight: 1.8 }}>
+            Kamu belum bergabung ke kelas mana pun. Minta kode kelas dari guru, lalu masukkan di bawah.
+          </p>
+        )}
+
+        <p style={{ margin: '0 0 14px 0', color: '#7A5A30', lineHeight: 1.8, fontSize: 14 }}>
+          Pindah kelas tidak menghapus akun, nilai, atau riwayat belajarmu. Cukup masukkan kode kelas baru dari guru.
+        </p>
+
+        <form onSubmit={gabungKelas} style={{ display: 'grid', gap: 10 }}>
+          <div>
+            <label htmlFor="kodeKelasSiswa" style={{ display: 'block', fontWeight: 700, marginBottom: 6, color: '#5B4326', fontSize: 15 }}>
+              Kode kelas baru
+            </label>
+            <input
+              id="kodeKelasSiswa"
+              className="input-field"
+              value={kode}
+              onChange={(e) => setKode(e.target.value.toUpperCase())}
+              placeholder="Contoh: VAB123"
+              autoComplete="off"
+              disabled={submitting}
+            />
+          </div>
+          <button className="btn-primary" type="submit" disabled={submitting || !kode.trim()} style={{ justifyContent: 'center' }}>
+            <ArrowRightLeft size={18} /> {submitting ? 'Memproses...' : classInfo ? 'Pindah Kelas' : 'Gabung Kelas'}
+          </button>
+        </form>
+
+        {error && <div className="notice-error" style={{ marginTop: 12 }}>{error}</div>}
+        {info && <div className="notice-success" style={{ marginTop: 12 }}>{info}</div>}
+
+        {classInfo && (
+          <>
+            <div style={{ borderTop: '2px dashed #E4D5C0', margin: '18px 0 14px' }} />
+            <button
+              type="button"
+              className="btn-ghost"
+              onClick={keluarKelas}
+              disabled={submitting}
+              style={{ color: '#A6503C', fontWeight: 700, paddingLeft: 0 }}
+            >
+              <DoorOpen size={18} /> Keluar dari kelas
+            </button>
+          </>
+        )}
+      </div>
     </div>
   )
 }
