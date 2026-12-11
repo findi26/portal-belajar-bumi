@@ -102,6 +102,7 @@ function KelolaKelas({ teacherId }) {
   const [msg, setMsg] = useState('')
   const [selectedClass, setSelectedClass] = useState(null)
   const [students, setStudents] = useState([])
+  const [editingClassId, setEditingClassId] = useState(null)
 
   const load = async () => {
     setLoading(true)
@@ -118,12 +119,39 @@ function KelolaKelas({ teacherId }) {
 
   useEffect(() => { if (teacherId) load() }, [teacherId])
 
-  const createClass = async (e) => {
+  const resetFormKelas = () => {
+    setEditingClassId(null)
+    setClassName('')
+  }
+
+  const simpanKelas = async (e) => {
     e.preventDefault()
-    if (!className.trim()) return
+    const namaKelas = className.trim()
+    if (!namaKelas) return
     setSaving(true)
     setError('')
     setMsg('')
+
+    if (editingClassId) {
+      const { data, error: err } = await supabase
+        .from('classes')
+        .update({ class_name: namaKelas })
+        .eq('id', editingClassId)
+        .eq('teacher_id', teacherId)
+        .select('id, class_name, class_code, created_at')
+        .single()
+      setSaving(false)
+      if (err) {
+        setError('Gagal memperbarui kelas. Silakan coba lagi.')
+        console.error(err.message)
+        return
+      }
+      setClasses((prev) => prev.map((cls) => (cls.id === data.id ? data : cls)))
+      if (selectedClass?.id === data.id) setSelectedClass(data)
+      resetFormKelas()
+      setMsg('Nama kelas berhasil diperbarui.')
+      return
+    }
 
     // generate unique code (coba beberapa kali)
     let code = ''
@@ -132,7 +160,7 @@ function KelolaKelas({ teacherId }) {
       code = makeCode(6)
       const { data, error: err } = await supabase
         .from('classes')
-        .insert({ class_name: className.trim(), class_code: code, teacher_id: teacherId })
+        .insert({ class_name: namaKelas, class_code: code, teacher_id: teacherId })
         .select('id, class_name, class_code, created_at')
         .single()
       if (!err) { created = data; break }
@@ -148,6 +176,38 @@ function KelolaKelas({ teacherId }) {
     setClasses((prev) => [created, ...prev])
     setClassName('')
     setMsg(`Kelas berhasil dibuat. Kode kelas: ${created.class_code}`)
+  }
+
+  const mulaiEditKelas = (cls) => {
+    setEditingClassId(cls.id)
+    setClassName(cls.class_name || '')
+    setError('')
+    setMsg('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const hapusKelas = async (cls) => {
+    const yakin = window.confirm(`Hapus kelas "${cls.class_name}"? Siswa tidak ikut terhapus, tetapi akan dilepas dari kelas ini.`)
+    if (!yakin) return
+    setError('')
+    setMsg('')
+    const { error: err } = await supabase
+      .from('classes')
+      .delete()
+      .eq('id', cls.id)
+      .eq('teacher_id', teacherId)
+    if (err) {
+      setError('Gagal menghapus kelas. Silakan coba lagi.')
+      console.error(err.message)
+      return
+    }
+    setClasses((prev) => prev.filter((item) => item.id !== cls.id))
+    if (selectedClass?.id === cls.id) {
+      setSelectedClass(null)
+      setStudents([])
+    }
+    if (editingClassId === cls.id) resetFormKelas()
+    setMsg(`Kelas "${cls.class_name}" berhasil dihapus.`)
   }
 
   const loadStudents = async (cls) => {
@@ -169,12 +229,20 @@ function KelolaKelas({ teacherId }) {
         <p style={{ margin: '0 0 16px 0', color: '#7A5A30' }}>Buat kelas baru dan bagikan kode kelas kepada siswa.</p>
         {error && <p className="notice-error" style={{ marginBottom: 12 }}>{error}</p>}
         {msg && <p className="notice-success" style={{ marginBottom: 12 }}>{msg}</p>}
-        <form onSubmit={createClass} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <form onSubmit={simpanKelas} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
           <input className="input-field" style={{ maxWidth: 360 }} placeholder="Nama kelas (contoh: Kelas V-A)" value={className} onChange={(e) => setClassName(e.target.value)} />
           <button className="btn-primary" type="submit" disabled={saving || !className.trim()}>
-            <Plus size={18} /> {saving ? 'Menyimpan...' : 'Buat Kelas'}
+            <Plus size={18} /> {saving ? 'Menyimpan...' : editingClassId ? 'Simpan Perubahan' : 'Buat Kelas'}
           </button>
+          {editingClassId && (
+            <button type="button" className="btn-secondary" onClick={resetFormKelas}>Batal Edit</button>
+          )}
         </form>
+        {editingClassId && (
+          <p style={{ margin: '10px 0 0 0', fontSize: 13, color: '#7A5A30' }}>
+            Sedang mengubah nama kelas. Kode kelas tidak berubah.
+          </p>
+        )}
       </div>
 
       <div className="card-surface" style={{ padding: 20 }}>
@@ -197,7 +265,15 @@ function KelolaKelas({ teacherId }) {
                     <td style={td}>{cls.class_name}</td>
                     <td style={td}><code style={{ background: '#FFF8ED', padding: '4px 8px', borderRadius: 6, fontWeight: 700 }}>{cls.class_code}</code></td>
                     <td style={td}>
-                      <button className="btn-secondary" style={{ padding: '8px 12px' }} onClick={() => loadStudents(cls)}>Lihat Siswa</button>
+                      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                        <button className="btn-secondary" style={{ padding: '8px 12px' }} onClick={() => loadStudents(cls)}>Lihat Siswa</button>
+                        <button className="btn-secondary" style={{ padding: '8px 10px' }} onClick={() => mulaiEditKelas(cls)} aria-label={`Edit kelas ${cls.class_name}`} title="Edit nama kelas">
+                          <Pencil size={16} />
+                        </button>
+                        <button className="btn-secondary" style={{ padding: '8px 10px', color: '#A63A3A' }} onClick={() => hapusKelas(cls)} aria-label={`Hapus kelas ${cls.class_name}`} title="Hapus kelas">
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
