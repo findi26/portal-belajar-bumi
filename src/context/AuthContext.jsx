@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
+import { catatLoginSiswa, hapusSemuaFlagLogin } from '../lib/analytics'
 
 const AuthContext = createContext(null)
 
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
       return null
     }
     setProfile(data)
+    if (data?.role === 'siswa') catatLoginSiswa(data.id)
     return data
   }
 
@@ -48,6 +50,7 @@ export function AuthProvider({ children }) {
         await fetchProfile(newSession.user.id)
       } else {
         setProfile(null)
+        hapusSemuaFlagLogin()
       }
       setLoading(false)
     })
@@ -60,6 +63,7 @@ export function AuthProvider({ children }) {
 
   const signOut = async () => {
     await supabase.auth.signOut()
+    hapusSemuaFlagLogin()
     setSession(null)
     setProfile(null)
   }

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Plus, Pencil, Trash2, Download, RefreshCw } from 'lucide-react'
+import { Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Activity, Plus, Pencil, Trash2, Download, RefreshCw } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
+import AnalitikBelajar from './AnalitikBelajar'
 
 const TABS = [
   { id: 'kelas', label: 'Kelas', icon: Users },
@@ -10,6 +11,7 @@ const TABS = [
   { id: 'game', label: 'Soal Game', icon: Gamepad2 },
   { id: 'kunci', label: 'Kunci Jawaban', icon: KeyRound },
   { id: 'nilai', label: 'Rekap Nilai', icon: BarChart3 },
+  { id: 'analitik', label: 'Learning Analytics', icon: Activity },
 ]
 
 const SUB_TOPIKS = [
@@ -87,6 +89,7 @@ export default function TeacherDashboard() {
           {tab === 'game' && <KelolaSoal teacherId={user?.id} category="game_kuis" title="Pengelolaan Soal Game" />}
           {tab === 'kunci' && <KelolaKunci teacherId={user?.id} />}
           {tab === 'nilai' && <RekapNilai teacherId={user?.id} />}
+          {tab === 'analitik' && <AnalitikBelajar teacherId={user?.id} />}
         </div>
       </div>
     </div>

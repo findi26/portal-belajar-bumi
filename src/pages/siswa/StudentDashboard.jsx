@@ -9,6 +9,7 @@ import GamePetualangan from '../../components/game/GamePetualangan'
 import BankSoal from '../../components/BankSoal'
 import Molie from '../../components/Molie'
 import { sound } from '../../lib/sound'
+import { catatAktivitas } from '../../lib/analytics'
 
 const MENU = [
   { id: 'scrapbook', label: 'Scrapbook Digital', icon: BookOpen, desc: 'Mengenal susunan lapisan bumi' },
@@ -77,6 +78,70 @@ export default function StudentDashboard() {
   }
 
   const activeItem = MENU.find((m) => m.id === active)
+
+  useEffect(() => {
+    const studentId = user?.id
+    if (!studentId) return
+
+    const label = MENU.find((m) => m.id === active)?.label || active
+    catatAktivitas({
+      studentId,
+      eventType: 'material_view',
+      resource: active,
+      metadata: { label },
+    })
+
+    let detik = 0
+    let mulai = document.visibilityState === 'visible' ? Date.now() : 0
+
+    const kumpulkan = () => {
+      if (!mulai) return
+      const tambahan = Math.floor((Date.now() - mulai) / 1000)
+      if (tambahan > 0) {
+        detik += tambahan
+        mulai = Date.now()
+      }
+    }
+
+    const simpan = () => {
+      if (detik < 1) return
+      const total = detik
+      detik = 0
+      catatAktivitas({
+        studentId,
+        eventType: 'time_spent',
+        resource: active,
+        durationSeconds: total,
+        metadata: { label },
+      })
+    }
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        mulai = Date.now()
+      } else {
+        kumpulkan()
+        simpan()
+        mulai = 0
+      }
+    }
+
+    const timer = setInterval(() => {
+      kumpulkan()
+      simpan()
+    }, 60000)
+
+    document.addEventListener('visibilitychange', onVisibility)
+    window.addEventListener('beforeunload', simpan)
+
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
+      window.removeEventListener('beforeunload', simpan)
+      kumpulkan()
+      simpan()
+    }
+  }, [active, user?.id])
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex' }}>

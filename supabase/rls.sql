@@ -5,6 +5,7 @@ alter table public.profiles enable row level security;
 alter table public.classes enable row level security;
 alter table public.questions enable row level security;
 alter table public.student_scores enable row level security;
+alter table public.learning_events enable row level security;
 
 -- PROFILES
 drop policy if exists "profiles_select_own" on public.profiles;
@@ -112,6 +113,34 @@ using (
     from public.profiles s
     join public.classes c on c.id = s.class_id
     where s.id = student_scores.student_id
+      and c.teacher_id = auth.uid()
+  )
+);
+
+-- LEARNING EVENTS (aktivitas belajar siswa)
+drop policy if exists "events_student_insert_own" on public.learning_events;
+create policy "events_student_insert_own"
+on public.learning_events for insert
+to authenticated
+with check (student_id = auth.uid());
+
+drop policy if exists "events_student_select_own" on public.learning_events;
+create policy "events_student_select_own"
+on public.learning_events for select
+to authenticated
+using (student_id = auth.uid());
+
+-- Guru dapat melihat aktivitas siswa di kelas miliknya
+drop policy if exists "events_teacher_select_class" on public.learning_events;
+create policy "events_teacher_select_class"
+on public.learning_events for select
+to authenticated
+using (
+  exists (
+    select 1
+    from public.profiles s
+    join public.classes c on c.id = s.class_id
+    where s.id = learning_events.student_id
       and c.teacher_id = auth.uid()
   )
 );

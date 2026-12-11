@@ -57,14 +57,36 @@ create table if not exists public.student_scores (
   completed_at timestamptz not null default now()
 );
 
+-- 5. Tabel aktivitas belajar siswa untuk Learning Analytics (append-only)
+create table if not exists public.learning_events (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.profiles(id) on delete cascade,
+  event_type text not null check (event_type in ('login', 'material_view', 'time_spent', 'assessment', 'completion')),
+  resource text,
+  duration_seconds integer check (duration_seconds is null or duration_seconds >= 0),
+  metadata jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists learning_events_student_idx
+  on public.learning_events (student_id, created_at desc);
+
+create index if not exists learning_events_type_idx
+  on public.learning_events (event_type, created_at desc);
+
+create index if not exists learning_events_resource_idx
+  on public.learning_events (resource);
+
 -- Catatan RLS (wajib diaktifkan saat deployment):
 -- alter table public.profiles enable row level security;
 -- alter table public.classes enable row level security;
 -- alter table public.questions enable row level security;
 -- alter table public.student_scores enable row level security;
+-- alter table public.learning_events enable row level security;
 --
 -- Kebijakan dasar yang disarankan:
 -- profiles: user dapat select/update profil sendiri; guru dapat select profil siswa di kelas miliknya.
 -- classes: guru dapat insert/select/update/delete kelas miliknya; siswa dapat select kelas yang terhubung.
 -- questions: guru dapat CRUD soal; siswa (authenticated) dapat select.
 -- student_scores: siswa dapat insert/select nilainya sendiri; guru dapat select nilai siswa di kelasnya.
+-- learning_events: siswa dapat insert/select aktivitasnya sendiri; guru dapat select aktivitas siswa di kelasnya.
