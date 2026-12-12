@@ -584,7 +584,7 @@ function RekapNilai({ teacherId }) {
   useEffect(() => { loadScores() }, [classId])
 
   const exportCsv = () => {
-    const header = ['Nama Siswa', 'Game Petualangan', 'Bank Soal', 'Simulasi Drag and Drop']
+    const header = ['Nama Siswa', 'Game Petualangan', 'Bank Soal', 'Misi Inti Bumi']
     const lines = rows.map((r) => [r.name, r.game, r.bank, r.simulasi])
     const csv = [header, ...lines].map((line) => line.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
@@ -601,7 +601,7 @@ function RekapNilai({ teacherId }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 16 }}>
         <div>
           <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Rekap Nilai Murid</h2>
-          <p style={{ margin: 0, color: '#7A5A30' }}>Lihat nilai simulasi, game, dan bank soal per kelas.</p>
+          <p style={{ margin: 0, color: '#7A5A30' }}>Lihat nilai misi inti bumi, game, dan bank soal per kelas.</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn-secondary" onClick={loadScores}><RefreshCw size={16} /> Muat ulang</button>
@@ -627,7 +627,7 @@ function RekapNilai({ teacherId }) {
             <thead>
               <tr style={{ textAlign: 'left', borderBottom: '2px solid #F0E2CD' }}>
                 <th style={th}>Nama Siswa</th>
-                <th style={th}>Simulasi Drag and Drop</th>
+                <th style={th}>Misi Inti Bumi</th>
                 <th style={th}>Game Petualangan</th>
                 <th style={th}>Bank Soal</th>
               </tr>

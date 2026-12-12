@@ -31,8 +31,8 @@ const MEDIA_PREVIEW = [
   },
   {
     key: 'simulasi',
-    title: 'Simulasi Drag and Drop',
-    desc: 'Susun urutan lapisan bumi dari luar ke dalam, lalu lihat ringkasan hasil pengamatanmu.',
+    title: 'Misi Inti Bumi',
+    desc: 'Turun bersama Molie dari kerak bumi sampai inti, sambil menyimak cerita tiap lapisan.',
     icon: Layers,
     tone: '#FFF6DC',
     accent: '#9A6A1A',

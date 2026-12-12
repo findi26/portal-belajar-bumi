@@ -4,7 +4,7 @@ import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import ScrapbookViewer from '../../components/ScrapbookViewer'
 import InteractivePoster from '../../components/InteractivePoster'
-import EarthDragDropSim from '../../components/EarthDragDropSim'
+import JourneyToCore from '../../components/JourneyToCore'
 import GamePetualangan from '../../components/game/GamePetualangan'
 import BankSoal from '../../components/BankSoal'
 import Molie from '../../components/Molie'
@@ -15,7 +15,7 @@ const MENU = [
   { id: 'scrapbook', label: 'Scrapbook Digital', icon: BookOpen, desc: 'Mengenal susunan lapisan bumi' },
   { id: 'poster', label: 'Poster Interaktif', icon: Image, desc: 'Ciri tiap lapisan bumi' },
   { id: 'video', label: 'Video Pembelajaran', icon: PlayCircle, desc: 'Pergerakan mantel dan lempeng' },
-  { id: 'simulasi', label: 'Simulasi Drag and Drop', icon: Layers, desc: 'Urutkan lapisan bumi' },
+  { id: 'simulasi', label: 'Misi Inti Bumi', icon: Layers, desc: 'Turun dari kerak bumi sampai inti bersama Molie' },
   { id: 'game', label: 'Game Petualangan', icon: Gamepad2, desc: 'Belajar lewat permainan' },
   { id: 'banksoal', label: 'Bank Soal', icon: FileQuestion, desc: 'Latihan dan evaluasi' },
 ]
@@ -67,7 +67,7 @@ export default function StudentDashboard() {
       case 'video':
         return <VideoPembelajaran />
       case 'simulasi':
-        return <EarthDragDropSim studentId={user?.id} />
+        return <JourneyToCore studentId={user?.id} />
       case 'game':
         return <GamePetualangan userId={user?.id} />
       case 'banksoal':
