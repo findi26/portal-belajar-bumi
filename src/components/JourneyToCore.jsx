@@ -722,7 +722,7 @@ export default function JourneyToCore({ studentId }) {
             Misi Inti Bumi
           </h2>
           <p style={{ margin: '6px 0 0 0', color: '#7A5A30', lineHeight: 1.75, maxWidth: 720 }}>
-            Turun bersama Molie dari permukaan Bumi sampai inti. Di setiap lapisan, dengar ceritanya, catat faktanya,
+            Turun bersama Molie dari permukaan Bumi sampai inti. Di setiap persinggahan, dengar ceritanya, catat faktanya,
             lalu jawab satu tantangan sebelum melanjutkan.
           </p>
         </div>
@@ -761,7 +761,7 @@ export default function JourneyToCore({ studentId }) {
             <div className="misi-badge">
               <span className="misi-badge-dot" style={{ background: lap.warna }} />
               <div>
-                <span>Lapisan {stopIndex + 1} dari {LAPISAN.length}</span>
+                <span>Titik {stopIndex + 1} dari {LAPISAN.length}</span>
                 <strong>{lap.nama}</strong>
               </div>
             </div>
@@ -828,7 +828,7 @@ export default function JourneyToCore({ studentId }) {
                 <SkorRing skor={skor} />
                 <h3>{skor === 100 ? 'Sempurna, penjelajah inti Bumi!' : skor >= 80 ? 'Hebat, hampir semua tepat!' : skor >= 60 ? 'Bagus, terus eksplorasi!' : 'Misi selesai, ayo coba lagi!'}</h3>
                 <p>
-                  Kamu berhasil mencatat {LAPISAN.length} lapisan Bumi dan menjawab {Math.round((skor / 100) * TOTAL_QUIZ)} dari {TOTAL_QUIZ} tantangan dengan tepat.
+                  Kamu berhasil mencatat {LAPISAN.length} titik perjalanan dari permukaan sampai inti Bumi dan menjawab {Math.round((skor / 100) * TOTAL_QUIZ)} dari {TOTAL_QUIZ} tantangan dengan tepat.
                 </p>
                 {menyimpan && <p className="misi-save">Menyimpan skor ke rekap nilai...</p>}
                 {pesanSimpan && <p className="misi-save">{pesanSimpan}</p>}
@@ -886,7 +886,7 @@ export default function JourneyToCore({ studentId }) {
                       <ArrowLeft size={17} /> Kembali
                     </button>
                   ) : (
-                    <span className="misi-actions-note">6 lapisan menanti</span>
+                    <span className="misi-actions-note">6 titik menanti</span>
                   )}
                   <button
                     className="btn-primary"
