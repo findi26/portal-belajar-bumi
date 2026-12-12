@@ -5,6 +5,7 @@ import LoginRegister from './pages/LoginRegister'
 import StudentDashboard from './pages/siswa/StudentDashboard'
 import TeacherDashboard from './pages/guru/TeacherDashboard'
 import ProtectedRoute from './components/ProtectedRoute'
+import MusicToggle from './components/MusicToggle'
 import { sound } from './lib/sound'
 
 export default function App() {
@@ -23,29 +24,32 @@ export default function App() {
   }, [])
 
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginRegister mode="login" />} />
-      <Route path="/register" element={<LoginRegister mode="register" />} />
+    <>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginRegister mode="login" />} />
+        <Route path="/register" element={<LoginRegister mode="register" />} />
 
-      <Route
-        path="/siswa"
-        element={
-          <ProtectedRoute allowedRole="siswa">
-            <StudentDashboard />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/guru"
-        element={
-          <ProtectedRoute allowedRole="guru">
-            <TeacherDashboard />
-          </ProtectedRoute>
-        }
-      />
+        <Route
+          path="/siswa"
+          element={
+            <ProtectedRoute allowedRole="siswa">
+              <StudentDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/guru"
+          element={
+            <ProtectedRoute allowedRole="guru">
+              <TeacherDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <MusicToggle />
+    </>
   )
 }

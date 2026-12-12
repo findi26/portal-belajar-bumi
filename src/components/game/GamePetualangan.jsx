@@ -22,6 +22,11 @@ export default function GamePetualangan({ userId, supabaseClient }) {
   const [quizQuestions, setQuizQuestions] = useState([])
 
   useEffect(() => {
+    sound.pauseMusic('game')
+    return () => sound.resumeMusic('game')
+  }, [])
+
+  useEffect(() => {
     let cancelled = false
     const loadQuiz = async () => {
       const { data, error } = await supabase

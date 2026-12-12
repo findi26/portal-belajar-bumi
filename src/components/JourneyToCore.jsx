@@ -727,9 +727,9 @@ export default function JourneyToCore({ studentId }) {
           </p>
         </div>
         <div className="misi-head-actions">
-          <button className="btn-secondary" style={{ padding: '10px 14px' }} onClick={() => setSuara((v) => !v)} aria-label={suara ? 'Matikan suara' : 'Nyalakan suara'}>
+          <button className="btn-secondary" style={{ padding: '10px 14px' }} onClick={() => setSuara((v) => !v)} aria-label={suara ? 'Matikan efek suara' : 'Nyalakan efek suara'} aria-pressed={suara}>
             {suara ? <Volume2 size={16} /> : <VolumeX size={16} />}
-            <span style={{ fontSize: 13 }}>{suara ? 'Suara aktif' : 'Suara mati'}</span>
+            <span style={{ fontSize: 13 }}>{suara ? 'Efek suara' : 'Efek mati'}</span>
           </button>
           <button className="btn-secondary" style={{ padding: '10px 14px' }} onClick={ulangi}>
             <RotateCcw size={16} /> <span style={{ fontSize: 13 }}>Ulangi</span>

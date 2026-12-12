@@ -475,6 +475,11 @@ function KelolaKelasSiswa({ open, onClose, profile, classInfo, refreshProfile })
 }
 
 function VideoPembelajaran() {
+  useEffect(() => {
+    sound.pauseMusic('video')
+    return () => sound.resumeMusic('video')
+  }, [])
+
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <div className="card-surface" style={{ padding: 22 }}>
