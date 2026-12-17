@@ -132,7 +132,7 @@ Seluruh fitur belajar wajib selaras dengan pemetaan berikut:
 ### 9.1 Landing Page (`/`)
 1. Menampilkan sapaan utama: "Halo Selamat Datang di Kelas Digital Petualangan Bawah Tanah Bumi".
 2. Menampilkan bagian Tujuan dan Petunjuk Pembelajaran.
-3. Menampilkan video cuplikan (`spoiler-bumi.mp4`) sebagai pratinjau.
+3. Menampilkan video cuplikan (`spoiler-bumi.mp4`) sebagai pratinjau yang berjalan otomatis tanpa suara (autoplay muted) saat halaman dibuka.
 4. Menampilkan pratinjau 3 media utama: Poster Interaktif, Scrapbook Digital, Simulasi Drag and Drop.
 5. Menampilkan tombol masuk/daftar.
 6. Menerapkan gatekeeper: setiap klik fitur interaktif oleh pengguna anonim memunculkan `AuthGuardModal` dengan pilihan Login atau Daftar Akun.
@@ -149,7 +149,7 @@ Seluruh fitur belajar wajib selaras dengan pemetaan berikut:
 ### 9.3 Dashboard Siswa (`/siswa`)
 1. **Scrapbook Digital**: menampilkan 4 lapisan bumi (Kerak, Mantel, Inti Luar, Inti Dalam) dengan teks singkat dan ilustrasi.
 2. **Poster Interaktif**: menampilkan penampang bumi dengan hotspot yang berisi ketebalan, suhu, dan bahan penyusun tiap lapisan.
-3. **Video Pembelajaran Lengkap**: memutar video dari Google Drive (`/preview`) dan menampilkan panduan pertanyaan observasi tentang hubungan pergerakan material mantel dengan pergerakan lempeng bumi.
+3. **Video Pembelajaran Interaktif**: menampilkan embed video interaktif Lumi (`https://app.lumi.education/api/v1/run/AqqJvd/embed?type=run`) beserta panduan pertanyaan observasi tentang hubungan pergerakan material mantel dengan pergerakan lempeng bumi dan tautan cadangan ke tab baru.
 4. **Simulasi Drag and Drop Penampang Bumi**:
    - Siswa menyeret label lapisan ke posisi yang benar.
    - Siswa dapat mengurutkan lapisan dari luar ke dalam.
@@ -338,8 +338,8 @@ VITE_SUPABASE_ANON_KEY=your-public-anon-key
 
 | Aset | Sumber/Lokasi | Penggunaan |
 |---|---|---|
-| Video cuplikan | `assets/video/spoiler-bumi.mp4` | Preview di landing page |
-| Video pembelajaran lengkap | Google Drive preview (`1OtUwPJr_KdY29E0VHlSq5thyz145SX1d`) | Materi prinsip pergerakan mantel |
+| Video cuplikan | `assets/video/spoiler-bumi.mp4` | Preview di landing page, autoplay muted |
+| Video pembelajaran lengkap | Video interaktif Lumi (`https://app.lumi.education/run/AqqJvd`) | Materi prinsip pergerakan mantel |
 | Ilustrasi lapisan bumi | Aset internal proyek | Scrapbook dan poster interaktif |
 | Soal bank soal & game | Tabel `questions` di Supabase | Evaluasi dan kuis game |
 | Komponen game | Repo `petualangan-bumi` | Modul game di dashboard siswa |
@@ -387,7 +387,7 @@ Catatan aset: pastikan ilustrasi dan teks ramah anak, akurat secara materi IPAS,
 | Soal tidak tampil karena skema/kueri salah | Fitur belajar terganggu | Patuhi skema tabel sebagai source of truth, tambah penanganan error |
 | Siswa kesulitan memakai drag and drop di perangkat sentuh | Simulasi gagal dipakai di kelas | Gunakan pointer events dan uji di tablet/HP |
 | Kebocoran akses data antar peran | Risiko privasi | Terapkan RLS Supabase dan guard di sisi routing |
-| Video eksternal (Drive) tidak dapat dimuat | Materi prinsip terganggu | Sediakan pesan fallback dan cek koneksi; siapkan cadangan tautan |
+| Video eksternal (Lumi/YouTube) tidak dapat dimuat | Materi prinsip terganggu | Sediakan pesan fallback dan cek koneksi; siapkan cadangan tautan ke tab baru |
 | Performa lambat di perangkat rendah | Pengalaman siswa buruk | Optimasi aset, kompres video/gambar, batasi beban render |
 
 ---
@@ -410,7 +410,7 @@ Catatan aset: pastikan ilustrasi dan teks ramah anak, akurat secara materi IPAS,
 - Akun dan proyek Supabase aktif (URL + anon key).
 - Akses ke repositori game `petualangan-bumi`.
 - Aset video cuplikan tersedia di `assets/video/spoiler-bumi.mp4`.
-- Tautan video Google Drive dapat diakses publik/sekolah.
+- Tautan video interaktif Lumi dapat diakses publik/sekolah.
 - Lingkungan pengembangan Node.js dan npm.
 
 ---

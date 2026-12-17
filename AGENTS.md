@@ -70,7 +70,7 @@ Saat membuat kueri `supabase.from(...)`, gunakan nama tabel dan kolom berikut se
 1. **Hero Greeting:** Wajib menampilkan teks sapaan utama:  
    `"Halo Selamat Datang di Kelas Digital Petualangan Bawah Tanah Bumi"`
 2. **Tujuan & Petunjuk Pembelajaran:** Tampilkan bagian khusus berisi tujuan pembelajaran IPAS Kelas V dan langkah-langkah belajar bagi siswa.
-3. **Video Cuplikan (Spoiler/Preview):** Tampilkan pemutar video cuplikan (`spoiler-bumi.mp4`) di area hero/preview.
+3. **Video Cuplikan (Spoiler/Preview):** Tampilkan pemutar video cuplikan (`spoiler-bumi.mp4`) di area hero/preview dan jalankan otomatis (autoplay muted) saat halaman dibuka.
 4. **Pratinjau 3 Media Utama TPACK:**
    - Kartu/pratinjau **Poster Interaktif**.
    - Kartu/pratinjau **Scrapbook Digital**.
@@ -83,9 +83,9 @@ Saat membuat kueri `supabase.from(...)`, gunakan nama tabel dan kolom berikut se
 Susun navigasi dan modul sesuai alur pedagogi TPACK:
 1. **Scrapbook Digital:** Komponen buku interaktif berisi teks singkat dan ilustrasi 4 susunan lapisan bumi (Kerak, Mantel, Inti Luar, Inti Dalam)[cite: 3].
 2. **Poster Gambar Digital Interaktif:** Penampang bumi dengan *hotspot* interaktif yang menampilkan **ketebalan**, **suhu**, dan **bahan penyusun** setiap lapisan[cite: 3, 4].
-3. **Video Pembelajaran Lengkap:** Embed video Google Drive menggunakan URL preview resmi:  
-   `https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview`  
-   Sertakan panduan pertanyaan observasi mengenai hubungan pergerakan material mantel dengan pergerakan lempeng bumi[cite: 3, 4].
+3. **Video Pembelajaran Interaktif:** Embed video interaktif Lumi menggunakan URL embed resmi:  
+   `https://app.lumi.education/api/v1/run/AqqJvd/embed?type=run`  
+   Tautan halaman penuh: `https://app.lumi.education/run/AqqJvd`. Sertakan panduan pertanyaan observasi mengenai hubungan pergerakan material mantel dengan pergerakan lempeng bumi serta tombol cadangan untuk membuka video di tab baru[cite: 3, 4].
 4. **Simulasi Drag & Drop Penampang Bumi:**
    - Menampilkan model penampang bumi interaktif[cite: 4].
    - Siswa dapat menyeret (*drag-and-drop*) nama/komponen lapisan ke posisi yang sesuai dan mengurutkannya dari luar ke dalam[cite: 4].

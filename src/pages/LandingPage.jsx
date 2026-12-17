@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, Image, Layers, PlayCircle, FlaskConical, Gamepad2, LogIn, UserPlus, ArrowRight, Menu, X, Compass, Target, ListChecks } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import AuthGuardModal from '../components/AuthGuardModal'
 import Molie from '../components/Molie'
+import { sound } from '../lib/sound'
 
 const NAV_ITEMS = [
   { label: 'Beranda', href: '#beranda' },
@@ -50,6 +51,33 @@ export default function LandingPage() {
   const { isAuthenticated, profile, signOut } = useAuth()
   const [showGuard, setShowGuard] = useState(false)
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const previewRef = useRef(null)
+  const cuplikanPauseMusikRef = useRef(false)
+
+  // Putar cuplikan otomatis saat halaman dibuka. Browser hanya mengizinkan
+  // autoplay bila video dalam keadaan mute, jadi suara dinyalakan lewat tombol pemutar.
+  useEffect(() => {
+    const video = previewRef.current
+    if (video) video.play().catch(() => {})
+    return () => {
+      if (cuplikanPauseMusikRef.current) {
+        cuplikanPauseMusikRef.current = false
+        sound.resumeMusic('cuplikan')
+      }
+    }
+  }, [])
+
+  const sinkronMusikCuplikan = (e) => {
+    const video = e.currentTarget
+    const berbunyi = !video.paused && !video.muted && video.volume > 0
+    if (berbunyi && !cuplikanPauseMusikRef.current) {
+      cuplikanPauseMusikRef.current = true
+      sound.pauseMusic('cuplikan')
+    } else if (!berbunyi && cuplikanPauseMusikRef.current) {
+      cuplikanPauseMusikRef.current = false
+      sound.resumeMusic('cuplikan')
+    }
+  }
 
   const guardedAction = (e) => {
     if (!isAuthenticated) {
@@ -177,21 +205,29 @@ export default function LandingPage() {
                 <p style={{ margin: 0, fontWeight: 700, color: '#4A2C00', fontSize: 17 }}>Cuplikan petualangan</p>
                 <p style={{ margin: '4px 0 0 0', fontSize: 13, color: '#7A5A30' }}>Lihat sekilas animasi pergerakan di dalam bumi</p>
               </div>
-              <span className="chip" style={{ fontSize: 12, padding: '6px 12px' }}>Pratinjau</span>
+              <span className="chip" style={{ fontSize: 12, padding: '6px 12px' }}>Pratinjau otomatis</span>
             </div>
             <div style={{ borderRadius: 14, overflow: 'hidden', background: '#1F2A33', aspectRatio: '16 / 9', position: 'relative' }}>
               <video
+                ref={previewRef}
+                autoPlay
+                muted
+                loop
+                playsInline
                 controls
-                preload="metadata"
+                preload="auto"
+                onPlay={sinkronMusikCuplikan}
+                onPause={sinkronMusikCuplikan}
+                onVolumeChange={sinkronMusikCuplikan}
+                onEnded={sinkronMusikCuplikan}
                 style={{ width: '100%', height: '100%', display: 'block', background: '#1F2A33' }}
-                poster=""
               >
                 <source src={`${import.meta.env.BASE_URL}assets/video/spoiler-bumi.mp4`} type="video/mp4" />
                 Browser kamu tidak mendukung pemutar video.
               </video>
             </div>
             <p style={{ margin: '12px 0 0 0', fontSize: 13, color: '#8A6A3E', lineHeight: 1.6 }}>
-              Ini cuplikan singkat. Video pembelajaran lengkap bisa dibuka setelah masuk ke akun.
+              Cuplikan berjalan otomatis tanpa suara. Nyalakan suara lewat tombol di pemutar. Video pembelajaran lengkap versi interaktif bisa dibuka setelah masuk ke akun.
             </p>
           </div>
         </div>
@@ -307,7 +343,7 @@ export default function LandingPage() {
               Video ini membantu kamu membayangkan pergerakan material di dalam mantel dan hubungannya dengan pergerakan lempeng bumi.
             </p>
             <p style={{ margin: 0, color: '#7A5A30', lineHeight: 1.8, fontSize: 15 }}>
-              Setelah masuk ke akun, kamu bisa membuka video pembelajaran lengkap beserta panduan pertanyaan pengamatan.
+              Setelah masuk ke akun, kamu bisa membuka video pembelajaran interaktif lengkap dengan pertanyaan Benar/Salah di sepanjang video.
             </p>
             {!isAuthenticated && (
               <button className="btn-primary" onClick={guardedAction} style={{ marginTop: 22 }}>
@@ -317,7 +353,16 @@ export default function LandingPage() {
           </div>
           <div className="card-surface" style={{ padding: 14 }}>
             <div style={{ borderRadius: 14, overflow: 'hidden', background: '#1F2A33', aspectRatio: '16 / 9' }}>
-              <video controls preload="metadata" style={{ width: '100%', height: '100%', display: 'block', background: '#1F2A33' }}>
+              <video
+                controls
+                preload="metadata"
+                playsInline
+                onPlay={sinkronMusikCuplikan}
+                onPause={sinkronMusikCuplikan}
+                onVolumeChange={sinkronMusikCuplikan}
+                onEnded={sinkronMusikCuplikan}
+                style={{ width: '100%', height: '100%', display: 'block', background: '#1F2A33' }}
+              >
                 <source src={`${import.meta.env.BASE_URL}assets/video/spoiler-bumi.mp4`} type="video/mp4" />
                 Browser kamu tidak mendukung pemutar video.
               </video>

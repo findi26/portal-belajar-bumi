@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, LogOut, Compass, User, School, ArrowRightLeft, X, DoorOpen } from 'lucide-react'
+import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, LogOut, Compass, User, School, ArrowRightLeft, X, DoorOpen, ExternalLink, MousePointerClick } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import ScrapbookViewer from '../../components/ScrapbookViewer'
@@ -474,6 +474,9 @@ function KelolaKelasSiswa({ open, onClose, profile, classInfo, refreshProfile })
   )
 }
 
+const LUMI_VIDEO_URL = 'https://app.lumi.education/run/AqqJvd'
+const LUMI_VIDEO_EMBED = 'https://app.lumi.education/api/v1/run/AqqJvd/embed?type=run'
+
 function VideoPembelajaran() {
   useEffect(() => {
     sound.pauseMusic('video')
@@ -483,22 +486,45 @@ function VideoPembelajaran() {
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <div className="card-surface" style={{ padding: 22 }}>
-        <p className="label-pill" style={{ marginBottom: 10, fontSize: 12 }}>
-          <PlayCircle size={14} /> Video Pembelajaran
-        </p>
-        <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Video Animasi Pembelajaran</h2>
-        <p style={{ margin: '0 0 16px 0', color: '#7A5A30', lineHeight: 1.8 }}>
-          Tonton video ini untuk memahami bagaimana material di dalam mantel bumi bergerak dan bagaimana gerakan itu memengaruhi lempeng bumi di atasnya.
-        </p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 14 }}>
+          <div>
+            <p className="label-pill" style={{ marginBottom: 10, fontSize: 12 }}>
+              <PlayCircle size={14} /> Video Interaktif
+            </p>
+            <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Video Interaktif Pembelajaran</h2>
+            <p style={{ margin: 0, color: '#7A5A30', lineHeight: 1.8, maxWidth: 680 }}>
+              Tonton video dan jawab pertanyaan yang muncul di dalam pemutar. Pertanyaan itu membantumu memahami pergerakan material di dalam mantel bumi dan pengaruhnya terhadap lempeng bumi.
+            </p>
+          </div>
+          <a
+            href={LUMI_VIDEO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-secondary"
+            style={{ padding: '10px 14px', textDecoration: 'none', fontSize: 13 }}
+            onClick={() => sound.back()}
+          >
+            <ExternalLink size={15} /> Buka di tab baru
+          </a>
+        </div>
+
+        <div style={{ marginBottom: 14, padding: '12px 16px', borderRadius: 16, background: '#F3FAF7', border: '2px solid #CFEBDD', color: '#2F7A6A', fontSize: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <MousePointerClick size={18} style={{ flexShrink: 0 }} />
+          <span>Video ini interaktif. Tekan tombol play, lalu jawab pertanyaan Benar atau Salah saat muncul di layar.</span>
+        </div>
+
         <div style={{ borderRadius: 20, overflow: 'hidden', background: '#1F2A33', aspectRatio: '16 / 9', border: '3px solid #E4D5C0' }}>
           <iframe
-            src="https://drive.google.com/file/d/1OtUwPJr_KdY29E0VHlSq5thyz145SX1d/preview"
-            title="Video pembelajaran struktur lapisan bumi"
+            src={LUMI_VIDEO_EMBED}
+            title="Video interaktif pembelajaran struktur lapisan bumi"
             style={{ width: '100%', height: '100%', border: 0 }}
-            allow="autoplay"
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
             allowFullScreen
           />
         </div>
+        <p style={{ margin: '12px 0 0 0', fontSize: 13, color: '#8A6A3E', lineHeight: 1.6 }}>
+          Jika video tidak tampil di halaman ini, gunakan tombol "Buka di tab baru".
+        </p>
       </div>
 
       <div className="card-cream" style={{ padding: 22 }}>
