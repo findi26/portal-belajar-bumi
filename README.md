@@ -12,18 +12,20 @@ Proyek ini menyatukan dua repositori GitHub menjadi satu ekosistem terpadu mengg
 
 Seluruh fitur dalam aplikasi dirancang selaras dengan matriks **Pemetaan TPACK Materi Struktur Lapisan Bumi**:
 
-| Sub-Topik Materi | Tipe Pengetahuan | Media Teknologi | Pendekatan Pedagogi |
+| Sub-Topik Kanonik | Tipe Pengetahuan | Media Teknologi | Pendekatan Pedagogi |
 | :--- | :--- | :--- | :--- |
-| **1. Pengertian & Susunan Lapisan Bumi** *(Kerak, Mantel, Inti Luar, Inti Dalam)* | Fakta | **Scrapbook Digital** *(Teks singkat & ilustrasi penampang bumi)* | Observasi & tanya jawab interaktif |
+| **1. Pengertian dan Susunan Lapisan Bumi** *(Kerak, Mantel, Inti Luar, Inti Dalam)* | Fakta | **Scrapbook Digital** *(Teks singkat & ilustrasi penampang bumi)* | Observasi & tanya jawab interaktif |
 | **2. Karakteristik Tiap Lapisan Bumi** *(Ketebalan, suhu, bahan penyusun)* | Konsep | **Poster Gambar Digital Interaktif** & **Game Kuis Interaktif** | Diskusi kelompok & *Game-Based Learning* |
-| **3. Prinsip Pergerakan Material Mantel & Lempeng Bumi** | Prinsip | **Video Animasi Pembelajaran** | Observasi video & diskusi sebab-akibat |
-| **4. Langkah Mengidentifikasi & Mengurutkan Struktur Bumi** | Prosedural | **Simulasi Digital Drag & Drop** | Eksplorasi terbimbing, praktik simulasi, & presentasi hasil |
+| **3. Pergerakan Material Mantel dan Lempeng Bumi** | Prinsip | **Video Interaktif Lumi** | Observasi video & diskusi sebab-akibat |
+| **4. Mengidentifikasi dan Mengurutkan Struktur Bumi** | Prosedural | **Misi Inti Bumi (Journey to Core) & Simulasi Drag & Drop** | Eksplorasi terbimbing, praktik simulasi, & presentasi hasil |
+
+Keempat label subtopik di atas juga menjadi acuan Bank Soal, CBT, dan rekap guru. Setiap subtopik memiliki target 10 soal `bank_soal` (latihan mandiri) dan 10 soal `cbt` (ujian akhir dengan total 40 soal).
 
 ---
 
 ## ✨ Fitur Utama Aplikasi
 
-### 1. Landing Page (Publik — Terkunci Autentikasi)
+### 1. Landing Page (Publik, Terkunci Autentikasi)
 - **Desain Ramah Anak SD:** Antarmuka ceria bertema penjelajah alam dengan ilustrasi menarik, tipografi bulat yang mudah dibaca, dan tombol besar.
 - **Sapaan Utama:** Menampilkan banner pembuka *“Halo Selamat Datang di Kelas Digital Petualangan Bawah Tanah Bumi”*.
 - **Video Cuplikan (Preview):** Pemutar video cuplikan singkat animasi konveksi mantel bumi dan pergerakan lempeng tektonik.
@@ -31,29 +33,60 @@ Seluruh fitur dalam aplikasi dirancang selaras dengan matriks **Pemetaan TPACK M
 - **Auth Guard Gatekeeper:** Seluruh tombol dan kartu fitur interaktif di Landing Page terkunci untuk pengunjung anonim; setiap klik akan memunculkan modal ramah anak untuk **Login** atau **Daftar Akun** terlebih dahulu.
 
 ### 2. Dashboard Utama Siswa (`/siswa`)
+Menu siswa: Scrapbook Digital, Poster Interaktif, Video Pembelajaran, Misi Inti Bumi, Game Petualangan, Bank Soal, Ujian CBT, Riwayat Nilai, dan Profil. Menu terakhir yang dibuka diingat oleh perangkat.
+
 - **Scrapbook Digital & Poster Interaktif:** Eksplorasi susunan 4 lapisan bumi beserta detail suhu, ketebalan, dan komposisi penyusunnya melalui titik *hotspot* interaktif.
-- **Video Animasi Lengkap:** Pemutar video pembelajaran penuh terintegrasi dari Google Drive beserta panduan observasi sebab-akibat pergerakan mantel bumi.
-- **Simulasi Penampang Bumi (Drag & Drop):** Siswa menyeret label lapisan ke posisi penampang yang tepat, mengurutkannya dari luar ke dalam, dan membuka **Mode Presentasi Hasil Pengamatan** untuk dipresentasikan di depan kelas.
-- **Game Petualangan Bumi:** Permainan edukasi interaktif dengan soal kuis dinamis dari database dan penyimpanan skor otomatis.
-- **Bank Soal Evaluasi:** Latihan soal mandiri lengkap dengan skor langsung dan pembahasan kunci jawaban.
+- **Video Pembelajaran Interaktif:** Video interaktif Lumi beserta panduan observasi sebab-akibat pergerakan material mantel dan lempeng bumi, dengan tombol cadangan untuk membuka di tab baru.
+- **Misi Inti Bumi (Journey to Core):** Perjalanan 2D dari kerak bumi hingga inti bumi dan simulasi drag and drop penampang bumi yang dapat dipresentasikan di depan kelas.
+- **Game Petualangan Bumi:** Permainan edukasi interaktif dengan soal kuis dinamis dari database, efek suara, dan musik latar bersama.
+- **Bank Soal Mandiri:** Empat kartu subtopik kanonik (`Pengertian dan Susunan Lapisan Bumi`, `Karakteristik Tiap Lapisan Bumi`, `Pergerakan Material Mantel dan Lempeng Bumi`, `Mengidentifikasi dan Mengurutkan Struktur Bumi`). Setiap subtopik berisi 10 soal pilihan ganda A sampai D, tanpa timer, dapat diulang, dilengkapi navigasi soal, progres, nilai langsung 0 sampai 100, kunci jawaban, pembahasan, serta riwayat yang tersimpan di `student_scores`.
+- **Ujian CBT:** Ujian akhir 40 soal (10 soal per subtopik) yang hanya muncul jika sudah dipublikasikan guru untuk kelas siswa. Dilengkapi timer, navigasi nomor 1 sampai 40 dengan penanda status, simpan otomatis, lanjut setelah refresh, kumpul otomatis saat waktu habis, konfirmasi pengumpulan, jawaban terkunci setelah dikumpulkan, nilai dan status LULUS atau BELUM LULUS sesuai KKM, serta pembahasan yang hanya tampil bila guru mengizinkannya. Penilaian sepenuhnya dilakukan di server melalui RPC Supabase.
+- **Riwayat Nilai & Profil:** Riwayat seluruh nilai aktivitas (termasuk CBT), ringkasan capaian, data akun, kelas, dan perubahan nama tampilan.
 
 ### 3. Dashboard Utama Guru (`/guru`)
+Menu guru: Kelas, Bank Soal, Manajemen Soal CBT, Manajemen Ujian CBT, Hasil Ujian, Rekap Nilai, Soal Game, Kunci Jawaban, Learning Analytics, dan Profil.
+
 - **Pengelolaan Kelas:** Membuat kelas baru, menghasilkan kode unik kelas untuk pendaftaran siswa, dan memantau anggota kelas.
-- **Pengelolaan Bank Soal:** Menambah, mengubah, dan menghapus soal evaluasi berdasarkan sub-topik TPACK.
+- **Pengelolaan Bank Soal:** CRUD soal latihan `bank_soal` untuk empat subtopik kanonik, dengan indikator kelengkapan 10 soal per subtopik.
+- **Manajemen Soal CBT:** CRUD soal `cbt` (empat pilihan, kunci, pembahasan) beserta indikator kesiapan soal per subtopik. Soal CBT tidak dapat dibaca langsung oleh siswa.
+- **Manajemen Ujian CBT:** Membuat dan mengatur ujian (judul, deskripsi, kelas, waktu mulai dan selesai, durasi, batas percobaan, KKM, acak soal dan pilihan, tampilkan pembahasan), memilih soal dengan batas 10 per subtopik, pratinjau, publikasi dengan validasi tepat 40 soal, penutupan ujian, dan penghapusan hanya untuk ujian tanpa percobaan.
+- **Hasil Ujian CBT:** Statistik peserta (total peserta, lulus, belum lulus, rata-rata, tertinggi, terendah, persentase ketuntasan), grafik distribusi nilai, filter ujian/kelas/status, pencarian nama, pengurutan nilai, riwayat percobaan per siswa, detail jawaban, serta ekspor CSV dan Excel.
 - **Pengelolaan Soal Game:** Mengatur butir soal yang muncul di dalam rintangan game *Petualangan Bumi* secara dinamis.
-- **Pengelolaan Kunci Jawaban:** Mengatur jawaban benar (`A/B/C/D`) serta teks penjelasan untuk umpan balik belajar siswa.
-- **Pengelolaan Hasil Nilai Murid:** Rekapitulasi nilai siswa per kelas untuk aktivitas **Simulasi Drag & Drop**, **Game Petualangan**, dan **Bank Soal** yang dapat diekspor ke CSV/Excel.
+- **Pengelolaan Kunci Jawaban:** Mengatur jawaban benar (`A/B/C/D`) serta teks penjelasan untuk Bank Soal, Soal CBT, dan Soal Game. Soal CBT yang sudah terpasang pada ujian berstatus Dipublikasikan atau Ditutup terkunci.
+- **Rekap Nilai Murid:** Rekapitulasi nilai siswa per kelas untuk **Misi Inti Bumi**, **Game Petualangan**, **Bank Soal**, dan nilai terbaik **Ujian CBT**, dapat diekspor ke CSV atau Excel.
+- **Learning Analytics:** Ringkasan aktivitas belajar siswa, termasuk modul CBT.
+- **Profil:** Data akun guru, ringkasan kelas dan soal, serta perubahan nama tampilan.
 
 ---
 
 ## 🗄️ Struktur Database (Supabase)
 
-Aplikasi menggunakan 4 tabel utama di **Supabase PostgreSQL** yang terhubung dengan **Supabase Auth**:
+Aplikasi menggunakan **Supabase PostgreSQL** yang terhubung dengan **Supabase Auth** dan satu instance `supabaseClient`.
 
-1. **`profiles`**: Menyimpan data pengguna (`id`, `full_name`, `role` [`siswa`/`guru`], `class_id`).
+Tabel dasar:
+
+1. **`profiles`**: Menyimpan data pengguna (`id`, `full_name`, `role` [`siswa`/`guru`], `class_id`). Perubahan peran dikunci oleh trigger agar tidak dapat dieskalasi dari aplikasi.
 2. **`classes`**: Menyimpan daftar kelas guru (`id`, `class_name`, `class_code`, `teacher_id`).
-3. **`questions`**: Menyimpan soal terpadu untuk Bank Soal dan Game (`id`, `category` [`bank_soal`/`game_kuis`], `sub_topic`, `question_text`, `options`, `correct_answer`, `explanation`).
-4. **`student_scores`**: Menyimpan nilai dan progres siswa (`id`, `student_id`, `activity_type` [`game_petualangan`/`bank_soal`/`simulasi_drag_drop`], `score`, `max_score`, `details`).
+3. **`questions`**: Menyimpan soal terpadu (`id`, `category` [`bank_soal`/`game_kuis`/`cbt`], `sub_topic`, `question_text`, `options`, `correct_answer`, `explanation`, `created_by`). Kategori `bank_soal` dan `cbt` wajib memakai empat subtopik kanonik.
+4. **`student_scores`**: Menyimpan nilai dan progres siswa (`id`, `student_id`, `activity_type` [`game_petualangan`/`bank_soal`/`simulasi_drag_drop`/`cbt`], `score`, `max_score`, `details`, `cbt_attempt_id`).
+5. **`learning_events`**: Catatan aktivitas belajar untuk Learning Analytics.
+
+Tabel CBT:
+
+6. **`cbt_assessments`**: Ujian CBT milik guru untuk satu kelas (jadwal, durasi, batas percobaan, KKM, pengaturan acak, pembahasan, status Draft/Dipublikasikan/Ditutup).
+7. **`cbt_assessment_questions`**: Soal `cbt` yang dipilih untuk setiap ujian.
+8. **`cbt_attempts`**: Percobaan siswa (status, waktu mulai, tenggat, nilai, jumlah benar, status kelulusan).
+9. **`cbt_answers`**: Jawaban dan tanda ragu-ragu siswa per soal dalam satu percobaan.
+
+### Migrasi Bank Soal dan CBT
+
+Tiga berkas migrasi tersedia di `supabase/migrations/` dan harus dijalankan berurutan di Supabase SQL Editor:
+
+1. `202612260001_bank_soal_cbt_schema.sql` (tabel, indeks, trigger, RLS)
+2. `202612260002_bank_soal_cbt_rpc.sql` (RPC aman dan trigger integritas publikasi)
+3. `202612260003_seed_soal.sql` (80 soal awal: 40 `bank_soal` dan 40 `cbt`, 10 per subtopik untuk setiap kategori)
+
+Rincian kontrak RPC, kebijakan RLS, dan langkah verifikasi tersedia di [`supabase/README.md`](supabase/README.md). Tanpa menjalankan ketiga migrasi tersebut, menu Bank Soal akan kosong dan menu Ujian CBT akan menampilkan pesan bahwa fitur belum aktif di database.
 
 ---
 
@@ -90,29 +123,48 @@ npm run dev
 portal-belajar-bumi/
 ├── AGENTS.md                       # Panduan aturan pengembangan untuk AI Coding Agent
 ├── README.md                       # Dokumentasi utama proyek
+├── PRD.md                          # Product Requirements Document
+├── supabase/
+│   ├── README.md                   # Panduan migrasi, RPC, dan RLS
+│   ├── schema.sql                  # Skema dasar
+│   ├── rls.sql                     # RLS tabel dasar
+│   ├── learning_analytics.sql      # Tabel learning analytics
+│   └── migrations/
+│       ├── 202612260001_bank_soal_cbt_schema.sql
+│       ├── 202612260002_bank_soal_cbt_rpc.sql
+│       └── 202612260003_seed_soal.sql
 ├── src/
 │   ├── lib/
-│   │   └── supabaseClient.js       # Konfigurasi koneksi tunggal Supabase
+│   │   ├── supabaseClient.js       # Konfigurasi koneksi tunggal Supabase
+│   │   ├── curriculum.js           # Empat subtopik kanonik dan target jumlah soal
+│   │   └── cbt.js                  # Helper tanggal, statistik, ekspor, dan pesan error CBT
 │   ├── components/
 │   │   ├── AuthGuardModal.jsx      # Pop-up wajib Login/Daftar pada Landing Page
+│   │   ├── Modal.jsx               # Modal serbaguna dengan tombol Escape
 │   │   ├── ScrapbookViewer.jsx     # Media Scrapbook Digital lapisan bumi
 │   │   ├── InteractivePoster.jsx   # Media Poster Gambar Digital Interaktif
-│   │   ├── EarthDragDropSim.jsx    # Simulasi Drag & Drop + Mode Presentasi Siswa
+│   │   ├── JourneyToCore.jsx       # Perjalanan 2D dari kerak sampai inti bumi
+│   │   ├── BankSoal.jsx            # Pintu masuk Bank Soal siswa
+│   │   ├── bank-soal/              # Dashboard subtopik dan kuis Bank Soal
+│   │   ├── cbt/                    # Persiapan, lembar ujian, hasil, dan daftar CBT siswa
+│   │   ├── siswa/                  # Riwayat Nilai dan Profil siswa
+│   │   ├── guru/                   # Manajemen soal, manajemen ujian, hasil, profil guru
 │   │   └── game/                   # Modul game terintegrasi dari repo petualangan-bumi
 │   └── pages/
 │       ├── LandingPage.jsx         # Halaman depan publik dengan Auth Guard
 │       ├── LoginRegister.jsx       # Autentikasi peran Siswa (Kode Kelas) & Guru
 │       ├── siswa/
-│       │   └── StudentDashboard.jsx # Ruang belajar siswa berbasis TPACK
+│       │   └── StudentDashboard.jsx # Ruang belajar siswa dengan 9 menu
 │       └── guru/
-│           └── TeacherDashboard.jsx # Panel manajemen kelas, soal, kunci jawaban, & nilai
+│           ├── TeacherDashboard.jsx # Panel manajemen guru dengan 10 tab
+│           └── AnalitikBelajar.jsx  # Learning Analytics guru
 ```
 
 ---
 
 ## 🎓 Identitas Pengembang & Akademik
 
-- **Penyusun:** Ni Putu Tresnya Findiani (NIM: `2411031320` — Kelas TBPP 4)
+- **Penyusun:** Ni Putu Tresnya Findiani (NIM: `2411031320`, Kelas TBPP 4)
 - **Institusi:** Universitas Pendidikan Ganesha (UNDIKSHA), Singaraja (2026)
 - **Mata Kuliah:** Teknologi Baru dalam Pengajaran dan Pembelajaran
 - **Dosen Pengampu:**

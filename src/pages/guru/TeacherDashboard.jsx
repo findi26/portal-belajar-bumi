@@ -1,18 +1,36 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Activity, Plus, Pencil, Trash2, Download, RefreshCw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import {
+  Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Activity,
+  Plus, Pencil, Trash2, Download, RefreshCw, ListChecks, ClipboardList, Trophy, User,
+} from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
+import { unduhCsv, unduhExcel } from '../../lib/cbt'
 import AnalitikBelajar from './AnalitikBelajar'
+import QuestionManagement from '../../components/guru/QuestionManagement'
+import CBTManagement from '../../components/guru/CBTManagement'
+import CBTResults from '../../components/guru/CBTResults'
+import ProfilGuru from '../../components/guru/ProfilGuru'
 
 const TABS = [
   { id: 'kelas', label: 'Kelas', icon: Users },
   { id: 'bank', label: 'Bank Soal', icon: BookOpen },
+  { id: 'soalCbt', label: 'Manajemen Soal CBT', icon: ListChecks },
+  { id: 'ujianCbt', label: 'Manajemen Ujian CBT', icon: ClipboardList },
+  { id: 'hasil', label: 'Hasil Ujian', icon: Trophy },
+  { id: 'nilai', label: 'Rekap Nilai', icon: BarChart3 },
   { id: 'game', label: 'Soal Game', icon: Gamepad2 },
   { id: 'kunci', label: 'Kunci Jawaban', icon: KeyRound },
-  { id: 'nilai', label: 'Rekap Nilai', icon: BarChart3 },
   { id: 'analitik', label: 'Learning Analytics', icon: Activity },
+  { id: 'profil', label: 'Profil', icon: User },
 ]
+
+const LABEL_KATEGORI = {
+  bank_soal: 'Bank Soal',
+  game_kuis: 'Soal Game',
+  cbt: 'Soal CBT',
+}
 
 const SUB_TOPIKS = [
   'Susunan Lapisan Bumi',
@@ -30,11 +48,20 @@ function makeCode(length = 6) {
 export default function TeacherDashboard() {
   const { profile, user, signOut } = useAuth()
   const [tab, setTab] = useState('kelas')
+  const [hasilAssessmentId, setHasilAssessmentId] = useState(null)
 
   const pindahTab = (id) => {
     if (id === tab) return
     sound.back()
+    setHasilAssessmentId(null)
     setTab(id)
+  }
+
+  const bukaHasilUjian = (assessmentId = null) => {
+    sound.click()
+    setHasilAssessmentId(assessmentId || null)
+    setTab('hasil')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
@@ -83,13 +110,42 @@ export default function TeacherDashboard() {
           })}
         </div>
 
-        <div key={tab} className="animate-in">
+        <div key={tab === 'hasil' ? `hasil-${hasilAssessmentId || 'semua'}` : tab} className="animate-in">
           {tab === 'kelas' && <KelolaKelas teacherId={user?.id} />}
-          {tab === 'bank' && <KelolaSoal teacherId={user?.id} category="bank_soal" title="Pengelolaan Bank Soal" />}
+          {tab === 'bank' && (
+            <QuestionManagement
+              teacherId={user?.id}
+              category="bank_soal"
+              title="Pengelolaan Bank Soal"
+              description="Kelola soal latihan pilihan ganda A-D untuk empat subtopik Struktur Lapisan Bumi. Siswa dapat berlatih mandiri tanpa batas waktu dan langsung melihat nilai serta pembahasan setelah selesai."
+            />
+          )}
+          {tab === 'soalCbt' && (
+            <QuestionManagement
+              teacherId={user?.id}
+              category="cbt"
+              title="Manajemen Soal CBT"
+              description="Kelola butir soal kategori CBT untuk ujian akhir. Setiap ujian CBT membutuhkan tepat 40 soal, yaitu 10 soal dari setiap subtopik. Soal kategori ini tidak dapat dibaca langsung oleh siswa."
+            />
+          )}
+          {tab === 'ujianCbt' && (
+            <CBTManagement
+              teacherId={user?.id}
+              onOpenResults={bukaHasilUjian}
+              onGoToClass={() => pindahTab('kelas')}
+            />
+          )}
+          {tab === 'hasil' && (
+            <CBTResults
+              teacherId={user?.id}
+              initialAssessmentId={hasilAssessmentId}
+            />
+          )}
+          {tab === 'nilai' && <RekapNilai teacherId={user?.id} />}
           {tab === 'game' && <KelolaSoal teacherId={user?.id} category="game_kuis" title="Pengelolaan Soal Game" />}
           {tab === 'kunci' && <KelolaKunci teacherId={user?.id} />}
-          {tab === 'nilai' && <RekapNilai teacherId={user?.id} />}
           {tab === 'analitik' && <AnalitikBelajar teacherId={user?.id} />}
+          {tab === 'profil' && <ProfilGuru />}
         </div>
       </div>
     </div>
@@ -489,21 +545,30 @@ function KelolaKunci({ teacherId }) {
       .update({ correct_answer: q.correct_answer, explanation: q.explanation })
       .eq('id', q.id)
     setSavingId(null)
-    if (err) setError('Gagal menyimpan perubahan kunci jawaban.')
-    else setMsg('Kunci jawaban berhasil diperbarui.')
+    if (err) {
+      console.error('Gagal menyimpan kunci jawaban:', err.message)
+      if (/terpasang pada ujian CBT/i.test(String(err.message || ''))) {
+        setError('Kunci jawaban soal ini terkunci karena soal terpasang pada ujian CBT yang sudah dipublikasikan atau ditutup.')
+      } else {
+        setError('Gagal menyimpan perubahan kunci jawaban.')
+      }
+    } else {
+      setMsg('Kunci jawaban berhasil diperbarui.')
+      sound.success()
+    }
   }
 
   return (
     <div className="card-surface" style={{ padding: 20 }}>
       <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Pengelolaan Kunci Jawaban</h2>
-      <p style={{ margin: '0 0 16px 0', color: '#7A5A30' }}>Perbarui kunci jawaban dan pembahasan untuk soal bank soal maupun soal game.</p>
+      <p style={{ margin: '0 0 16px 0', color: '#7A5A30' }}>Perbarui kunci jawaban dan pembahasan untuk soal Bank Soal, Soal CBT, maupun soal game. Soal CBT yang sudah terpasang pada ujian berstatus Dipublikasikan atau Ditutup terkunci demi keadilan penilaian.</p>
       {error && <p className="notice-error" style={{ marginBottom: 12 }}>{error}</p>}
       {msg && <p className="notice-success" style={{ marginBottom: 12 }}>{msg}</p>}
       {loading ? <p style={{ color: '#7A5A30' }}>Memuat soal...</p> : items.length === 0 ? <p style={{ color: '#7A5A30' }}>Belum ada soal.</p> : (
         <div style={{ display: 'grid', gap: 12 }}>
           {items.map((q) => (
             <div key={q.id} style={{ border: '2px solid #F0E2CD', borderRadius: 14, padding: 14 }}>
-              <p style={{ margin: '0 0 4px 0', fontSize: 12, color: '#8A6A3E', fontWeight: 700 }}>{q.category === 'bank_soal' ? 'Bank Soal' : 'Soal Game'} / {q.sub_topic}</p>
+              <p style={{ margin: '0 0 4px 0', fontSize: 12, color: '#8A6A3E', fontWeight: 700 }}>{LABEL_KATEGORI[q.category] || q.category} / {q.sub_topic}</p>
               <p style={{ margin: '0 0 10px 0', color: '#4A2C00', lineHeight: 1.7 }}>{q.question_text}</p>
               <div style={{ display: 'grid', gridTemplateColumns: '140px minmax(0,1fr) auto', gap: 10, alignItems: 'end' }}>
                 <div>
@@ -567,7 +632,7 @@ function RekapNilai({ teacherId }) {
 
     const map = {}
     for (const s of students) {
-      map[s.id] = { name: s.full_name || '(Tanpa nama)', game: '-', bank: '-', simulasi: '-' }
+      map[s.id] = { name: s.full_name || '(Tanpa nama)', game: '-', bank: '-', simulasi: '-', cbt: '-' }
     }
     for (const sc of (scores || [])) {
       const r = map[sc.student_id]
@@ -576,6 +641,11 @@ function RekapNilai({ teacherId }) {
       if (sc.activity_type === 'game_petualangan' && r.game === '-') r.game = val
       if (sc.activity_type === 'bank_soal' && r.bank === '-') r.bank = val
       if (sc.activity_type === 'simulasi_drag_drop' && r.simulasi === '-') r.simulasi = val
+      if (sc.activity_type === 'cbt') {
+        const angkaBaru = Number(sc.score) || 0
+        const angkaLama = r.cbt === '-' ? -1 : parseInt(r.cbt, 10)
+        if (angkaBaru > angkaLama) r.cbt = val
+      }
     }
     setRows(Object.values(map))
     setLoading(false)
@@ -583,17 +653,26 @@ function RekapNilai({ teacherId }) {
 
   useEffect(() => { loadScores() }, [classId])
 
+  const kelasTerpilih = classes.find((c) => c.id === classId)
+
+  const headerEkspor = ['Nama Siswa', 'Misi Inti Bumi', 'Game Petualangan', 'Bank Soal', 'Ujian CBT']
+  const barisEkspor = () => rows.map((r) => [r.name, r.simulasi, r.game, r.bank, r.cbt])
+
   const exportCsv = () => {
-    const header = ['Nama Siswa', 'Game Petualangan', 'Bank Soal', 'Misi Inti Bumi']
-    const lines = rows.map((r) => [r.name, r.game, r.bank, r.simulasi])
-    const csv = [header, ...lines].map((line) => line.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n')
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'rekap-nilai-kelas.csv'
-    a.click()
-    URL.revokeObjectURL(url)
+    if (rows.length === 0) return
+    sound.click()
+    unduhCsv(`rekap-nilai-${kelasTerpilih?.class_name || 'kelas'}`.replace(/\s+/g, '-').toLowerCase(), headerEkspor, barisEkspor())
+  }
+
+  const exportExcel = () => {
+    if (rows.length === 0) return
+    sound.click()
+    unduhExcel(
+      `rekap-nilai-${kelasTerpilih?.class_name || 'kelas'}`.replace(/\s+/g, '-').toLowerCase(),
+      headerEkspor,
+      barisEkspor(),
+      `Rekap Nilai ${kelasTerpilih?.class_name || ''}`.trim()
+    )
   }
 
   return (
@@ -601,11 +680,12 @@ function RekapNilai({ teacherId }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 16 }}>
         <div>
           <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Rekap Nilai Murid</h2>
-          <p style={{ margin: 0, color: '#7A5A30' }}>Lihat nilai misi inti bumi, game, dan bank soal per kelas.</p>
+          <p style={{ margin: 0, color: '#7A5A30' }}>Lihat nilai Misi Inti Bumi, Game Petualangan, Bank Soal, dan nilai terbaik Ujian CBT per kelas.</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn-secondary" onClick={loadScores}><RefreshCw size={16} /> Muat ulang</button>
-          <button className="btn-primary" onClick={exportCsv} disabled={rows.length === 0}><Download size={16} /> Ekspor CSV</button>
+          <button className="btn-secondary" onClick={exportCsv} disabled={rows.length === 0}><Download size={16} /> Ekspor CSV</button>
+          <button className="btn-primary" onClick={exportExcel} disabled={rows.length === 0}><Download size={16} /> Ekspor Excel</button>
         </div>
       </div>
 
@@ -623,13 +703,14 @@ function RekapNilai({ teacherId }) {
         <p style={{ color: '#7A5A30' }}>Belum ada data nilai untuk kelas ini.</p>
       ) : (
         <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 700 }}>
             <thead>
               <tr style={{ textAlign: 'left', borderBottom: '2px solid #F0E2CD' }}>
                 <th style={th}>Nama Siswa</th>
                 <th style={th}>Misi Inti Bumi</th>
                 <th style={th}>Game Petualangan</th>
                 <th style={th}>Bank Soal</th>
+                <th style={th}>Ujian CBT</th>
               </tr>
             </thead>
             <tbody>
@@ -639,6 +720,7 @@ function RekapNilai({ teacherId }) {
                   <td style={td}>{r.simulasi}</td>
                   <td style={td}>{r.game}</td>
                   <td style={td}>{r.bank}</td>
+                  <td style={td}>{r.cbt}</td>
                 </tr>
               ))}
             </tbody>

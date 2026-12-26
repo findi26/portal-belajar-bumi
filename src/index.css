@@ -363,3 +363,759 @@ textarea.input-field {
 @media (prefers-reduced-motion: reduce) {
   .music-toggle.is-on .music-toggle-icon { animation: none; }
 }
+
+/* =========================================================
+   Bank Soal, CBT, dan Modal bersama
+   ========================================================= */
+
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spinSlow 1s linear infinite; }
+
+.notice-warning {
+  background: #FFF3D6;
+  color: #7A5200;
+  border: 2px solid #F3D48E;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+/* Modal */
+.app-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(38, 24, 8, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  animation: fadeOverlay .18s ease both;
+}
+@keyframes fadeOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.app-modal-card {
+  position: relative;
+  width: 100%;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 24px;
+  box-sizing: border-box;
+  animation: screenIn .26s cubic-bezier(.2, 1.2, .4, 1) both;
+}
+.app-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  border: 2px solid #E4D5C0;
+  background: #FFF8ED;
+  color: #5B4326;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background .15s ease, transform .12s ease;
+}
+.app-modal-close:hover { background: #F3EAE0; }
+.app-modal-close:active { transform: translateY(2px); }
+.app-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.app-modal-footer .btn-primary,
+.app-modal-footer .btn-secondary { min-height: 46px; padding: 10px 20px; font-size: 15px; }
+@media (max-width: 640px) {
+  .app-modal-card { padding: 20px; }
+  .app-modal-footer { flex-direction: column-reverse; }
+  .app-modal-footer .btn-primary,
+  .app-modal-footer .btn-secondary { width: 100%; }
+}
+
+/* Hero bersama */
+.bs-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  background:
+    radial-gradient(circle at 92% 18%, rgba(255, 217, 61, .28), transparent 34%),
+    radial-gradient(circle at 78% 88%, rgba(155, 93, 229, .14), transparent 38%),
+    #fff;
+}
+.bs-hero-molie { flex-shrink: 0; padding-right: 8px; }
+
+/* Bank Soal: daftar subtopik */
+.bs-subtopic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.bs-subtopic-card { display: flex; flex-direction: column; min-width: 0; }
+.bs-subtopic-card > div:last-child { margin-top: auto; }
+.bs-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: #FFFBF0;
+  border: 2px solid #F0E2CD;
+}
+
+/* Bank Soal: kuis */
+.bs-quiz-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 16px;
+  align-items: start;
+}
+.bs-quiz-side { position: sticky; top: 16px; }
+.bs-progress-track {
+  height: 12px;
+  border-radius: 999px;
+  background: #F0E2CD;
+  overflow: hidden;
+}
+.bs-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width .35s cubic-bezier(.2, .9, .3, 1);
+  min-width: 0;
+}
+.bs-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  min-height: 58px;
+  border-radius: 18px;
+  border: 2px solid #E4D5C0;
+  background: #FFFBF0;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: inherit;
+  transition: border-color .15s ease, background .15s ease, transform .12s ease, box-shadow .15s ease;
+}
+.bs-option:hover { border-color: #C9B08B; background: #FFF6E4; transform: translateY(-1px); }
+.bs-option:active { transform: translateY(1px); }
+.bs-option.selected { background: #FFF3E0; }
+.bs-option-letter {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid #E4D5C0;
+  background: #fff;
+  color: #5B4326;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.bs-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.bs-nav-btn {
+  height: 42px;
+  border-radius: 12px;
+  border: 2px solid #E4D5C0;
+  background: #fff;
+  color: #7A5A30;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease, color .15s ease;
+}
+.bs-nav-btn:hover { border-color: #C9B08B; transform: translateY(-1px); }
+.bs-nav-btn.answered { background: #F5EDFF; border-color: #9B5DE5; color: #6B34B8; }
+.bs-nav-btn.active { box-shadow: 0 0 0 3px #FFD93D; border-color: #4A2C00; }
+.bs-legend {
+  width: 16px;
+  height: 16px;
+  border-radius: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* Bank Soal / CBT: hasil dan pembahasan */
+.bs-result-head {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.bs-score-circle {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  border: 6px solid;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 7px 0 rgba(74, 44, 0, .08);
+}
+.bs-review-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 2px solid #F0E2CD;
+  background: #FFFDF8;
+  font-size: 15px;
+  color: #5B4326;
+  line-height: 1.65;
+}
+.bs-review-option.correct { border-color: #8ED9B0; background: #EAF9F1; color: #1F5E3E; }
+.bs-review-option.wrong { border-color: #FFB8B0; background: #FFECEA; color: #8F2F2F; }
+
+/* CBT siswa: persiapan */
+.cbt-prep-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* CBT siswa: daftar ujian */
+.cbt-assessment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.cbt-assessment-card { display: flex; flex-direction: column; min-width: 0; }
+.cbt-assessment-card > .btn-primary { margin-top: auto; }
+.cbt-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cbt-meta-grid > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #FFFBF0;
+  border: 2px solid #F0E2CD;
+  font-size: 13px;
+  font-weight: 700;
+  color: #5B4326;
+  min-width: 0;
+}
+
+/* CBT siswa: lembar ujian layar penuh */
+.cbt-exam-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 250;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(185, 223, 247, .55), transparent 36%),
+    linear-gradient(180deg, #EAF6FF 0%, #F4F1FF 50%, #FFF6E8 100%);
+  box-sizing: border-box;
+}
+.cbt-exam-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 14px 20px 12px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid #F0E2CD;
+  box-shadow: 0 6px 18px rgba(74, 44, 0, 0.06);
+}
+.cbt-exam-header-inner {
+  max-width: 1120px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.cbt-exam-header .bs-progress-track { max-width: 1120px; margin: 0 auto; }
+.cbt-exam-title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.25;
+  color: #4A2C00;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 46vw;
+}
+.cbt-save-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  background: #FFFBF0;
+  border: 2px solid #F0E2CD;
+  color: #7A5A30;
+}
+.cbt-save-pill.saved { background: #E2F8EC; border-color: #B8E8CC; color: #257A52; }
+.cbt-save-pill.error { background: #FFE3E0; border-color: #FFB8B0; color: #A63A3A; }
+.cbt-save-pill button {
+  border: none;
+  background: #fff;
+  color: #A63A3A;
+  font-weight: 800;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #FFB8B0;
+}
+.cbt-timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 14px;
+  border-radius: 16px;
+  background: #F5EDFF;
+  border: 2px solid #D9C2F7;
+  color: #6B34B8;
+  transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.cbt-timer.mendesak { background: #FFF3D6; border-color: #F3D48E; color: #946200; }
+.cbt-timer.kritis { background: #FFE3E0; border-color: #FFB8B0; color: #A63A3A; animation: timerPulse 1s ease-in-out infinite; }
+@keyframes timerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+.cbt-exam-body {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 18px 20px 48px;
+}
+.cbt-exam-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+.cbt-exam-side { position: sticky; top: 132px; }
+.cbt-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  min-height: 58px;
+  border-radius: 18px;
+  border: 2px solid #E4D5C0;
+  background: #FFFBF0;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: inherit;
+  transition: border-color .15s ease, background .15s ease, transform .12s ease;
+}
+.cbt-option:hover:not(:disabled) { border-color: #8CBEE2; background: #F0F8FF; transform: translateY(-1px); }
+.cbt-option:disabled { opacity: .78; cursor: not-allowed; }
+.cbt-option.selected { border-color: #3C9AD9; background: #E9F5FF; box-shadow: 0 4px 0 #B9DFF7; }
+.cbt-option-letter {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 2px solid #E4D5C0;
+  background: #fff;
+  color: #5B4326;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.cbt-option.selected .cbt-option-letter { background: #3C9AD9; border-color: #3C9AD9; color: #fff; }
+.cbt-flag-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  min-height: 42px;
+  border-radius: 14px;
+  border: 2px solid #F0E2CD;
+  background: #FFFBF0;
+  color: #7A5A30;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease;
+}
+.cbt-flag-btn:hover:not(:disabled) { border-color: #E8C776; background: #FFF7DF; }
+.cbt-flag-btn:active:not(:disabled) { transform: translateY(2px); }
+.cbt-flag-btn.active { background: #FFD93D; border-color: #C79A00; color: #5B4300; box-shadow: 0 3px 0 #C79A00; }
+.cbt-flag-btn:disabled { opacity: .6; cursor: not-allowed; }
+.cbt-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.cbt-nav-btn {
+  position: relative;
+  height: 40px;
+  border-radius: 11px;
+  border: 2px solid #D8C9B6;
+  background: #FFFFFF;
+  color: #7A5A30;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease, color .15s ease;
+}
+.cbt-nav-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #B89E7A; }
+.cbt-nav-btn.answered { background: #3C9AD9; border-color: #1F6FA3; color: #fff; }
+.cbt-nav-btn.flagged { background: #FFD93D; border-color: #C79A00; color: #5B4300; }
+.cbt-nav-btn.answered.flagged { background: linear-gradient(135deg, #3C9AD9 0 50%, #FFD93D 50% 100%); border-color: #1F6FA3; color: #fff; }
+.cbt-nav-btn.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px #4A2C00; z-index: 1; }
+.cbt-nav-btn:disabled { opacity: .65; cursor: not-allowed; }
+.cbt-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 2px dashed #F0E2CD;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5A30;
+}
+.cbt-legend-grid > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cbt-legend { width: 18px; height: 18px; border-radius: 6px; display: inline-block; flex-shrink: 0; }
+.cbt-confirm-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cbt-confirm-stats > div {
+  padding: 12px 10px;
+  border-radius: 16px;
+  background: #FFFBF0;
+  border: 2px solid #F0E2CD;
+  text-align: center;
+  display: grid;
+  gap: 2px;
+}
+.cbt-confirm-stats span { font-size: 12px; font-weight: 700; color: #8A6A3E; }
+.cbt-confirm-stats strong { font-family: 'Fredoka', sans-serif; font-size: 26px; line-height: 1.1; }
+.cbt-result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.cbt-result-stats > div {
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: #FFFBF0;
+  border: 2px solid #F0E2CD;
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cbt-result-stats span { font-size: 12px; font-weight: 700; color: #8A6A3E; }
+.cbt-result-stats strong { font-size: 17px; font-family: 'Fredoka', sans-serif; color: #4A2C00; line-height: 1.35; overflow-wrap: anywhere; }
+
+/* Responsif modul baru */
+@media (max-width: 900px) {
+  .bs-quiz-layout,
+  .cbt-exam-layout { grid-template-columns: minmax(0, 1fr); }
+  .bs-quiz-side,
+  .cbt-exam-side { position: static; }
+  .cbt-exam-side .cbt-nav-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .bs-subtopic-grid,
+  .cbt-assessment-grid,
+  .cbt-prep-grid { grid-template-columns: minmax(0, 1fr); }
+  .bs-hero { flex-direction: column-reverse; align-items: flex-start; }
+  .bs-hero-molie { align-self: flex-end; margin-top: -8px; }
+  .bs-score-circle { width: 132px; height: 132px; }
+  .cbt-exam-title { max-width: 78vw; font-size: 19px; }
+  .cbt-exam-body { padding: 14px 12px 40px; }
+  .cbt-exam-header { padding: 12px 12px 10px; }
+  .cbt-exam-side .cbt-nav-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .cbt-result-stats { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .cbt-exam-side .cbt-nav-grid,
+  .bs-nav-grid,
+  .cbt-nav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cbt-nav-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cbt-meta-grid { grid-template-columns: minmax(0, 1fr); }
+  .bs-result-head { gap: 16px; }
+  .bs-history-row { flex-direction: column; align-items: flex-start; }
+  .cbt-confirm-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cbt-save-pill { font-size: 12px; padding: 7px 10px; }
+  .cbt-timer { padding: 6px 11px; }
+  .cbt-timer div div:last-child { font-size: 21px !important; }
+}
+
+/* =========================================================
+   Manajemen soal, manajemen ujian CBT, dan hasil ujian guru
+   ========================================================= */
+
+/* Indikator kelengkapan 10 soal per subtopik */
+.mgmt-complete-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.mgmt-complete-card {
+  border: 2px solid #F0E2CD;
+  border-radius: 16px;
+  padding: 12px 13px;
+  background: #FFFBF0;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+  min-width: 0;
+}
+.mgmt-complete-card:hover { transform: translateY(-1px); }
+.mgmt-complete-card:active { transform: translateY(1px); }
+
+/* Form editor ujian */
+.mgmt-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mgmt-form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.mgmt-span-2 { grid-column: span 2; min-width: 0; }
+.mgmt-options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.mgmt-key-explanation {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+/* Sakelar pengaturan ujian */
+.mgmt-toggle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mgmt-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 2px solid #F0E2CD;
+  background: #FFFBF0;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color .15s ease, background .15s ease;
+}
+.mgmt-toggle:hover { border-color: #C9B08B; }
+.mgmt-toggle input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0 0;
+  accent-color: #9B5DE5;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.mgmt-toggle strong {
+  display: block;
+  font-size: 13.5px;
+  color: #4A2C00;
+  line-height: 1.45;
+}
+.mgmt-toggle small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5A30;
+  line-height: 1.55;
+}
+
+/* Pemilih soal CBT */
+.mgmt-picker {
+  border: 2px solid #F0E2CD;
+  border-radius: 18px;
+  padding: 16px;
+  background: #FFFDF8;
+  min-width: 0;
+}
+.mgmt-picker-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.mgmt-picker-tab {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 11px;
+  border: 2px solid #F0E2CD;
+  border-radius: 14px;
+  background: #FFFFFF;
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 0;
+  transition: transform .12s ease, border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.mgmt-picker-tab:hover { border-color: #C9B08B; background: #FFFBF0; }
+.mgmt-picker-tab:active { transform: translateY(1px); }
+.mgmt-picker-tab.active { box-shadow: 0 3px 0 rgba(74, 44, 0, .12); }
+.mgmt-picker-tab-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #4A2C00;
+  line-height: 1.35;
+}
+.mgmt-picker-tab-meta {
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+.mgmt-picker-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.mgmt-picker-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #F0E2CD;
+  border-radius: 14px;
+  background: #FFFFFF;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+.mgmt-picker-row:hover { border-color: #C9B08B; background: #FFFBF0; }
+.mgmt-picker-row:active { transform: translateY(1px); }
+.mgmt-picker-row.selected {
+  border-color: #9B5DE5;
+  background: #F8F2FF;
+  box-shadow: 0 3px 0 #E2D4F7;
+}
+.mgmt-picker-check {
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 8px;
+  border: 2px solid #D8C9B6;
+  background: #FFFFFF;
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background .15s ease, border-color .15s ease;
+}
+.mgmt-picker-check.checked { background: #9B5DE5; border-color: #7A3FC4; }
+.mgmt-picker-selected {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #D9C2F7;
+  background: #F5EDFF;
+  color: #6B34B8;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Hasil ujian CBT guru */
+.cbt-results-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 16px;
+  align-items: start;
+}
+.cbt-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+.cbt-filter-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5B4326;
+}
+.cbt-table-wrap {
+  overflow-x: auto;
+  border: 2px solid #F0E2CD;
+  border-radius: 16px;
+  background: #FFFFFF;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Responsif komponen manajemen dan hasil */
+@media (max-width: 960px) {
+  .mgmt-complete-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgmt-toggle-grid { grid-template-columns: minmax(0, 1fr); }
+  .cbt-results-grid { grid-template-columns: minmax(0, 1fr); }
+  .cbt-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .mgmt-picker-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgmt-form-grid,
+  .mgmt-options-grid,
+  .mgmt-key-explanation { grid-template-columns: minmax(0, 1fr); }
+  .mgmt-span-2 { grid-column: auto; }
+  .mgmt-form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .mgmt-complete-grid,
+  .mgmt-picker-tabs,
+  .mgmt-form-grid-3,
+  .cbt-filter-grid { grid-template-columns: minmax(0, 1fr); }
+  .mgmt-picker { padding: 13px; }
+  .mgmt-picker-list { max-height: 300px; }
+}

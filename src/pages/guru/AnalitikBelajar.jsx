@@ -13,6 +13,7 @@ const MODUL = [
   { id: 'simulasi', label: 'Misi Inti Bumi' },
   { id: 'game', label: 'Game Petualangan' },
   { id: 'banksoal', label: 'Bank Soal' },
+  { id: 'cbt', label: 'Ujian CBT' },
 ]
 
 const MODUL_IDS = MODUL.map((m) => m.id)
@@ -21,12 +22,14 @@ const AKTIVITAS_KE_MODUL = {
   simulasi_drag_drop: 'simulasi',
   game_petualangan: 'game',
   bank_soal: 'banksoal',
+  cbt: 'cbt',
 }
 
 const LABEL_AKTIVITAS = {
   simulasi_drag_drop: 'Misi Inti Bumi',
   game_petualangan: 'Game',
   bank_soal: 'Bank Soal',
+  cbt: 'CBT',
 }
 
 function isMissingTable(err) {
@@ -267,6 +270,7 @@ export default function AnalitikBelajar({ teacherId }) {
           game_petualangan: [],
           bank_soal: [],
           simulasi_drag_drop: [],
+          cbt: [],
         },
         terakhirAktif: null,
       })
@@ -462,7 +466,7 @@ export default function AnalitikBelajar({ teacherId }) {
               icon={Award}
               label="Rata-rata Nilai"
               nilai={statistik.rataNilai == null ? '-' : `${statistik.rataNilai}%`}
-              keterangan="Game, bank soal, simulasi"
+              keterangan="Game, bank soal, simulasi, CBT"
               warna="#C0504D"
             />
             <KartuRingkasan
@@ -495,7 +499,7 @@ export default function AnalitikBelajar({ teacherId }) {
           <div>
             <h3 style={{ margin: '0 0 10px 0', fontSize: 18, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Data per Siswa</h3>
             <div style={{ overflowX: 'auto', border: '2px solid #F0E2CD', borderRadius: 14 }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 900 }}>
+              <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1020 }}>
                 <thead>
                   <tr style={{ background: '#FFF8ED' }}>
                     <th style={th}>Siswa</th>
@@ -505,6 +509,7 @@ export default function AnalitikBelajar({ teacherId }) {
                     <th style={th}>Game</th>
                     <th style={th}>Bank Soal</th>
                     <th style={th}>Misi Inti</th>
+                    <th style={th}>CBT</th>
                     <th style={th}>Completion</th>
                   </tr>
                 </thead>
@@ -529,7 +534,7 @@ export default function AnalitikBelajar({ teacherId }) {
                         <div style={{ fontWeight: 700 }}>{formatDurasi(r.videoDetik)}</div>
                         <div style={{ fontSize: 12, color: '#8A6A3E' }}>Total waktu tayang</div>
                       </td>
-                      {['game_petualangan', 'bank_soal', 'simulasi_drag_drop'].map((tipe) => (
+                      {['game_petualangan', 'bank_soal', 'simulasi_drag_drop', 'cbt'].map((tipe) => (
                         <td key={tipe} style={td}>
                           {r.skor[tipe].length > 0 ? (
                             <>

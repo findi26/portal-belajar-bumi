@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, LogOut, Compass, User, School, ArrowRightLeft, X, DoorOpen, ExternalLink, MousePointerClick } from 'lucide-react'
+import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, ClipboardList, History, LogOut, Compass, User, School, ArrowRightLeft, X, DoorOpen, ExternalLink, MousePointerClick } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import ScrapbookViewer from '../../components/ScrapbookViewer'
@@ -7,9 +7,14 @@ import InteractivePoster from '../../components/InteractivePoster'
 import JourneyToCore from '../../components/JourneyToCore'
 import GamePetualangan from '../../components/game/GamePetualangan'
 import BankSoal from '../../components/BankSoal'
+import CBTDashboard from '../../components/cbt/CBTDashboard'
+import RiwayatNilai from '../../components/siswa/RiwayatNilai'
+import ProfilSiswa from '../../components/siswa/ProfilSiswa'
 import Molie from '../../components/Molie'
 import { sound } from '../../lib/sound'
 import { catatAktivitas } from '../../lib/analytics'
+
+const MENU_STORAGE_KEY = 'portal-bumi-siswa-menu'
 
 const MENU = [
   { id: 'scrapbook', label: 'Scrapbook Digital', icon: BookOpen, desc: 'Mengenal susunan lapisan bumi' },
@@ -17,12 +22,27 @@ const MENU = [
   { id: 'video', label: 'Video Pembelajaran', icon: PlayCircle, desc: 'Pergerakan mantel dan lempeng' },
   { id: 'simulasi', label: 'Misi Inti Bumi', icon: Layers, desc: 'Turun dari kerak bumi sampai inti bersama Molie' },
   { id: 'game', label: 'Game Petualangan', icon: Gamepad2, desc: 'Belajar lewat permainan' },
-  { id: 'banksoal', label: 'Bank Soal', icon: FileQuestion, desc: 'Latihan dan evaluasi' },
+  { id: 'banksoal', label: 'Bank Soal', icon: FileQuestion, desc: 'Latihan mandiri 4 subtopik dengan pembahasan' },
+  { id: 'cbt', label: 'Ujian CBT', icon: ClipboardList, desc: 'Ujian akhir 40 soal dengan timer dan penilaian server' },
+  { id: 'riwayat', label: 'Riwayat Nilai', icon: History, desc: 'Semua nilai dan hasil ujianmu di satu tempat' },
+  { id: 'profil', label: 'Profil', icon: User, desc: 'Data akun, kelas, dan nama tampilan' },
 ]
+
+const MENU_TANPA_ANALITIK = ['riwayat', 'profil']
+
+function menuAwal() {
+  try {
+    const tersimpan = localStorage.getItem(MENU_STORAGE_KEY)
+    if (tersimpan && MENU.some((m) => m.id === tersimpan)) return tersimpan
+  } catch {
+    /* localStorage tidak tersedia */
+  }
+  return 'scrapbook'
+}
 
 export default function StudentDashboard() {
   const { profile, signOut, user, refreshProfile } = useAuth()
-  const [active, setActive] = useState('scrapbook')
+  const [active, setActive] = useState(menuAwal)
   const [classInfo, setClassInfo] = useState(null)
   const [classLoading, setClassLoading] = useState(false)
   const [openKelas, setOpenKelas] = useState(false)
@@ -56,6 +76,7 @@ export default function StudentDashboard() {
     if (id === active) return
     sound.back()
     setActive(id)
+    try { localStorage.setItem(MENU_STORAGE_KEY, id) } catch { /* localStorage tidak tersedia */ }
   }
 
   const renderContent = () => {
@@ -72,6 +93,12 @@ export default function StudentDashboard() {
         return <GamePetualangan userId={user?.id} />
       case 'banksoal':
         return <BankSoal studentId={user?.id} />
+      case 'cbt':
+        return <CBTDashboard studentId={user?.id} />
+      case 'riwayat':
+        return <RiwayatNilai studentId={user?.id} />
+      case 'profil':
+        return <ProfilSiswa />
       default:
         return <ScrapbookViewer />
     }
@@ -81,7 +108,7 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     const studentId = user?.id
-    if (!studentId) return
+    if (!studentId || MENU_TANPA_ANALITIK.includes(active)) return
 
     const label = MENU.find((m) => m.id === active)?.label || active
     catatAktivitas({

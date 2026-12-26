@@ -1,8 +1,8 @@
-# AGENTS.md — Panduan Pengembangan AI Agent
+# AGENTS.md - Panduan Pengembangan AI Agent
 **Proyek:** Kelas Digital: Petualangan Bawah Tanah Bumi  
 **Repositori Utama (Portal & Dashboard):** `https://github.com/findi26/portal-belajar-bumi`  
 **Repositori Game (Modul Terintegrasi):** `https://github.com/findi26/petualangan-bumi`  
-**Target Kurikulum:** IPAS Kelas V SD (Semester Genap) — Topik: Struktur Lapisan Bumi (Berbasis Kerangka TPACK)
+**Target Kurikulum:** IPAS Kelas V SD (Semester Genap), Topik: Struktur Lapisan Bumi (Berbasis Kerangka TPACK)
 
 ---
 
@@ -20,8 +20,8 @@ Setiap komponen, halaman, alur pengguna, dan kueri database HARUS mematuhi:
 - **Single Codebase Strategy:** Integrasikan seluruh aset dan logika game dari `petualangan-bumi` ke dalam direktori `src/components/game/` pada repositori `portal-belajar-bumi`.
 - **Single Supabase Instance:** Hanya gunakan SATU instance `supabaseClient` (`src/lib/supabaseClient.js`) dengan variabel lingkungan `VITE_SUPABASE_URL` dan `VITE_SUPABASE_ANON_KEY`. Dilarang membuat koneksi database terpisah untuk modul game.
 - **Role-Based Access Control (RBAC):**
-  - `role = 'siswa'` -> Hanya bisa mengakses `/siswa/*` (Materi, Video, Simulasi, Game, Bank Soal).
-  - `role = 'guru'` -> Hanya bisa mengakses `/guru/*` (Manajemen Kelas, Nilai Murid, Bank Soal, Soal Game, Kunci Jawaban).
+  - `role = 'siswa'` -> Hanya bisa mengakses `/siswa/*` dengan 9 menu: Scrapbook Digital, Poster Interaktif, Video Pembelajaran, Misi Inti Bumi, Game Petualangan, Bank Soal, Ujian CBT, Riwayat Nilai, dan Profil.
+  - `role = 'guru'` -> Hanya bisa mengakses `/guru/*` dengan 10 tab: Kelas, Bank Soal, Manajemen Soal CBT, Manajemen Ujian CBT, Hasil Ujian, Rekap Nilai, Soal Game, Kunci Jawaban, Learning Analytics, dan Profil.
   - Pengguna belum login (`session === null`) -> Hanya bisa melihat tampilan statis/pratinjau di `/` (Landing Page) dan halaman `/login` atau `/register`.
 
 ---
@@ -45,22 +45,40 @@ Saat membuat kueri `supabase.from(...)`, gunakan nama tabel dan kolom berikut se
 
 ### C. `questions`
 - `id` (UUID, PK)
-- `category` (TEXT: `'bank_soal'` | `'game_kuis'`)
-- `sub_topic` (TEXT: `'Susunan Lapisan Bumi'` | `'Karakteristik Lapisan'` | `'Pergerakan Mantel & Lempeng'`)
+- `category` (TEXT: `'bank_soal'` | `'game_kuis'` | `'cbt'`)
+- `sub_topic` (TEXT, untuk `bank_soal` dan `cbt` wajib salah satu dari empat subtopik kanonik):
+  - `'Pengertian dan Susunan Lapisan Bumi'`
+  - `'Karakteristik Tiap Lapisan Bumi'`
+  - `'Pergerakan Material Mantel dan Lempeng Bumi'`
+  - `'Mengidentifikasi dan Mengurutkan Struktur Bumi'`
 - `question_text` (TEXT)
 - `options` (JSONB: `{"A": "...", "B": "...", "C": "...", "D": "..."}`)
 - `correct_answer` (TEXT: `'A'` | `'B'` | `'C'` | `'D'`)
 - `explanation` (TEXT, pembahasan kunci jawaban)
-- `created_by` (UUID, FK ke `profiles.id`)
+- `created_by` (UUID, FK ke `profiles.id`, nullable untuk soal seed)
 
 ### D. `student_scores`
 - `id` (UUID, PK)
 - `student_id` (UUID, FK ke `profiles.id`)
-- `activity_type` (TEXT: `'game_petualangan'` | `'bank_soal'` | `'simulasi_drag_drop'`)
+- `activity_type` (TEXT: `'game_petualangan'` | `'bank_soal'` | `'simulasi_drag_drop'` | `'cbt'`)
 - `score` (INTEGER)
 - `max_score` (INTEGER)
-- `details` (JSONB, menyimpan riwayat jawaban atau urutan lapisan pada simulasi)
+- `details` (JSONB, menyimpan riwayat jawaban, subtopik Bank Soal, atau ringkasan hasil CBT)
 - `completed_at` (TIMESTAMPTZ)
+- `cbt_attempt_id` (UUID, FK ke `cbt_attempts.id`, unik; hanya diisi oleh RPC finalisasi CBT)
+
+### E. Tabel CBT (migrasi `supabase/migrations/202612260001_bank_soal_cbt_schema.sql`)
+- `cbt_assessments`: `id`, `teacher_id`, `class_id`, `title`, `description`, `start_at`, `end_at`, `duration_minutes` (5-300), `max_attempts` (1-10), `kkm` (0-100), `shuffle_questions`, `shuffle_options`, `show_explanation`, `status` (`draft` | `published` | `closed`), `published_at`, `closed_at`, `created_at`, `updated_at`.
+- `cbt_assessment_questions`: `assessment_id`, `question_id`, `position`, `created_at`.
+- `cbt_attempts`: `id`, `assessment_id`, `student_id`, `class_id`, `attempt_number`, `status` (`in_progress` | `submitted`), `started_at`, `expires_at`, `submitted_at`, `last_saved_at`, `score`, `correct_count`, `total_questions`, `passed`, `question_order`, `option_orders`, `created_at`.
+- `cbt_answers`: `attempt_id`, `question_id`, `selected_answer`, `is_correct`, `is_flagged`, `answered_at`, `updated_at`.
+
+### F. RPC CBT (migrasi `supabase/migrations/202612260002_bank_soal_cbt_rpc.sql`)
+- Siswa: `cbt_start_attempt(p_assessment_id)`, `cbt_get_attempt(p_attempt_id)`, `cbt_save_answer(p_attempt_id, p_question_id, p_selected_answer, p_is_flagged)`, `cbt_submit_attempt(p_attempt_id)`, `cbt_get_result(p_attempt_id)`.
+- Guru: `cbt_validate_assessment(p_assessment_id)`, `cbt_publish_assessment(p_assessment_id)`, `cbt_close_assessment(p_assessment_id)`, `cbt_delete_assessment(p_assessment_id)`, `cbt_teacher_results(p_assessment_id)`.
+- Semua RPC mengembalikan JSONB dengan penanda `ok`. Penilaian, kepemilikan, kelas, publikasi, tenggat, dan batas percobaan divalidasi di database memakai `auth.uid()`.
+- Kunci jawaban soal `cbt` tidak pernah dikirim ke browser siswa saat ujian. Pembahasan di hasil hanya disertakan jika `show_explanation` aktif atau pemanggil adalah guru pemilik ujian.
+- Rincian lengkap: `supabase/README.md`. Migrasi harus dijalankan berurutan 001, 002, lalu 003.
 
 ---
 
@@ -94,17 +112,33 @@ Susun navigasi dan modul sesuai alur pedagogi TPACK:
    - Render komponen game dari repo `petualangan-bumi`.
    - Ambil pertanyaan kuis game dari tabel `questions` dengan filter `category = 'game_kuis'`.
    - Simpan skor akhir ke tabel `student_scores` (`activity_type = 'game_petualangan'`).
-6. **Bank Soal Evaluasi:**
-   - Render soal latihan dari tabel `questions` dengan filter `category = 'bank_soal'`.
-   - Tampilkan pembahasan (`explanation`) setelah selesai dan simpan nilai ke `student_scores` (`activity_type = 'bank_soal'`).
+6. **Bank Soal Mandiri (Latihan):**
+   - Menu `banksoal` menampilkan 4 kartu subtopik kanonik dengan jumlah soal, status latihan, nilai terakhir, dan nilai terbaik.
+   - Setiap subtopik berisi 10 soal pilihan ganda A-D dari tabel `questions` dengan `category = 'bank_soal'`, tanpa timer, dapat diulang, dengan navigasi soal dan progres.
+   - Nilai langsung 0-100, kunci jawaban, dan pembahasan ditampilkan setelah selesai.
+   - Riwayat disimpan ke `student_scores` dengan `activity_type = 'bank_soal'` dan `details.subtopic` berisi label subtopik kanonik.
+7. **Ujian CBT (menu `cbt`):**
+   - Tahap evaluasi akhir setelah Bank Soal. Hanya ujian berstatus Dipublikasikan untuk kelas siswa yang dapat dikerjakan.
+   - 40 soal (10 per subtopik) dengan timer, navigasi 1-40 (abu-abu belum dijawab, biru sudah dijawab, kuning ditandai, penanda aktif), simpan otomatis, lanjut setelah refresh, kumpul otomatis saat waktu habis, dan konfirmasi pengumpulan.
+   - Jawaban terkunci setelah dikumpulkan. Nilai dan status LULUS atau BELUM LULUS mengikuti KKM. Pembahasan hanya tampil jika guru mengaktifkan `show_explanation`.
+   - Semua panggilan memakai RPC `cbt_*`; frontend tidak boleh membaca tabel `questions` kategori `cbt` atau `cbt_answers` secara langsung.
+8. **Riwayat Nilai (menu `riwayat`):** Menggabungkan nilai dari `student_scores` (termasuk CBT) dengan ringkasan dan filter jenis aktivitas.
+9. **Profil (menu `profil`):** Menampilkan data akun dan kelas, serta memungkinkan perubahan nama tampilan. Peran tidak dapat diubah dari aplikasi.
 
 ### 4.3. Dashboard Utama Guru (`/guru`)
-Bangun 5 tab/halaman manajemen CRUD penuh yang terhubung ke Supabase:
-1. **Pengelolaan Kelas:** Buat kelas baru, generate `class_code` unik otomatis (6 karakter alfanumerik), dan lihat daftar siswa per kelas.
-2. **Pengelolaan Bank Soal:** CRUD soal dengan `category = 'bank_soal'`.
-3. **Pengelolaan Soal Game:** CRUD soal dengan `category = 'game_kuis'` agar guru bisa memperbarui soal di dalam game secara dinamis.
-4. **Pengelolaan Kunci Jawaban:** Antarmuka khusus untuk mengatur/memperbarui `correct_answer` (`A/B/C/D`) dan `explanation` untuk seluruh soal.
-5. **Pengelolaan Hasil Nilai Murid:** Tabel rekap nilai gabungan (Simulasi Drag & Drop, Game Petualangan, Bank Soal) yang dapat difilter berdasarkan `class_id` dan diekspor ke file CSV.
+Bangun 10 tab manajemen yang terhubung ke Supabase:
+1. **Kelas:** Buat kelas baru, generate `class_code` unik otomatis (6 karakter alfanumerik), dan lihat daftar siswa per kelas.
+2. **Bank Soal:** CRUD soal `category = 'bank_soal'` dengan subtopik kanonik, empat pilihan, kunci, pembahasan, dan indikator kelengkapan 10 soal per subtopik.
+3. **Manajemen Soal CBT:** CRUD soal `category = 'cbt'` dengan indikator kelengkapan 10 soal per subtopik.
+4. **Manajemen Ujian CBT:** CRUD ujian (judul, deskripsi, kelas, waktu mulai dan selesai, durasi, batas percobaan, KKM, acak soal dan pilihan, tampilkan pembahasan), pemilih soal dengan batas 10 per subtopik dan 40 total, pratinjau, publikasi, penutupan, dan penghapusan hanya jika belum ada percobaan.
+   - Publikasi wajib lolos validasi: tepat 40 soal `cbt`, 10 dari setiap subtopik, empat pilihan lengkap, satu kunci valid. Jika gagal, tampilkan daftar kesalahan yang jelas dan pertahankan status Draft.
+   - Ujian non-Draft terkunci (hanya boleh ditutup, dipratinjau, atau dilihat hasilnya). Soal CBT yang terpasang pada ujian non-Draft tidak dapat diubah atau dihapus.
+5. **Hasil Ujian:** Statistik peserta (total, lulus, belum lulus, rata-rata, tertinggi, terendah, persentase ketuntasan), grafik distribusi nilai, filter ujian/kelas/status, pencarian nama, pengurutan nilai, tabel No, Nama Siswa, Kelas, Nilai, KKM, Status, Tanggal, riwayat percobaan per siswa, detail jawaban via `cbt_get_result`, serta ekspor CSV dan Excel.
+6. **Rekap Nilai:** Tabel rekap nilai per kelas untuk Misi Inti Bumi, Game Petualangan, Bank Soal, dan nilai terbaik Ujian CBT; dapat diekspor ke CSV atau Excel.
+7. **Soal Game:** CRUD soal `category = 'game_kuis'` agar guru bisa memperbarui soal di dalam game secara dinamis.
+8. **Kunci Jawaban:** Antarmuka untuk memperbarui `correct_answer` (`A/B/C/D`) dan `explanation` untuk seluruh soal. Soal CBT yang terpasang pada ujian non-Draft akan ditolak database dengan pesan yang jelas.
+9. **Learning Analytics:** Ringkasan aktivitas belajar siswa, termasuk modul `cbt`.
+10. **Profil:** Data akun guru, ringkasan kelas dan soal, serta perubahan nama tampilan.
 
 ---
 
@@ -112,5 +146,9 @@ Bangun 5 tab/halaman manajemen CRUD penuh yang terhubung ke Supabase:
 - **DO:** Gunakan `lucide-react` untuk ikon bertema edukasi/sains dan animasi halus (`framer-motion` atau transisi CSS) agar menarik bagi siswa SD.
 - **DO:** Pastikan semua kueri Supabase menangani state `loading` dan `error` dengan pesan ramah pengguna dalam Bahasa Indonesia.
 - **DO:** Pastikan komponen Simulasi Drag & Drop mendukung layar sentuh (*touch events* / pointer events) agar dapat dimainkan di tablet/layar sentuh kelas.
+- **DO:** Gunakan `src/lib/curriculum.js` sebagai sumber label empat subtopik kanonik dan target jumlah soal (10 per subtopik, 40 soal CBT).
+- **DO:** Gunakan `src/lib/cbt.js` untuk helper tanggal, fase ujian, statistik, ekspor CSV/Excel, dan pemetaan pesan error database.
 - **DON'T:** Jangan *hardcode* soal kuis di dalam kode game atau komponen Bank Soal; seluruh soal wajib diambil dari tabel `questions` di Supabase.
 - **DON'T:** Jangan biarkan rute `/siswa` atau `/guru` terbuka tanpa pengecekan autentikasi dan pengecekan `role` pada tabel `profiles`.
+- **DON'T:** Jangan menaruh `service_role` key di frontend, jangan menilai CBT di sisi klien, dan jangan mengirim `correct_answer` ke browser siswa saat ujian CBT berlangsung.
+- **DON'T:** Jangan menambah tabel atau RPC CBT tanpa memperbarui migrasi di `supabase/migrations/` dan dokumentasi `supabase/README.md`.
