@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import {
   Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Activity,
   Plus, Pencil, Trash2, Download, RefreshCw, ListChecks, ClipboardList, Trophy, User,
+  UserPlus, Eye, EyeOff,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
 import { unduhCsv, unduhExcel } from '../../lib/cbt'
+import { normalisasiUsername, validasiAkunSiswa } from '../../lib/akunSiswa'
+import Modal from '../../components/Modal'
 import AnalitikBelajar from './AnalitikBelajar'
 import QuestionManagement from '../../components/guru/QuestionManagement'
 import CBTManagement from '../../components/guru/CBTManagement'
@@ -163,6 +166,12 @@ function KelolaKelas({ teacherId }) {
   const [students, setStudents] = useState([])
   const [editingClassId, setEditingClassId] = useState(null)
 
+  const [akunOpen, setAkunOpen] = useState(false)
+  const [akunForm, setAkunForm] = useState({ full_name: '', username: '', password: '', class_id: '', participant_no: '' })
+  const [akunError, setAkunError] = useState('')
+  const [akunSaving, setAkunSaving] = useState(false)
+  const [akunShowPassword, setAkunShowPassword] = useState(false)
+
   const load = async () => {
     setLoading(true)
     setError('')
@@ -271,21 +280,120 @@ function KelolaKelas({ teacherId }) {
 
   const loadStudents = async (cls) => {
     setSelectedClass(cls)
-    const { data, error: err } = await supabase
+    let { data, error: err } = await supabase
       .from('profiles')
-      .select('id, full_name, created_at')
+      .select('id, full_name, username, participant_no, created_at')
       .eq('class_id', cls.id)
       .eq('role', 'siswa')
       .order('full_name', { ascending: true })
+    // Sebelum migrasi 004 dijalankan, kolom username/participant_no belum ada.
+    // Tetap tampilkan daftar siswa dengan kolom lama agar halaman tidak kosong.
+    if (err && /username|participant_no|column/i.test(err.message || '')) {
+      const ulang = await supabase
+        .from('profiles')
+        .select('id, full_name, created_at')
+        .eq('class_id', cls.id)
+        .eq('role', 'siswa')
+        .order('full_name', { ascending: true })
+      data = ulang.data
+      err = ulang.error
+    }
     if (err) setStudents([])
     else setStudents(data || [])
+  }
+
+  const bukaModalAkun = (cls = null) => {
+    sound.click()
+    setAkunForm({
+      full_name: '',
+      username: '',
+      password: '',
+      class_id: cls?.id || selectedClass?.id || classes[0]?.id || '',
+      participant_no: '',
+    })
+    setAkunError('')
+    setAkunShowPassword(false)
+    setAkunOpen(true)
+  }
+
+  const tutupModalAkun = () => {
+    if (akunSaving) return
+    setAkunOpen(false)
+    setAkunError('')
+  }
+
+  const ubahFieldAkun = (patch) => {
+    setAkunForm((prev) => ({ ...prev, ...patch }))
+    if (akunError) setAkunError('')
+  }
+
+  const simpanAkunSiswa = async (e) => {
+    e.preventDefault()
+    const galat = validasiAkunSiswa(akunForm)
+    if (galat) {
+      setAkunError(galat)
+      sound.error()
+      return
+    }
+    setAkunSaving(true)
+    setAkunError('')
+    setMsg('')
+    const { data, error: err } = await supabase.rpc('guru_tambah_siswa', {
+      p_full_name: akunForm.full_name.trim(),
+      p_username: normalisasiUsername(akunForm.username),
+      p_password: akunForm.password,
+      p_class_id: akunForm.class_id,
+      p_participant_no: akunForm.participant_no.trim() || null,
+    })
+    setAkunSaving(false)
+    if (err) {
+      console.error('Gagal menambah akun siswa:', err.message)
+      const pesan = String(err.message || '')
+      if (/could not find the function|schema cache|guru_tambah_siswa/i.test(pesan)) {
+        setAkunError('Fitur tambah akun siswa belum aktif di database. Jalankan migrasi SQL 004 terlebih dahulu di Supabase.')
+      } else if (/duplicate key|unique/i.test(pesan)) {
+        setAkunError('Username sudah dipakai siswa lain. Gunakan username lain.')
+      } else {
+        setAkunError('Akun siswa gagal dibuat. Periksa koneksi lalu coba lagi.')
+      }
+      sound.error()
+      return
+    }
+    if (!data?.ok) {
+      setAkunError(data?.error || 'Akun siswa gagal dibuat.')
+      sound.error()
+      return
+    }
+
+    const kelasTujuan = classes.find((c) => c.id === akunForm.class_id) || null
+    const namaBaru = data.profile?.full_name || akunForm.full_name.trim()
+    const usernameBaru = data.profile?.username || normalisasiUsername(akunForm.username)
+    setAkunOpen(false)
+    setAkunForm({ full_name: '', username: '', password: '', class_id: '', participant_no: '' })
+    setMsg(`Akun siswa ${namaBaru} berhasil dibuat dengan username ${usernameBaru}. Sampaikan username dan kata sandi kepada siswa untuk masuk.`)
+    sound.win()
+    if (kelasTujuan) await loadStudents(kelasTujuan)
   }
 
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <div className="card-surface" style={{ padding: 20 }}>
-        <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Pengelolaan Kelas</h2>
-        <p style={{ margin: '0 0 16px 0', color: '#7A5A30' }}>Buat kelas baru dan bagikan kode kelas kepada siswa.</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 16 }}>
+          <div>
+            <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Pengelolaan Kelas</h2>
+            <p style={{ margin: 0, color: '#7A5A30' }}>Buat kelas baru, bagikan kode kelas, atau buatkan akun siswa yang bisa masuk memakai username.</p>
+          </div>
+          <button
+            type="button"
+            className="btn-primary"
+            style={{ padding: '10px 16px', fontSize: 14, minHeight: 44 }}
+            onClick={() => bukaModalAkun()}
+            disabled={classes.length === 0}
+            title={classes.length === 0 ? 'Buat kelas terlebih dahulu' : 'Buat akun siswa baru'}
+          >
+            <UserPlus size={17} /> Tambah Akun Siswa Baru
+          </button>
+        </div>
         {error && <p className="notice-error" style={{ marginBottom: 12 }}>{error}</p>}
         {msg && <p className="notice-success" style={{ marginBottom: 12 }}>{msg}</p>}
         <form onSubmit={simpanKelas} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -326,6 +434,9 @@ function KelolaKelas({ teacherId }) {
                     <td style={td}>
                       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                         <button className="btn-secondary" style={{ padding: '8px 12px' }} onClick={() => loadStudents(cls)}>Lihat Siswa</button>
+                        <button className="btn-secondary" style={{ padding: '8px 12px' }} onClick={() => bukaModalAkun(cls)} title={`Tambah akun siswa di ${cls.class_name}`}>
+                          <UserPlus size={15} /> Tambah Akun
+                        </button>
                         <button className="btn-secondary" style={{ padding: '8px 10px' }} onClick={() => mulaiEditKelas(cls)} aria-label={`Edit kelas ${cls.class_name}`} title="Edit nama kelas">
                           <Pencil size={16} />
                         </button>
@@ -344,15 +455,144 @@ function KelolaKelas({ teacherId }) {
 
       {selectedClass && (
         <div className="card-surface" style={{ padding: 20 }}>
-          <h3 style={{ margin: '0 0 8px 0', fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Siswa di {selectedClass.class_name}</h3>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
+            <h3 style={{ margin: 0, fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Siswa di {selectedClass.class_name}</h3>
+            <button type="button" className="btn-secondary" style={{ padding: '8px 13px', fontSize: 13.5 }} onClick={() => bukaModalAkun(selectedClass)}>
+              <UserPlus size={16} /> Tambah Akun Siswa
+            </button>
+          </div>
           <p style={{ margin: '0 0 12px 0', color: '#7A5A30', fontSize: 14 }}>Kode kelas: <strong>{selectedClass.class_code}</strong></p>
-          {students.length === 0 ? <p style={{ color: '#7A5A30' }}>Belum ada siswa yang bergabung.</p> : (
-            <ul style={{ margin: 0, paddingLeft: 20, color: '#5B4326', lineHeight: 1.9 }}>
-              {students.map((s) => <li key={s.id}>{s.full_name || '(Tanpa nama)'}</li>)}
+          {students.length === 0 ? (
+            <p style={{ margin: 0, color: '#7A5A30', lineHeight: 1.8 }}>
+              Belum ada siswa yang bergabung. Siswa bisa mendaftar sendiri memakai kode kelas di atas, atau guru membuatkan akun lewat tombol Tambah Akun Siswa.
+            </p>
+          ) : (
+            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
+              {students.map((s) => (
+                <li key={s.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '10px 12px', borderRadius: 12, background: '#FFFBF0', border: '2px solid #F0E2CD' }}>
+                  <strong style={{ color: '#4A2C00' }}>{s.full_name || '(Tanpa nama)'}</strong>
+                  <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
+                    {s.username ? (
+                      <span className="chip" style={{ fontSize: 12 }}>Username: <code style={{ fontWeight: 700 }}>{s.username}</code></span>
+                    ) : (
+                      <span style={{ fontSize: 12, color: '#8A6A3E', fontWeight: 600 }}>Belum punya username</span>
+                    )}
+                    {s.participant_no && (
+                      <span className="chip" style={{ fontSize: 12 }}>No. Peserta: {s.participant_no}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
             </ul>
           )}
         </div>
       )}
+
+      <Modal
+        open={akunOpen}
+        onClose={tutupModalAkun}
+        title="Tambah Akun Siswa Baru"
+        subtitle="Akun siswa"
+        maxWidth={580}
+        footer={(
+          <>
+            <button type="button" className="btn-secondary" onClick={tutupModalAkun} disabled={akunSaving}>Batal</button>
+            <button type="submit" form="formTambahAkunSiswa" className="btn-primary" disabled={akunSaving || classes.length === 0}>
+              {akunSaving ? <><RefreshCw size={17} className="spin-slow" /> Menyimpan...</> : 'Simpan'}
+            </button>
+          </>
+        )}
+      >
+        <form id="formTambahAkunSiswa" onSubmit={simpanAkunSiswa} style={{ display: 'grid', gap: 12 }} noValidate>
+          {akunError && (
+            <div className="notice-error" style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+              <span style={{ flex: 1 }}>{akunError}</span>
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="akunNama" style={labelStyle}>Nama Lengkap</label>
+            <input
+              id="akunNama"
+              className="input-field"
+              value={akunForm.full_name}
+              onChange={(e) => ubahFieldAkun({ full_name: e.target.value })}
+              placeholder="Contoh: Ni Putu Tresnya Findiani"
+              autoComplete="off"
+            />
+          </div>
+
+          <div className="akun-form-grid">
+            <div>
+              <label htmlFor="akunUsername" style={labelStyle}>Username</label>
+              <input
+                id="akunUsername"
+                className="input-field"
+                value={akunForm.username}
+                onChange={(e) => ubahFieldAkun({ username: normalisasiUsername(e.target.value) })}
+                placeholder="contoh: putu.tresnya"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+              />
+            </div>
+            <div>
+              <label htmlFor="akunPassword" style={labelStyle}>Password</label>
+              <div style={{ position: 'relative' }}>
+                <input
+                  id="akunPassword"
+                  type={akunShowPassword ? 'text' : 'password'}
+                  className="input-field"
+                  value={akunForm.password}
+                  onChange={(e) => ubahFieldAkun({ password: e.target.value })}
+                  placeholder="Minimal 6 karakter"
+                  autoComplete="new-password"
+                  style={{ paddingRight: 48 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => { sound.click(); setAkunShowPassword((v) => !v) }}
+                  aria-label={akunShowPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                  style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: '#7A5A30', padding: 8, minWidth: 40, minHeight: 40, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+                >
+                  {akunShowPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="akun-form-grid">
+            <div>
+              <label htmlFor="akunKelas" style={labelStyle}>Kelas</label>
+              <select
+                id="akunKelas"
+                className="input-field"
+                value={akunForm.class_id}
+                onChange={(e) => ubahFieldAkun({ class_id: e.target.value })}
+              >
+                {classes.length === 0 && <option value="">Belum ada kelas</option>}
+                {classes.map((c) => <option key={c.id} value={c.id}>{c.class_name}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="akunPeserta" style={labelStyle}>No. Peserta</label>
+              <input
+                id="akunPeserta"
+                className="input-field"
+                value={akunForm.participant_no}
+                onChange={(e) => ubahFieldAkun({ participant_no: e.target.value })}
+                placeholder="Contoh: 05-001 (opsional)"
+                autoComplete="off"
+              />
+            </div>
+          </div>
+
+          <p style={{ margin: 0, fontSize: 13, color: '#8A6A3E', lineHeight: 1.7 }}>
+            Siswa masuk memakai <strong>username</strong> dan kata sandi ini. Username harus unik, 3-30 karakter, dan hanya boleh berisi huruf kecil, angka, titik, atau garis bawah.
+            Kata sandi tidak ditampilkan lagi setelah akun disimpan, jadi catat dan sampaikan kepada siswa sebelum menutup dialog.
+          </p>
+        </form>
+      </Modal>
     </div>
   )
 }

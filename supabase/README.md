@@ -1,6 +1,6 @@
 # Panduan Database Supabase
 
-Folder ini berisi skema dasar, kebijakan RLS, skrip analitik, dan tiga migrasi baru untuk fitur **Bank Soal Mandiri** serta **Computer Based Test (CBT)**.
+Folder ini berisi skema dasar, kebijakan RLS, skrip analitik, dan empat migrasi untuk fitur **Bank Soal Mandiri**, **Computer Based Test (CBT)**, serta **Akun Siswa dengan Username**.
 
 ## 1. Urutan Penerapan
 
@@ -12,8 +12,9 @@ Jika proyek Supabase masih kosong, jalankan berkas berikut berurutan di **Supaba
 4. `migrations/202612260001_bank_soal_cbt_schema.sql`
 5. `migrations/202612260002_bank_soal_cbt_rpc.sql`
 6. `migrations/202612260003_seed_soal.sql`
+7. `migrations/202612260004_akun_siswa_username.sql`
 
-Untuk proyek yang sudah berjalan (skema dasar, RLS, dan learning analytics sudah terpasang), cukup jalankan tiga berkas migrasi pada langkah 4 sampai 6 secara berurutan. Ketiga migrasi bersifat idempoten sehingga aman dijalankan ulang.
+Untuk proyek yang sudah berjalan (skema dasar, RLS, dan learning analytics sudah terpasang), cukup jalankan empat berkas migrasi pada langkah 4 sampai 7 secara berurutan. Keempat migrasi bersifat idempoten sehingga aman dijalankan ulang. Migrasi 004 juga dapat dijalankan sendiri jika tiga migrasi sebelumnya sudah terpasang.
 
 > Catatan keamanan: SQL Editor dijalankan oleh pemilik proyek. Jangan menaruh `service_role` key di frontend atau di berkas `.env` Vite. Frontend hanya memakai `VITE_SUPABASE_ANON_KEY` melalui satu instance `supabaseClient`.
 
@@ -24,6 +25,7 @@ Untuk proyek yang sudah berjalan (skema dasar, RLS, dan learning analytics sudah
 | `202612260001_bank_soal_cbt_schema.sql` | Memperluas kategori `questions` (`bank_soal`, `game_kuis`, `cbt`) dan `activity_type` `student_scores` (tambah `cbt`); membuat tabel `cbt_assessments`, `cbt_assessment_questions`, `cbt_attempts`, `cbt_answers`; menambah kolom `student_scores.cbt_attempt_id` unik; indeks; normalisasi subtopik lama; trigger subtopik kanonik; trigger pelindung peran; helper `is_guru()`; RLS semua tabel CBT. |
 | `202612260002_bank_soal_cbt_rpc.sql` | Fungsi internal dan RPC publik CBT (`security definer`), trigger penjaga integritas publikasi/konfigurasi ujian, penjaga pilihan soal, dan pengunci soal CBT yang sudah terpasang pada ujian non-Draft. |
 | `202612260003_seed_soal.sql` | 80 soal awal berkualitas: 40 `bank_soal` dan 40 `cbt`, masing-masing 10 soal untuk setiap subtopik kanonik. Memakai UUID deterministik dan `on conflict (id) do nothing`. |
+| `202612260004_akun_siswa_username.sql` | Menambah kolom `profiles.username` (unik, huruf kecil) dan `profiles.participant_no`; membuat RPC `guru_tambah_siswa` agar guru dapat membuat akun siswa di Supabase Auth dengan email internal tetap `<username>@siswa.portalbelajarbumi.local`; mendaftarkan identitas email dan profil siswa. |
 
 ## 3. Empat Subtopik Kanonik
 
@@ -45,6 +47,9 @@ Subtopik lama (`Susunan Lapisan Bumi`, `Karakteristik Lapisan`, `Pergerakan Mant
   - `activity_type` menerima nilai `cbt`.
   - Kolom baru `cbt_attempt_id` (unik, FK ke `cbt_attempts`) mencegah nilai ganda untuk satu percobaan.
   - Siswa tidak boleh menyisipkan baris `activity_type = 'cbt'`; baris nilai CBT hanya dibuat oleh fungsi finalisasi di database.
+- `profiles`
+  - Kolom baru sejak migrasi 004: `username` (huruf kecil, 3-30 karakter, hanya `a-z`, `0-9`, titik, dan garis bawah, unik) serta `participant_no` (nomor peserta, opsional).
+  - `profiles` juga tetap menyimpan `id`, `full_name`, `role`, `class_id`, dan `created_at`.
 - `cbt_assessments`
   - Ujian milik guru untuk satu kelas: `title`, `description`, `class_id`, `start_at`, `end_at`, `duration_minutes` (5 sampai 300), `max_attempts` (1 sampai 10), `kkm` (0 sampai 100), `shuffle_questions`, `shuffle_options`, `show_explanation`, `status` (`draft`, `published`, `closed`), `published_at`, `closed_at`.
 - `cbt_assessment_questions`
@@ -77,6 +82,7 @@ Semua RPC mengembalikan JSONB dengan penanda `ok`. Semua validasi kepemilikan, p
 | `cbt_close_assessment` | `p_assessment_id uuid` | Menutup ujian dan menyelesaikan percobaan siswa yang masih berjalan berdasarkan jawaban tersimpan. |
 | `cbt_delete_assessment` | `p_assessment_id uuid` | Menghapus ujian hanya jika belum memiliki percobaan siswa. |
 | `cbt_teacher_results` | `p_assessment_id uuid` | Mengambil daftar percobaan siswa untuk ujian milik guru beserta identitas dan nilai. |
+| `guru_tambah_siswa` | `p_full_name text`, `p_username text`, `p_password text`, `p_class_id uuid`, `p_participant_no text default null` | Hanya guru pemilik kelas. Membuat akun siswa di Supabase Auth dengan email internal `<username>@siswa.portalbelajarbumi.local`, mendaftarkan identitas email, lalu menyimpan profil siswa (`role = 'siswa'`, `class_id`, `username`, `participant_no`). Mengembalikan `{ ok, profile }` atau `{ ok: false, error }`. Kata sandi minimal 6 karakter dan di-hash oleh database. |
 
 Fungsi internal `_cbt_finalize_attempt`, `_cbt_result_payload`, dan `_cbt_attempt_payload` dicabut dari `public`, `anon`, dan `authenticated` sehingga tidak dapat dipanggil langsung dari API.
 
@@ -95,6 +101,7 @@ Fungsi internal `_cbt_finalize_attempt`, `_cbt_result_payload`, dan `_cbt_attemp
 - `cbt_attempts`: siswa hanya membaca percobaannya sendiri; guru pemilik ujian membaca semua percobaan ujiannya. Semua penulisan melalui RPC.
 - `cbt_answers`: hanya guru pemilik ujian yang dapat membaca langsung; siswa menerima jawaban dan pembahasan melalui RPC hasil.
 - `student_scores`: siswa menyisipkan nilainya sendiri selain `cbt`; baris nilai CBT hanya dibuat oleh RPC finalisasi.
+- `profiles`: siswa hanya membaca profilnya sendiri; guru membaca profil siswa di kelasnya. Pembuatan akun siswa oleh guru hanya melalui RPC `guru_tambah_siswa` (`security definer`), yang memeriksa kepemilikan kelas dengan `auth.uid()` sebelum menulis ke `auth.users`, `auth.identities`, dan `profiles`. RPC ini hanya diberikan kepada peran `authenticated`.
 
 ## 8. Seed Soal
 
@@ -128,6 +135,19 @@ from pg_proc
 where pronamespace = 'public'::regnamespace
   and proname like 'cbt_%'
 order by proname;
+
+-- Kolom dan RPC akun siswa (migrasi 004)
+select column_name
+from information_schema.columns
+where table_schema = 'public'
+  and table_name = 'profiles'
+  and column_name in ('username', 'participant_no')
+order by column_name;
+
+select proname
+from pg_proc
+where pronamespace = 'public'::regnamespace
+  and proname = 'guru_tambah_siswa';
 ```
 
 Setelah migrasi berhasil, uji alur di aplikasi:
@@ -135,9 +155,10 @@ Setelah migrasi berhasil, uji alur di aplikasi:
 1. Masuk sebagai guru, buka menu **Manajemen Soal CBT** untuk melihat 40 soal CBT hasil seed.
 2. Buka **Manajemen Ujian CBT**, buat ujian untuk kelas, pilih 10 soal per subtopik, simpan Draft, lalu publikasikan.
 3. Masuk sebagai siswa di kelas tersebut, buka **Ujian CBT**, kerjakan, muat ulang halaman untuk menguji resume, lalu kumpulkan dan periksa nilai serta status kelulusan.
-4. Kembali sebagai guru, buka **Hasil Ujian** untuk melihat statistik, riwayat percobaan, detail jawaban, dan ekspor CSV atau Excel.
+4. Kembali sebagai guru, buka **Hasil Ujian** untuk melihat statistik (termasuk median dan std. deviasi), histogram distribusi nilai, donut ketuntasan, riwayat percobaan, analisis butir soal, detail jawaban, dan ekspor CSV atau Excel.
+5. Buka **Kelas**, tekan **Tambah Akun Siswa Baru**, isi nama lengkap, username, kata sandi, kelas, dan nomor peserta. Keluar lalu masuk lagi memakai username dan kata sandi siswa tersebut.
 
 ## 10. Berkas Lama
 
-- `schema.sql`, `rls.sql`, dan `learning_analytics.sql` tetap menjadi fondasi skema dasar. Isinya belum memasukkan tabel CBT; gunakan tiga berkas di folder `migrations/` untuk fitur Bank Soal dan CBT.
+- `schema.sql`, `rls.sql`, dan `learning_analytics.sql` tetap menjadi fondasi skema dasar. Isinya belum memasukkan tabel CBT maupun kolom username; gunakan empat berkas di folder `migrations/` untuk fitur Bank Soal, CBT, dan akun siswa.
 - Folder `supabase/.temp/` hanya cache sementara Supabase CLI dan tidak perlu di-commit.

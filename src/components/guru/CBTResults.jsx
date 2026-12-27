@@ -1,18 +1,24 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Trophy, Users, CheckCircle2, XCircle, Award, TrendingUp, TrendingDown,
   RefreshCw, Search, Download, FileSpreadsheet, ChevronDown, ChevronUp,
   Eye, AlertTriangle, Info, CalendarDays, Target, BarChart3, History,
-  ArrowUpDown, ArrowUp, ArrowDown, ListChecks, Flag, Clock,
+  ArrowUpDown, ArrowUp, ArrowDown, ListChecks, Flag, Clock, Activity,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
 import {
-  formatTanggal, hitungStatistik, distribusiNilai, unduhCsv, unduhExcel, pesanErrorCbt,
+  formatTanggal, hitungStatistik, distribusiNilai, analisisButirSoal, unduhCsv, unduhExcel, pesanErrorCbt,
 } from '../../lib/cbt'
 import Modal from '../Modal'
 
 const HURUF = ['A', 'B', 'C', 'D']
+
+const GAYA_KESUKARAN = {
+  Mudah: { bg: '#E2F8EC', color: '#257A52', border: '#B8E8CC' },
+  Sedang: { bg: '#FFF3D6', color: '#946200', border: '#F3D48E' },
+  Sukar: { bg: '#FFE3E0', color: '#A63A3A', border: '#FFB8B0' },
+}
 
 function kunciBaris(attempt) {
   return `${attempt.assessment_id}:${attempt.student_id}`
@@ -44,6 +50,12 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
   const [sortDir, setSortDir] = useState('desc')
 
   const [expandedKey, setExpandedKey] = useState(null)
+
+  const [butirReviews, setButirReviews] = useState([])
+  const [butirLoading, setButirLoading] = useState(false)
+  const [butirError, setButirError] = useState('')
+  const [butirRetry, setButirRetry] = useState(0)
+  const detailCacheRef = useRef(new Map())
 
   const [detailOpen, setDetailOpen] = useState(false)
   const [detailLoading, setDetailLoading] = useState(false)
@@ -238,6 +250,65 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
     [distribusi]
   )
 
+  // Ambil review jawaban untuk nilai terbaik setiap siswa (yang lolos filter ujian/kelas/pencarian)
+  // lalu ringkas menjadi analisis butir soal. Hasil review di-cache per attempt.
+  const idButirTercapai = useMemo(
+    () => barisDasar.map((row) => row.id).filter(Boolean).sort().join('|'),
+    [barisDasar]
+  )
+
+  useEffect(() => {
+    if (loading) return
+    const ids = idButirTercapai ? idButirTercapai.split('|') : []
+    if (ids.length === 0) {
+      setButirReviews([])
+      setButirLoading(false)
+      setButirError('')
+      return undefined
+    }
+    const cache = detailCacheRef.current
+    const belumAda = ids.filter((id) => !cache.has(id))
+    if (belumAda.length === 0) {
+      setButirReviews(ids.map((id) => cache.get(id) || []))
+      setButirLoading(false)
+      setButirError('')
+      return undefined
+    }
+
+    let dibatalkan = false
+    setButirLoading(true)
+    setButirError('')
+    ;(async () => {
+      const gagal = []
+      const hasil = await Promise.all(belumAda.map(async (id) => {
+        const { data, error: err } = await supabase.rpc('cbt_get_result', { p_attempt_id: id })
+        if (err) {
+          console.error('Gagal memuat detail jawaban untuk analisis butir:', err.message)
+          gagal.push(pesanErrorCbt(err, 'Detail jawaban gagal dimuat.'))
+          return null
+        }
+        if (!data?.ok) {
+          gagal.push(data?.error || 'Detail jawaban gagal dimuat.')
+          return null
+        }
+        return [id, Array.isArray(data.result?.review) ? data.result.review : []]
+      }))
+      if (dibatalkan) return
+      for (const item of hasil) {
+        if (item) cache.set(item[0], item[1])
+      }
+      const tersedia = ids.filter((id) => cache.has(id)).map((id) => cache.get(id))
+      setButirReviews(tersedia)
+      if (gagal.length > 0) {
+        setButirError(`${gagal[0]} Analisis butir soal mungkin belum lengkap.`)
+      }
+      setButirLoading(false)
+    })()
+    return () => { dibatalkan = true }
+  }, [idButirTercapai, loading, butirRetry])
+
+  const analisisButir = useMemo(() => analisisButirSoal(butirReviews), [butirReviews])
+
   const barisTampil = useMemo(() => {
     let rows = barisDasar
     if (filterStatus === 'lulus') rows = rows.filter((r) => r.passed === true)
@@ -337,14 +408,21 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
     unduhExcel(`hasil-cbt-${stempelTanggal()}`, headers, siapkanEkspor(), judulEkspor)
   }
 
+  const angkaSatuDesimal = (angka) => Number(angka || 0).toLocaleString('id-ID', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+
   const kartuStat = [
-    { label: 'Total Peserta', nilai: statistik.totalParticipants, sub: `${statistik.totalAttempts} percobaan selesai`, icon: Users, warna: '#6B34B8', bg: '#F5EDFF', border: '#D9C2F7' },
-    { label: 'Lulus', nilai: statistik.lulus, sub: 'mencapai KKM', icon: CheckCircle2, warna: '#257A52', bg: '#E8F8F0', border: '#B7E8CC' },
-    { label: 'Belum Lulus', nilai: statistik.belumLulus, sub: 'di bawah KKM', icon: XCircle, warna: '#A63A3A', bg: '#FFE3E0', border: '#FFB8B0' },
-    { label: 'Rata-rata', nilai: Number(statistik.avg || 0).toLocaleString('id-ID', { maximumFractionDigits: 1 }), sub: 'nilai terbaik siswa', icon: Award, warna: '#1F6FA3', bg: '#E9F5FF', border: '#B9DFF7' },
     { label: 'Tertinggi', nilai: statistik.highest, sub: 'nilai maksimal', icon: TrendingUp, warna: '#257A52', bg: '#E8F8F0', border: '#B7E8CC' },
     { label: 'Terendah', nilai: statistik.lowest, sub: 'nilai minimal', icon: TrendingDown, warna: '#B5541A', bg: '#FFF1E4', border: '#FFD3AE' },
+    { label: 'Rata-rata', nilai: angkaSatuDesimal(statistik.avg), sub: 'rerata nilai', icon: Award, warna: '#1F6FA3', bg: '#E9F5FF', border: '#B9DFF7' },
+    { label: 'Median', nilai: angkaSatuDesimal(statistik.median), sub: 'nilai tengah', icon: Target, warna: '#8A5A00', bg: '#FFF6DC', border: '#F3D48E' },
+    { label: 'Std. Deviasi', nilai: angkaSatuDesimal(statistik.stdDev), sub: 'sebaran nilai', icon: Activity, warna: '#6B34B8', bg: '#F5EDFF', border: '#D9C2F7' },
     { label: 'Ketuntasan', nilai: `${statistik.passPercent}%`, sub: `${statistik.lulus} dari ${statistik.totalParticipants} peserta`, icon: Target, warna: '#7048B6', bg: '#F5EDFF', border: '#D9C2F7' },
+    { label: 'Total Peserta', nilai: statistik.totalParticipants, sub: `${statistik.totalAttempts} percobaan selesai`, icon: Users, warna: '#6B34B8', bg: '#FFF8ED', border: '#E4D5C0' },
+    { label: 'Lulus', nilai: statistik.lulus, sub: 'mencapai KKM', icon: CheckCircle2, warna: '#257A52', bg: '#E8F8F0', border: '#B7E8CC' },
+    { label: 'Belum Lulus', nilai: statistik.belumLulus, sub: 'di bawah KKM', icon: XCircle, warna: '#A63A3A', bg: '#FFE3E0', border: '#FFB8B0' },
   ]
 
   const thStyle = {
@@ -368,6 +446,12 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
     </button>
   )
 
+  // Bahan grafik donat ketuntasan: seluruh peserta pada filter ujian/kelas/pencarian aktif.
+  const radiusDonat = 62
+  const kelilingDonat = 2 * Math.PI * radiusDonat
+  const panjangLulusDonat = (statistik.passPercent / 100) * kelilingDonat
+  const panjangBelumDonat = Math.max(0, kelilingDonat - panjangLulusDonat)
+
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <section className="card-surface" style={{ padding: 22 }}>
@@ -377,15 +461,20 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
               <Trophy size={14} /> Hasil Ujian CBT
             </p>
             <h2 style={{ margin: '0 0 6px 0', fontSize: 25, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', lineHeight: 1.25 }}>
-              Hasil Ujian Siswa
+              Analisis Hasil Ujian
             </h2>
             <p style={{ margin: 0, color: '#7A5A30', lineHeight: 1.8, maxWidth: 720 }}>
-              Pantau nilai, status kelulusan berdasarkan KKM, dan riwayat percobaan siswa. Nilai CBT dihitung di server dari jawaban yang tersimpan.
+              Statistik deskriptif, grafik distribusi nilai, dan analisis butir soal. Nilai CBT dihitung di server dari jawaban yang tersimpan.
             </p>
           </div>
-          <button type="button" className="btn-secondary" style={{ padding: '10px 15px', fontSize: 14, minHeight: 44 }} onClick={() => { sound.click(); muatData() }} disabled={loading}>
-            <RefreshCw size={16} className={loading ? 'spin-slow' : undefined} /> Muat Ulang
-          </button>
+          <div style={{ display: 'flex', gap: 9, flexWrap: 'wrap' }}>
+            <button type="button" className="btn-secondary" style={{ padding: '10px 15px', fontSize: 14, minHeight: 44 }} onClick={() => { sound.click(); muatData() }} disabled={loading}>
+              <RefreshCw size={16} className={loading ? 'spin-slow' : undefined} /> Muat Ulang
+            </button>
+            <button type="button" className="btn-primary" style={{ padding: '10px 16px', fontSize: 14, minHeight: 44 }} onClick={eksporCsv} disabled={loading || barisTampil.length === 0}>
+              <Download size={16} /> Ekspor Hasil ke CSV (Excel)
+            </button>
+          </div>
         </div>
 
         {warning && !error && (
@@ -424,7 +513,13 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
       ) : assessments.length > 0 && (
         <>
           <section className="card-surface" style={{ padding: 22 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 12 }}>
+              <p style={{ margin: 0, fontSize: 14, color: '#5B4326', fontWeight: 700 }}>
+                Total data dianalisis: <strong style={{ color: '#4A2C00', fontFamily: 'Fredoka, sans-serif', fontSize: 18 }}>{statistik.totalParticipants} peserta</strong>
+              </p>
+              <span className="chip" style={{ fontSize: 12.5 }}>{ujianTerpilih ? ujianTerpilih.title : 'Semua Ujian CBT'}</span>
+            </div>
+            <div className="cbt-stat-grid">
               {kartuStat.map((k) => {
                 const Icon = k.icon
                 return (
@@ -439,66 +534,179 @@ export default function CBTResults({ teacherId, initialAssessmentId = null }) {
               })}
             </div>
             <p style={{ margin: '10px 0 0 0', fontSize: 12.5, color: '#8A6A3E', lineHeight: 1.7 }}>
-              Statistik dihitung dari nilai terbaik setiap siswa per ujian, mengikuti filter ujian, kelas, dan pencarian. Filter status hanya berlaku pada tabel.
+              Statistik dihitung dari nilai terbaik setiap siswa per ujian, mengikuti filter ujian, kelas, dan pencarian. Filter status hanya berlaku pada tabel. Median adalah nilai tengah dan simpangan baku (std. deviasi) menggambarkan sebaran nilai peserta.
             </p>
           </section>
 
           <div className="cbt-results-grid">
             <section className="card-surface" style={{ padding: 22 }}>
               <h3 style={{ margin: '0 0 4px 0', fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <BarChart3 size={19} /> Grafik Distribusi Nilai
+                <BarChart3 size={19} /> Distribusi Rentang Nilai Peserta
               </h3>
               <p style={{ margin: '0 0 14px 0', color: '#7A5A30', fontSize: 13.5 }}>
-                Sebaran nilai terbaik siswa pada rentang nilai 0 sampai 100.
+                Jumlah peserta pada setiap rentang nilai 0 sampai 100.
               </p>
               {statistik.totalParticipants === 0 ? (
                 <div style={{ padding: '18px 14px', borderRadius: 14, background: '#FFFBF0', border: '2px dashed #E4D5C0', color: '#7A5A30', textAlign: 'center', fontSize: 14 }}>
                   Belum ada nilai siswa untuk ditampilkan pada grafik.
                 </div>
               ) : (
-                <div style={{ display: 'grid', gap: 11 }}>
-                  {distribusi.map((d) => {
-                    const persen = Math.round((d.count / maxDistribusi) * 100)
-                    return (
-                      <div key={d.label} style={{ display: 'grid', gridTemplateColumns: '62px minmax(0, 1fr) 34px', gap: 10, alignItems: 'center' }}>
-                        <span style={{ fontSize: 13, fontWeight: 800, color: '#5B4326' }}>{d.label}</span>
-                        <div style={{ height: 22, borderRadius: 999, background: '#F0E2CD', overflow: 'hidden' }}>
-                          <div style={{
-                            width: `${persen}%`, height: '100%', borderRadius: 999,
-                            background: 'linear-gradient(90deg, #9B5DE5 0%, #4CC38A 100%)',
-                            transition: 'width .3s ease', minWidth: d.count > 0 ? 16 : 0,
-                          }} />
+                <div role="img" aria-label={`Distribusi nilai: ${distribusi.map((d) => `${d.label} sebanyak ${d.count} peserta`).join(', ')}`}>
+                  <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 220, padding: '0 6px', borderBottom: '2px solid #F0E2CD' }}>
+                    {distribusi.map((d) => {
+                      const proporsi = d.count / maxDistribusi
+                      return (
+                        <div key={d.label} style={{ flex: 1, height: '100%', minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'center', gap: 6 }}>
+                          <span style={{ fontSize: 13, fontWeight: 800, color: '#4A2C00', lineHeight: 1 }}>{d.count}</span>
+                          <div
+                            title={`${d.label}: ${d.count} peserta`}
+                            style={{
+                              width: '100%', maxWidth: 68,
+                              height: d.count > 0 ? `calc((100% - 24px) * ${proporsi})` : 0,
+                              minHeight: d.count > 0 ? 8 : 0,
+                              background: 'linear-gradient(180deg, #6EA8FF 0%, #4C7DFF 100%)',
+                              borderRadius: '8px 8px 0 0',
+                              transition: 'height .3s ease',
+                            }}
+                          />
                         </div>
-                        <span style={{ fontSize: 13, fontWeight: 800, color: '#4A2C00', textAlign: 'right' }}>{d.count}</span>
-                      </div>
-                    )
-                  })}
+                      )
+                    })}
+                  </div>
+                  <div style={{ display: 'flex', gap: 12, padding: '0 6px', marginTop: 8 }}>
+                    {distribusi.map((d) => (
+                      <div key={d.label} style={{ flex: 1, textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: '#7A5A30', whiteSpace: 'nowrap' }}>{d.label}</div>
+                    ))}
+                  </div>
                 </div>
               )}
             </section>
 
             <section className="card-surface" style={{ padding: 22 }}>
-              <h3 style={{ margin: '0 0 12px 0', fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Info size={19} /> Ringkasan Ujian
+              <h3 style={{ margin: '0 0 4px 0', fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Target size={19} /> Persentase Ketuntasan
               </h3>
-              <div style={{ display: 'grid', gap: 9 }}>
-                <div style={{ padding: '11px 13px', borderRadius: 14, background: '#FFFBF0', border: '2px solid #F0E2CD' }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: '#8A6A3E', textTransform: 'uppercase', letterSpacing: '.03em' }}>Ujian Terpilih</div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#4A2C00', marginTop: 2 }}>{ujianTerpilih ? ujianTerpilih.title : 'Semua Ujian CBT'}</div>
-                </div>
-                <div style={{ padding: '11px 13px', borderRadius: 14, background: '#FFFBF0', border: '2px solid #F0E2CD' }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: '#8A6A3E', textTransform: 'uppercase', letterSpacing: '.03em' }}>KKM Berlaku</div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#4A2C00', marginTop: 2 }}>
-                    {ujianTerpilih ? ujianTerpilih.kkm : 'Mengikuti KKM setiap ujian'}
+              <p style={{ margin: '0 0 8px 0', color: '#7A5A30', fontSize: 13.5 }}>
+                Perbandingan siswa tuntas dan belum tuntas terhadap KKM.
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, flexWrap: 'wrap' }}>
+                <svg viewBox="0 0 180 180" width="196" height="196" role="img" aria-label={`Ketuntasan ${statistik.passPercent}%: ${statistik.lulus} siswa tuntas, ${statistik.belumLulus} siswa belum tuntas`}>
+                  <circle cx="90" cy="90" r={radiusDonat} fill="none" stroke="#F0E2CD" strokeWidth="26" />
+                  {statistik.totalParticipants > 0 && (
+                    <>
+                      <circle cx="90" cy="90" r={radiusDonat} fill="none" stroke="#FF6B5E" strokeWidth="26"
+                        strokeDasharray={`${panjangBelumDonat} ${kelilingDonat}`}
+                        transform={`rotate(${-90 + 3.6 * statistik.passPercent} 90 90)`}
+                      />
+                      <circle cx="90" cy="90" r={radiusDonat} fill="none" stroke="#4CC38A" strokeWidth="26"
+                        strokeDasharray={`${panjangLulusDonat} ${kelilingDonat}`}
+                        transform="rotate(-90 90 90)"
+                      />
+                    </>
+                  )}
+                  <text x="90" y="86" textAnchor="middle" fontFamily="Fredoka, sans-serif" fontSize="30" fontWeight="700" fill="#4A2C00">
+                    {statistik.passPercent}%
+                  </text>
+                  <text x="90" y="108" textAnchor="middle" fontFamily="Nunito, sans-serif" fontSize="11.5" fontWeight="700" fill="#7A5A30">
+                    Tuntas
+                  </text>
+                </svg>
+                <div style={{ display: 'grid', gap: 12, minWidth: 150 }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 800, color: '#257A52' }}>
+                      <span style={{ width: 11, height: 11, borderRadius: 999, background: '#4CC38A', display: 'inline-block' }} /> Tuntas
+                    </div>
+                    <div style={{ fontSize: 22, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', marginTop: 2 }}>{statistik.lulus} <span style={{ fontSize: 13, fontFamily: 'Nunito, sans-serif', color: '#7A5A30', fontWeight: 700 }}>siswa</span></div>
                   </div>
-                </div>
-                <div style={{ padding: '11px 13px', borderRadius: 14, background: '#FFFBF0', border: '2px solid #F0E2CD' }}>
-                  <div style={{ fontSize: 12, fontWeight: 800, color: '#8A6A3E', textTransform: 'uppercase', letterSpacing: '.03em' }}>Baris Ditampilkan</div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#4A2C00', marginTop: 2 }}>{barisTampil.length} dari {semuaBaris.length} peserta</div>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 800, color: '#A63A3A' }}>
+                      <span style={{ width: 11, height: 11, borderRadius: 999, background: '#FF6B5E', display: 'inline-block' }} /> Belum Tuntas
+                    </div>
+                    <div style={{ fontSize: 22, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', marginTop: 2 }}>{statistik.belumLulus} <span style={{ fontSize: 13, fontFamily: 'Nunito, sans-serif', color: '#7A5A30', fontWeight: 700 }}>siswa</span></div>
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12.5, color: '#8A6A3E', lineHeight: 1.6 }}>
+                    KKM berlaku: {ujianTerpilih ? ujianTerpilih.kkm : 'mengikuti KKM setiap ujian'}.
+                  </p>
                 </div>
               </div>
             </section>
           </div>
+
+          <section className="card-surface" style={{ padding: 22 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 14 }}>
+              <div>
+                <h3 style={{ margin: '0 0 4px 0', fontSize: 21, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <ListChecks size={19} /> Analisis Butir Soal
+                </h3>
+                <p style={{ margin: 0, color: '#7A5A30', fontSize: 13.5, lineHeight: 1.7, maxWidth: 760 }}>
+                  Persentase jawaban benar dan tingkat kesukaran setiap butir, dihitung dari nilai terbaik siswa yang sedang ditampilkan. Mudah bila 71% benar atau lebih, sedang 41-70%, dan sukar 40% atau kurang.
+                </p>
+              </div>
+              {analisisButir.length > 0 && (
+                <span className="chip" style={{ fontSize: 12.5 }}><ListChecks size={14} /> {analisisButir.length} butir dianalisis</span>
+              )}
+            </div>
+
+            {butirError && (
+              <div className="notice-warning" style={{ display: 'flex', alignItems: 'flex-start', gap: 9, marginBottom: 12, flexWrap: 'wrap' }}>
+                <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+                <span style={{ flex: 1, minWidth: 200 }}>{butirError}</span>
+                <button type="button" className="btn-secondary" style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }} onClick={() => { sound.click(); setButirRetry((n) => n + 1) }}>
+                  Coba Lagi
+                </button>
+              </div>
+            )}
+
+            {butirLoading && analisisButir.length === 0 ? (
+              <div style={{ padding: '14px 0', display: 'flex', alignItems: 'center', gap: 10, color: '#7A5A30', fontWeight: 600 }}>
+                <RefreshCw size={17} className="spin-slow" /> Menghitung analisis butir soal...
+              </div>
+            ) : analisisButir.length === 0 ? (
+              <div style={{ padding: '18px 14px', borderRadius: 14, background: '#FFFBF0', border: '2px dashed #E4D5C0', color: '#7A5A30', textAlign: 'center', fontSize: 14 }}>
+                Belum ada jawaban siswa yang dapat dianalisis per butir soal.
+              </div>
+            ) : (
+              <div className="cbt-table-wrap">
+                <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}>
+                  <thead>
+                    <tr style={{ background: '#FFF8ED' }}>
+                      <th style={{ ...thStyle, width: 52 }}>No</th>
+                      <th style={thStyle}>Tipe</th>
+                      <th style={thStyle}>Ringkasan Soal</th>
+                      <th style={{ ...thStyle, textAlign: 'right' }}>% Benar</th>
+                      <th style={thStyle}>Tingkat Kesukaran</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {analisisButir.map((item, idx) => {
+                      const gaya = GAYA_KESUKARAN[item.difficulty] || GAYA_KESUKARAN.Sedang
+                      const ringkasan = item.question_text.length > 92 ? `${item.question_text.slice(0, 92)}...` : item.question_text
+                      return (
+                        <tr key={item.id || `${item.no}-${idx}`} style={{ borderTop: '2px solid #F0E2CD', background: idx % 2 === 0 ? '#FFFFFF' : '#FFFDF8' }}>
+                          <td style={{ ...tdStyle, fontWeight: 700, color: '#8A6A3E' }}>{item.no}</td>
+                          <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>{item.tipe}</td>
+                          <td style={tdStyle}>
+                            <span title={item.question_text} style={{ color: '#4A2C00', fontWeight: 600 }}>{ringkasan || '-'}</span>
+                            {item.sub_topic && (
+                              <div style={{ fontSize: 11.5, color: '#8A6A3E', marginTop: 3, fontWeight: 700 }}>{item.sub_topic}{item.total ? ` - ${item.benar}/${item.total} benar` : ''}</div>
+                            )}
+                          </td>
+                          <td style={{ ...tdStyle, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                            <span style={{ fontFamily: 'Fredoka, sans-serif', fontSize: 18, fontWeight: 700, color: '#1F5FBF' }}>{item.percent}%</span>
+                          </td>
+                          <td style={{ ...tdStyle, whiteSpace: 'nowrap' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 800, background: gaya.bg, color: gaya.color, border: `2px solid ${gaya.border}` }}>
+                              {item.difficulty}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
 
           <section className="card-surface" style={{ padding: 22 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 14 }}>

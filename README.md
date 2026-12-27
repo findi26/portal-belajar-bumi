@@ -46,11 +46,11 @@ Menu siswa: Scrapbook Digital, Poster Interaktif, Video Pembelajaran, Misi Inti 
 ### 3. Dashboard Utama Guru (`/guru`)
 Menu guru: Kelas, Bank Soal, Manajemen Soal CBT, Manajemen Ujian CBT, Hasil Ujian, Rekap Nilai, Soal Game, Kunci Jawaban, Learning Analytics, dan Profil.
 
-- **Pengelolaan Kelas:** Membuat kelas baru, menghasilkan kode unik kelas untuk pendaftaran siswa, dan memantau anggota kelas.
-- **Pengelolaan Bank Soal:** CRUD soal latihan `bank_soal` untuk empat subtopik kanonik, dengan indikator kelengkapan 10 soal per subtopik.
-- **Manajemen Soal CBT:** CRUD soal `cbt` (empat pilihan, kunci, pembahasan) beserta indikator kesiapan soal per subtopik. Soal CBT tidak dapat dibaca langsung oleh siswa.
+- **Pengelolaan Kelas:** Membuat kelas baru, menghasilkan kode unik kelas untuk pendaftaran siswa, memantau anggota kelas, dan membuatkan **akun siswa baru** (nama lengkap, username, kata sandi, kelas, nomor peserta) yang langsung bisa dipakai siswa untuk masuk memakai username.
+- **Pengelolaan Bank Soal:** CRUD soal latihan `bank_soal` untuk empat subtopik kanonik, dengan indikator kelengkapan 10 soal per subtopik, serta tombol **Impor Soal (JSON)** untuk menambah banyak soal sekaligus dengan pratinjau validasi sebelum disimpan.
+- **Manajemen Soal CBT:** CRUD soal `cbt` (empat pilihan, kunci, pembahasan) beserta indikator kesiapan soal per subtopik, termasuk **Impor Soal (JSON)**. Soal CBT tidak dapat dibaca langsung oleh siswa.
 - **Manajemen Ujian CBT:** Membuat dan mengatur ujian (judul, deskripsi, kelas, waktu mulai dan selesai, durasi, batas percobaan, KKM, acak soal dan pilihan, tampilkan pembahasan), memilih soal dengan batas 10 per subtopik, pratinjau, publikasi dengan validasi tepat 40 soal, penutupan ujian, dan penghapusan hanya untuk ujian tanpa percobaan.
-- **Hasil Ujian CBT:** Statistik peserta (total peserta, lulus, belum lulus, rata-rata, tertinggi, terendah, persentase ketuntasan), grafik distribusi nilai, filter ujian/kelas/status, pencarian nama, pengurutan nilai, riwayat percobaan per siswa, detail jawaban, serta ekspor CSV dan Excel.
+- **Hasil Ujian CBT (Analisis Hasil Ujian):** Statistik peserta (total peserta, lulus, belum lulus, rata-rata, median, simpangan baku/std. deviasi, tertinggi, terendah, persentase ketuntasan), histogram distribusi rentang nilai, donut ketuntasan Tuntas/Belum Tuntas, tabel analisis butir soal (persentase benar dan tingkat kesukaran Mudah/Sedang/Sukar), filter ujian/kelas/status, pencarian nama, pengurutan nilai, riwayat percobaan per siswa, detail jawaban, serta ekspor CSV (Excel) dan Excel.
 - **Pengelolaan Soal Game:** Mengatur butir soal yang muncul di dalam rintangan game *Petualangan Bumi* secara dinamis.
 - **Pengelolaan Kunci Jawaban:** Mengatur jawaban benar (`A/B/C/D`) serta teks penjelasan untuk Bank Soal, Soal CBT, dan Soal Game. Soal CBT yang sudah terpasang pada ujian berstatus Dipublikasikan atau Ditutup terkunci.
 - **Rekap Nilai Murid:** Rekapitulasi nilai siswa per kelas untuk **Misi Inti Bumi**, **Game Petualangan**, **Bank Soal**, dan nilai terbaik **Ujian CBT**, dapat diekspor ke CSV atau Excel.
@@ -65,7 +65,7 @@ Aplikasi menggunakan **Supabase PostgreSQL** yang terhubung dengan **Supabase Au
 
 Tabel dasar:
 
-1. **`profiles`**: Menyimpan data pengguna (`id`, `full_name`, `role` [`siswa`/`guru`], `class_id`). Perubahan peran dikunci oleh trigger agar tidak dapat dieskalasi dari aplikasi.
+1. **`profiles`**: Menyimpan data pengguna (`id`, `full_name`, `role` [`siswa`/`guru`], `class_id`, dan sejak migrasi 004: `username`, `participant_no`). Perubahan peran dikunci oleh trigger agar tidak dapat dieskalasi dari aplikasi.
 2. **`classes`**: Menyimpan daftar kelas guru (`id`, `class_name`, `class_code`, `teacher_id`).
 3. **`questions`**: Menyimpan soal terpadu (`id`, `category` [`bank_soal`/`game_kuis`/`cbt`], `sub_topic`, `question_text`, `options`, `correct_answer`, `explanation`, `created_by`). Kategori `bank_soal` dan `cbt` wajib memakai empat subtopik kanonik.
 4. **`student_scores`**: Menyimpan nilai dan progres siswa (`id`, `student_id`, `activity_type` [`game_petualangan`/`bank_soal`/`simulasi_drag_drop`/`cbt`], `score`, `max_score`, `details`, `cbt_attempt_id`).
@@ -78,15 +78,16 @@ Tabel CBT:
 8. **`cbt_attempts`**: Percobaan siswa (status, waktu mulai, tenggat, nilai, jumlah benar, status kelulusan).
 9. **`cbt_answers`**: Jawaban dan tanda ragu-ragu siswa per soal dalam satu percobaan.
 
-### Migrasi Bank Soal dan CBT
+### Migrasi Bank Soal, CBT, dan Akun Siswa
 
-Tiga berkas migrasi tersedia di `supabase/migrations/` dan harus dijalankan berurutan di Supabase SQL Editor:
+Empat berkas migrasi tersedia di `supabase/migrations/` dan harus dijalankan berurutan di Supabase SQL Editor:
 
 1. `202612260001_bank_soal_cbt_schema.sql` (tabel, indeks, trigger, RLS)
 2. `202612260002_bank_soal_cbt_rpc.sql` (RPC aman dan trigger integritas publikasi)
 3. `202612260003_seed_soal.sql` (80 soal awal: 40 `bank_soal` dan 40 `cbt`, 10 per subtopik untuk setiap kategori)
+4. `202612260004_akun_siswa_username.sql` (kolom `profiles.username` dan `profiles.participant_no`, indeks unik username, serta RPC `guru_tambah_siswa`)
 
-Rincian kontrak RPC, kebijakan RLS, dan langkah verifikasi tersedia di [`supabase/README.md`](supabase/README.md). Tanpa menjalankan ketiga migrasi tersebut, menu Bank Soal akan kosong dan menu Ujian CBT akan menampilkan pesan bahwa fitur belum aktif di database.
+Rincian kontrak RPC, kebijakan RLS, dan langkah verifikasi tersedia di [`supabase/README.md`](supabase/README.md). Tanpa menjalankan keempat migrasi tersebut, menu Bank Soal akan kosong, menu Ujian CBT akan menampilkan pesan bahwa fitur belum aktif di database, dan tombol Tambah Akun Siswa Baru akan meminta migrasi 004 dijalankan.
 
 ---
 
@@ -132,7 +133,8 @@ portal-belajar-bumi/
 │   └── migrations/
 │       ├── 202612260001_bank_soal_cbt_schema.sql
 │       ├── 202612260002_bank_soal_cbt_rpc.sql
-│       └── 202612260003_seed_soal.sql
+│       ├── 202612260003_seed_soal.sql
+│       └── 202612260004_akun_siswa_username.sql
 ├── src/
 │   ├── lib/
 │   │   ├── supabaseClient.js       # Konfigurasi koneksi tunggal Supabase

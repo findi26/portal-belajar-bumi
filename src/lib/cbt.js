@@ -77,12 +77,23 @@ export function hitungStatistik(attempts, fallbackKkm = 75) {
   const nilai = daftar.map((a) => a.score)
   const total = daftar.length
   const jumlah = nilai.reduce((acc, n) => acc + n, 0)
+  const rata = total ? jumlah / total : 0
+
+  // Median dan simpangan baku dihitung dari nilai terbaik setiap siswa (data populasi peserta).
+  const urut = [...nilai].sort((a, b) => a - b)
+  const medianMentah = !total
+    ? 0
+    : (total % 2 === 1 ? urut[Math.floor(total / 2)] : (urut[total / 2 - 1] + urut[total / 2]) / 2)
+  const varians = total ? nilai.reduce((acc, n) => acc + (n - rata) ** 2, 0) / total : 0
+
   return {
     totalParticipants: total,
     totalAttempts: selesai.length,
     lulus,
     belumLulus: total - lulus,
-    avg: total ? Math.round((jumlah / total) * 10) / 10 : 0,
+    avg: Math.round(rata * 10) / 10,
+    median: Math.round(medianMentah * 10) / 10,
+    stdDev: Math.round(Math.sqrt(varians) * 10) / 10,
     highest: total ? Math.max(...nilai) : 0,
     lowest: total ? Math.min(...nilai) : 0,
     passPercent: total ? Math.round((lulus / total) * 100) : 0,
@@ -90,7 +101,7 @@ export function hitungStatistik(attempts, fallbackKkm = 75) {
 }
 
 export const RENTANG_NILAI = [
-  { label: '0-59', min: 0, max: 59 },
+  { label: '< 60', min: 0, max: 59 },
   { label: '60-69', min: 60, max: 69 },
   { label: '70-79', min: 70, max: 79 },
   { label: '80-89', min: 80, max: 89 },
@@ -111,6 +122,51 @@ export function distribusiNilai(attempts) {
     label: r.label,
     count: nilai.filter((n) => n >= r.min && n <= r.max).length,
   }))
+}
+
+// Tingkat kesukaran butir mengikuti indeks kesukaran klasik:
+// 71-100% benar = Mudah, 41-70% = Sedang, 0-40% = Sukar.
+export function klasifikasiKesukaran(persenBenar) {
+  const angka = Number(persenBenar) || 0
+  if (angka >= 71) return 'Mudah'
+  if (angka >= 41) return 'Sedang'
+  return 'Sukar'
+}
+
+/**
+ * Gabungkan hasil review (cbt_get_result) dari nilai terbaik setiap siswa
+ * menjadi ringkasan per butir soal: jumlah pengerjakan, persen benar, dan tingkat kesukaran.
+ *
+ * @param {Array<Array<object>>} daftarReview
+ */
+export function analisisButirSoal(daftarReview = []) {
+  const peta = new Map()
+  for (const review of daftarReview || []) {
+    if (!Array.isArray(review)) continue
+    for (const item of review) {
+      const kunci = item?.id || item?.question_text
+      if (!kunci) continue
+      if (!peta.has(kunci)) {
+        peta.set(kunci, {
+          id: item.id || null,
+          tipe: 'Pilihan Ganda',
+          sub_topic: item.sub_topic || '',
+          question_text: item.question_text || '',
+          total: 0,
+          benar: 0,
+        })
+      }
+      const baris = peta.get(kunci)
+      baris.total += 1
+      if (item.is_correct) baris.benar += 1
+    }
+  }
+  return [...peta.values()]
+    .map((baris) => {
+      const persen = baris.total ? Math.round((baris.benar / baris.total) * 100) : 0
+      return { ...baris, percent: persen, difficulty: klasifikasiKesukaran(persen) }
+    })
+    .map((baris, i) => ({ ...baris, no: i + 1 }))
 }
 
 function escCsv(value) {

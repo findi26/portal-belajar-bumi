@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Compass, LogIn, UserPlus, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { emailLoginDari } from '../lib/akunSiswa'
 import { useAuth } from '../context/AuthContext'
 import Molie from '../components/Molie'
 import { sound } from '../lib/sound'
@@ -12,6 +13,7 @@ export default function LoginRegister({ mode = 'login' }) {
 
   const [isLogin, setIsLogin] = useState(mode === 'login')
   const [fullName, setFullName] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [role, setRole] = useState('siswa')
@@ -37,7 +39,11 @@ export default function LoginRegister({ mode = 'login' }) {
 
     try {
       if (isLogin) {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+        if (!identifier.trim()) throw new Error('Email atau username wajib diisi.')
+        if (!password) throw new Error('Kata sandi wajib diisi.')
+        // Siswa yang dibuat guru masuk memakai username. Email internal dibentuk dari username.
+        const emailLogin = emailLoginDari(identifier)
+        const { data, error } = await supabase.auth.signInWithPassword({ email: emailLogin, password })
         if (error) throw error
 
         // Ambil profil untuk menentukan arah dashboard
@@ -120,7 +126,7 @@ export default function LoginRegister({ mode = 'login' }) {
       const msg = err?.message || 'Terjadi kesalahan. Silakan coba lagi.'
       // Terjemahan pesan umum Supabase
       if (msg.toLowerCase().includes('invalid login credentials')) {
-        setErrorMsg('Email atau kata sandi salah.')
+        setErrorMsg(isLogin ? 'Email/username atau kata sandi salah.' : 'Email atau kata sandi salah.')
       } else if (msg.toLowerCase().includes('user already registered')) {
         setErrorMsg('Email ini sudah terdaftar. Silakan masuk.')
       } else if (msg.toLowerCase().includes('email not confirmed')) {
@@ -184,10 +190,31 @@ export default function LoginRegister({ mode = 'login' }) {
                 </div>
               )}
 
-              <div style={{ marginBottom: 14 }}>
-                <label htmlFor="email" style={labelStyle}>Email</label>
-                <input id="email" type="email" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required />
-              </div>
+              {isLogin ? (
+                <div style={{ marginBottom: 14 }}>
+                  <label htmlFor="identifier" style={labelStyle}>Email atau username</label>
+                  <input
+                    id="identifier"
+                    type="text"
+                    className="input-field"
+                    value={identifier}
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    placeholder="nama@email.com atau username siswa"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    required
+                  />
+                  <p style={{ margin: '8px 0 0 0', fontSize: 13, color: '#7A5A30', lineHeight: 1.6 }}>
+                    Siswa yang dibuatkan akun oleh guru cukup mengetik username dari guru.
+                  </p>
+                </div>
+              ) : (
+                <div style={{ marginBottom: 14 }}>
+                  <label htmlFor="email" style={labelStyle}>Email</label>
+                  <input id="email" type="email" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nama@email.com" autoComplete="email" required />
+                </div>
+              )}
 
               <div style={{ marginBottom: 14 }}>
                 <label htmlFor="password" style={labelStyle}>Kata sandi</label>
@@ -293,10 +320,10 @@ export default function LoginRegister({ mode = 'login' }) {
                 Aku akan menemanimu menjelajah lapisan bumi. Sebelum mulai, perhatikan hal ini ya:
               </p>
               <ul style={{ margin: 0, paddingLeft: 20, color: '#5B4326', lineHeight: 1.85, fontSize: 15 }}>
-                <li><strong>Siswa:</strong> pakai kode kelas dari guru saat mendaftar.</li>
-                <li><strong>Guru:</strong> setelah masuk, buat kelas lalu bagikan kode kelas ke siswa.</li>
-                <li>Gunakan email aktif dan kata sandi yang mudah kamu ingat.</li>
-                <li>Kalau gagal masuk, periksa lagi email, kata sandi, atau kode kelas.</li>
+                <li><strong>Siswa:</strong> masuk memakai username dan kata sandi dari guru. Kalau mendaftar sendiri, pakai kode kelas dari guru.</li>
+                <li><strong>Guru:</strong> setelah masuk, buat kelas lalu bagikan kode kelas ke siswa, atau buatkan akun siswa di menu Kelas.</li>
+                <li>Gunakan email aktif atau username yang mudah kamu ingat, beserta kata sandi yang kuat.</li>
+                <li>Kalau gagal masuk, periksa lagi email/username, kata sandi, atau kode kelas.</li>
               </ul>
               <p style={{ margin: '14px 0 0 0', fontSize: 13, color: '#7A5A30', lineHeight: 1.7 }}>
                 Data akun dipakai untuk menyimpan progres belajar dan nilai aktivitasmu.

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   Plus, Pencil, Trash2, RefreshCw, Search, CheckCircle2, AlertTriangle,
-  Save, Info, ListChecks, MessageSquareText,
+  Save, Info, ListChecks, MessageSquareText, Upload, ClipboardPaste,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
@@ -9,6 +9,7 @@ import {
   SUBTOPICS, SUBTOPIC_LABELS, BANK_TARGET_PER_SUBTOPIC, CBT_TARGET_PER_SUBTOPIC,
   CBT_TARGET_TOTAL, getSubtopic,
 } from '../../lib/curriculum'
+import { CONTOH_IMPOR_JSON, parseImporSoal } from '../../lib/questionImport'
 import Modal from '../Modal'
 
 const HURUF = ['A', 'B', 'C', 'D']
@@ -67,6 +68,13 @@ export default function QuestionManagement({ teacherId, category, title, descrip
   const [deleteTarget, setDeleteTarget] = useState(null)
   const [deleting, setDeleting] = useState(false)
 
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [importSubtopic, setImportSubtopic] = useState(SUBTOPIC_LABELS[0])
+  const [importError, setImportError] = useState('')
+  const [importErrors, setImportErrors] = useState([])
+  const [importing, setImporting] = useState(false)
+
   const muatData = useCallback(async () => {
     setLoading(true)
     setError('')
@@ -93,6 +101,9 @@ export default function QuestionManagement({ teacherId, category, title, descrip
     setMsg('')
     setFormOpen(false)
     setEditing(null)
+    setImportOpen(false)
+    setImportError('')
+    setImportErrors([])
   }, [category])
 
   const perSubtopic = useMemo(() => {
@@ -236,6 +247,59 @@ export default function QuestionManagement({ teacherId, category, title, descrip
     onChanged?.()
   }
 
+  const bukaImport = () => {
+    sound.click()
+    setImportOpen(true)
+    setImportText('')
+    setImportSubtopic(filterSubtopic !== 'semua' ? filterSubtopic : SUBTOPIC_LABELS[0])
+    setImportError('')
+    setImportErrors([])
+    setMsg('')
+  }
+
+  const tutupImport = () => {
+    if (importing) return
+    setImportOpen(false)
+    setImportError('')
+    setImportErrors([])
+  }
+
+  const pratinjauImport = useMemo(() => {
+    if (!importOpen || !importText.trim()) return null
+    return parseImporSoal(importText, { defaultSubtopic: importSubtopic })
+  }, [importOpen, importText, importSubtopic])
+
+  const imporSoal = async (e) => {
+    e.preventDefault()
+    setImportError('')
+    setImportErrors([])
+    setMsg('')
+    const { items, errors } = parseImporSoal(importText, { defaultSubtopic: importSubtopic })
+    if (errors.length > 0) {
+      setImportErrors(errors)
+      setImportError(`Masih ada ${errors.length} masalah yang perlu diperbaiki sebelum impor:`)
+      sound.error()
+      return
+    }
+    setImporting(true)
+    const payload = items.map((q) => ({ ...q, category, created_by: teacherId }))
+    const { error: err } = await supabase.from('questions').insert(payload)
+    setImporting(false)
+    if (err) {
+      console.error('Gagal mengimpor soal:', err.message)
+      setImportError(pesanGalatDb(err, 'Soal gagal diimpor. Periksa koneksi lalu coba lagi.'))
+      sound.error()
+      return
+    }
+    setImportOpen(false)
+    setImportText('')
+    setImportErrors([])
+    setMsg(`${items.length} soal berhasil diimpor ke ${isCbt ? 'bank soal CBT' : 'Bank Soal'}.`)
+    sound.success()
+    await muatData()
+    onChanged?.()
+  }
+
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <section className="card-surface" style={{ padding: 22 }}>
@@ -252,6 +316,9 @@ export default function QuestionManagement({ teacherId, category, title, descrip
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button type="button" className="btn-secondary" style={{ padding: '10px 15px', fontSize: 14, minHeight: 44 }} onClick={() => { sound.click(); muatData() }} disabled={loading}>
               <RefreshCw size={16} className={loading ? 'spin-slow' : undefined} /> Muat Ulang
+            </button>
+            <button type="button" className="btn-secondary" style={{ padding: '10px 15px', fontSize: 14, minHeight: 44 }} onClick={bukaImport} disabled={loading}>
+              <Upload size={16} /> Impor Soal
             </button>
             <button type="button" className="btn-primary" style={{ padding: '10px 18px', fontSize: 15, minHeight: 44 }} onClick={bukaFormTambah}>
               <Plus size={18} /> Tambah Soal
@@ -564,6 +631,104 @@ export default function QuestionManagement({ teacherId, category, title, descrip
         <p style={{ margin: '10px 0 0 0', fontSize: 13, color: '#8A6A3E', lineHeight: 1.7 }}>
           Tindakan ini tidak dapat dibatalkan. Soal yang sudah terpasang pada ujian CBT harus dikeluarkan dari ujian terlebih dahulu.
         </p>
+      </Modal>
+
+      <Modal
+        open={importOpen}
+        onClose={tutupImport}
+        title="Impor Soal (JSON)"
+        subtitle={isCbt ? 'Manajemen Soal CBT' : 'Manajemen Bank Soal'}
+        maxWidth={780}
+      >
+        <form onSubmit={imporSoal} style={{ display: 'grid', gap: 12 }}>
+          {(importErrors.length > 0 || pratinjauImport?.errors?.length > 0) && (
+            <div className="notice-error" style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{ display: 'block', marginBottom: 4 }}>
+                  {importErrors.length > 0 ? importError : 'Periksa kembali JSON berikut sebelum mengimpor:'}
+                </strong>
+                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 13 }}>
+                  {(importErrors.length > 0 ? importErrors : pratinjauImport.errors).slice(0, 12).map((pesan, i) => (
+                    <li key={i}>{pesan}</li>
+                  ))}
+                </ul>
+                {((importErrors.length > 0 ? importErrors : pratinjauImport.errors).length > 12) && (
+                  <span style={{ display: 'block', marginTop: 4, fontSize: 12.5 }}>
+                    dan {((importErrors.length > 0 ? importErrors : pratinjauImport.errors).length - 12)} masalah lainnya.
+                  </span>
+                )}
+              </div>
+            </div>
+          )}
+          {importError && importErrors.length === 0 && (
+            <div className="notice-error" style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{importError}</span>
+            </div>
+          )}
+
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+              <label htmlFor="mgmtImportJson" style={{ fontWeight: 700, color: '#5B4326', fontSize: 14 }}>
+                Tempel array JSON soal di bawah ini
+              </label>
+              <button
+                type="button"
+                className="btn-secondary"
+                style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
+                onClick={() => { sound.click(); setImportText(CONTOH_IMPOR_JSON); setImportError(''); setImportErrors([]) }}
+              >
+                <ClipboardPaste size={14} /> Gunakan Contoh
+              </button>
+            </div>
+            <textarea
+              id="mgmtImportJson"
+              className="input-field"
+              rows={11}
+              value={importText}
+              onChange={(e) => { setImportText(e.target.value); setImportError(''); setImportErrors([]) }}
+              placeholder={CONTOH_IMPOR_JSON}
+              spellCheck={false}
+              style={{ resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: 13, lineHeight: 1.6 }}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="mgmtImportSubtopic" style={{ display: 'block', fontWeight: 700, marginBottom: 6, color: '#5B4326', fontSize: 14 }}>
+              Subtopik untuk soal yang tidak mencantumkan <code>sub_topic</code>
+            </label>
+            <select
+              id="mgmtImportSubtopic"
+              className="input-field"
+              value={importSubtopic}
+              onChange={(e) => { setImportSubtopic(e.target.value); setImportError(''); setImportErrors([]) }}
+            >
+              {SUBTOPICS.map((s) => <option key={s.id} value={s.label}>{s.label}</option>)}
+            </select>
+          </div>
+
+          {pratinjauImport && pratinjauImport.errors.length === 0 && (
+            <div className="notice-success" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CheckCircle2 size={17} style={{ flexShrink: 0 }} />
+              Terbaca {pratinjauImport.items.length} soal yang siap diimpor ke {isCbt ? 'bank soal CBT' : 'Bank Soal'}.
+            </div>
+          )}
+
+          <p style={{ margin: 0, fontSize: 13, color: '#8A6A3E', lineHeight: 1.75 }}>
+            Setiap objek wajib memiliki <code>text</code> (minimal 10 karakter), <code>options</code> berisi pilihan A sampai D, dan <code>correctAnswer</code> berisi A sampai D.
+            Opsional: <code>sub_topic</code> (salah satu dari empat subtopik kurikulum), <code>explanation</code>, dan <code>type: "multiple_choice"</code>.
+            Field seperti <code>weight</code> atau <code>difficulty</code> boleh ada, tetapi belum disimpan oleh aplikasi.
+          </p>
+
+          <div className="app-modal-footer" style={{ marginTop: 6 }}>
+            <button type="button" className="btn-secondary" onClick={tutupImport} disabled={importing}>Batal</button>
+            <button type="submit" className="btn-primary" disabled={importing}>
+              {importing ? <RefreshCw size={17} className="spin-slow" /> : <Upload size={17} />}
+              {importing ? 'Mengimpor...' : 'Impor Sekarang'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   )
