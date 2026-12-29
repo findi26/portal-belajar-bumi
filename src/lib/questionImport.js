@@ -2,8 +2,6 @@ import { SUBTOPICS, SUBTOPIC_LABELS } from './curriculum.js'
 
 export const HURUF_PILIHAN = ['A', 'B', 'C', 'D']
 
-// Contoh mengikuti format impor CBT yang lazim: text, options, correctAnswer.
-// Subtopik, pembahasan, dan tipe soal boleh ditambahkan pada setiap objek.
 export const CONTOH_IMPOR_JSON = `[
   {
     "type": "multiple_choice",
@@ -29,12 +27,22 @@ const ALIAS_SUBTOPIC = {
 }
 
 function teksAman(nilai) {
-  return typeof nilai === 'string' ? nilai.trim() : ''
+  if (typeof nilai === 'string') return nilai.trim()
+  if (typeof nilai === 'number') return String(nilai).trim()
+  return ''
+}
+
+function bersihkanTeksJson(mentah) {
+  if (typeof mentah !== 'string') return ''
+  let teks = mentah.replace(/^\uFEFF/, '').trim()
+  // Dukung teks hasil salin dari blok kode Markdown ```json ... ```
+  const matchFence = teks.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i)
+  if (matchFence) teks = matchFence[1].trim()
+  return teks
 }
 
 /**
- * Cocokkan nama subtopik dari JSON (label lengkap, label pendek, id, atau alias lama)
- * dengan empat subtopik kanonik kurikulum.
+ * Cocokkan nama subtopik dari JSON dengan empat subtopik kanonik kurikulum.
  */
 export function cariSubtopic(nilai) {
   const teks = teksAman(nilai)
@@ -47,25 +55,44 @@ export function cariSubtopic(nilai) {
     || s.id.toLowerCase() === kunci
   ))
   if (cocok) return cocok.label
-  return ALIAS_SUBTOPIC[kunci] || null
+  if (ALIAS_SUBTOPIC[kunci]) return ALIAS_SUBTOPIC[kunci]
+
+  // Pencocokan kata kunci ringan untuk variasi judul dari file luar
+  if (kunci.includes('pengertian') || kunci.includes('susunan')) return SUBTOPIC_LABELS[0]
+  if (kunci.includes('karakteristik')) return SUBTOPIC_LABELS[1]
+  if (kunci.includes('pergerakan') || kunci.includes('konveksi') || kunci.includes('lempeng')) return SUBTOPIC_LABELS[2]
+  if (kunci.includes('mengidentifikasi') || kunci.includes('mengurutkan') || kunci.includes('urutan')) return SUBTOPIC_LABELS[3]
+  return null
 }
 
 function normalisasiOpsi(mentah) {
   if (Array.isArray(mentah)) {
     if (mentah.length !== 4) return null
     const hasil = {}
-    HURUF_PILIHAN.forEach((huruf, i) => {
-      hasil[huruf] = String(mentah[i] ?? '').trim()
+    mentah.forEach((item, i) => {
+      if (item && typeof item === 'object') {
+        const hurufObj = teksAman(item.key ?? item.label ?? item.id ?? item.option).toUpperCase().slice(0, 1)
+        const isiObj = teksAman(item.text ?? item.value ?? item.content ?? item.label_text ?? item.jawaban)
+        const huruf = HURUF_PILIHAN.includes(hurufObj) ? hurufObj : HURUF_PILIHAN[i]
+        hasil[huruf] = isiObj
+      } else {
+        hasil[HURUF_PILIHAN[i]] = String(item ?? '').trim().replace(/^[A-Da-d][\.\)]\s*/, '')
+      }
     })
-    return hasil
+    return HURUF_PILIHAN.every((huruf) => Object.prototype.hasOwnProperty.call(hasil, huruf))
+      ? hasil
+      : null
   }
   if (!mentah || typeof mentah !== 'object') return null
 
   const hasil = {}
   for (const [kunciMentah, nilai] of Object.entries(mentah)) {
-    const huruf = String(kunciMentah).trim().toUpperCase()
-    if (HURUF_PILIHAN.includes(huruf))
-      hasil[huruf] = String(nilai ?? '').trim()
+    const huruf = String(kunciMentah).trim().toUpperCase().slice(0, 1)
+    if (HURUF_PILIHAN.includes(huruf)) {
+      hasil[huruf] = (nilai && typeof nilai === 'object')
+        ? teksAman(nilai.text ?? nilai.value ?? nilai.content)
+        : String(nilai ?? '').trim()
+    }
   }
   return HURUF_PILIHAN.every((huruf) => Object.prototype.hasOwnProperty.call(hasil, huruf))
     ? hasil
@@ -73,25 +100,27 @@ function normalisasiOpsi(mentah) {
 }
 
 function normalisasiKunci(mentah) {
+  if (typeof mentah === 'number' && Number.isInteger(mentah) && mentah >= 0 && mentah < 4) {
+    return HURUF_PILIHAN[mentah]
+  }
   if (typeof mentah !== 'string') return ''
-  const kunci = mentah.trim().toUpperCase()
-  return HURUF_PILIHAN.includes(kunci) ? kunci : ''
+  const bersih = mentah.trim().toUpperCase()
+  if (HURUF_PILIHAN.includes(bersih)) return bersih
+  // Dukung format "A. Kerak bumi", "A) Kerak", atau "Pilihan B"
+  const m = bersih.match(/^(?:PILIHAN\s+|OPSI\s+)?([A-D])(?:[\.\)\:\s]|$)/)
+  return m ? m[1] : ''
 }
 
-const TIPE_DIDUKUNG = new Set(['', 'multiple_choice', 'multiplechoice', 'pilihan_ganda', 'pilihan ganda', 'pg'])
+const TIPE_DIDUKUNG = new Set(['', 'multiple_choice', 'multiplechoice', 'pilihan_ganda', 'pilihan ganda', 'pg', 'mcq'])
 
 /**
  * Uraikan teks JSON impor soal menjadi payload siap insert ke tabel questions.
- *
- * @param {string} teks JSON array (atau objek { questions: [...] })
- * @param {{ defaultSubtopic?: string }} opsi sub_topik untuk soal yang tidak mencantumkan subtopik
- * @returns {{ items: Array<object>, errors: string[] }}
  */
 export function parseImporSoal(teks, { defaultSubtopic, allowFreeSubtopic = false } = {}) {
   const subtopikDefault = allowFreeSubtopic
     ? (teksAman(defaultSubtopic) || SUBTOPIC_LABELS[0])
     : (SUBTOPIC_LABELS.includes(defaultSubtopic) ? defaultSubtopic : SUBTOPIC_LABELS[0])
-  const masukan = typeof teks === 'string' ? teks.replace(/^\uFEFF/, '').trim() : ''
+  const masukan = bersihkanTeksJson(teks)
   if (!masukan) return { items: [], errors: ['Pilih file .json atau tempel terlebih dahulu array JSON soal yang akan diimpor.'] }
 
   let data
@@ -107,6 +136,7 @@ export function parseImporSoal(teks, { defaultSubtopic, allowFreeSubtopic = fals
     else if (Array.isArray(data.soal)) daftar = data.soal
     else if (Array.isArray(data.items)) daftar = data.items
     else if (Array.isArray(data.data)) daftar = data.data
+    else if (data.text || data.question_text || data.question || data.pertanyaan || data.soal) daftar = [data]
   }
   if (!Array.isArray(daftar)) {
     return { items: [], errors: ['JSON harus berupa array soal, contoh: [{ "text": "...", "options": { ... }, "correctAnswer": "A" }].'] }
@@ -132,17 +162,17 @@ export function parseImporSoal(teks, { defaultSubtopic, allowFreeSubtopic = fals
       return
     }
 
-    const questionText = teksAman(mentah.question_text ?? mentah.text ?? mentah.question ?? mentah.soal ?? mentah.pertanyaan)
+    const questionText = teksAman(mentah.question_text ?? mentah.text ?? mentah.question ?? mentah.soal ?? mentah.pertanyaan ?? mentah.q)
     if (!questionText) {
       catat('teks soal wajib diisi (field "text" atau "question_text").')
       return
     }
-    if (questionText.length < 10) {
-      catat('teks soal minimal 10 karakter.')
+    if (questionText.length < 5) {
+      catat('teks soal minimal 5 karakter.')
       return
     }
 
-    const options = normalisasiOpsi(mentah.options)
+    const options = normalisasiOpsi(mentah.options ?? mentah.choices ?? mentah.pilihan ?? mentah.opsi ?? mentah.answers)
     if (!options) {
       catat('options wajib berisi pilihan A, B, C, dan D (objek atau array 4 teks).')
       return
@@ -158,7 +188,9 @@ export function parseImporSoal(teks, { defaultSubtopic, allowFreeSubtopic = fals
       return
     }
 
-    const correctAnswer = normalisasiKunci(mentah.correctAnswer ?? mentah.correct_answer ?? mentah.answer ?? mentah.kunci)
+    const correctAnswer = normalisasiKunci(
+      mentah.correctAnswer ?? mentah.correct_answer ?? mentah.answer ?? mentah.kunci ?? mentah.kunci_jawaban ?? mentah.jawaban ?? mentah.a
+    )
     if (!correctAnswer) {
       catat('correctAnswer wajib diisi dengan salah satu huruf A, B, C, atau D.')
       return
@@ -173,12 +205,11 @@ export function parseImporSoal(teks, { defaultSubtopic, allowFreeSubtopic = fals
       } else if (allowFreeSubtopic) {
         subTopic = subtopikMentah
       } else {
-        catat(`subtopik "${subtopikMentah}" tidak dikenali. Gunakan salah satu dari empat subtopik kurikulum atau kosongkan agar memakai subtopik default.`)
-        return
+        subTopic = subtopikDefault
       }
     }
 
-    const explanation = teksAman(mentah.explanation ?? mentah.pembahasan)
+    const explanation = teksAman(mentah.explanation ?? mentah.pembahasan ?? mentah.penjelasan ?? mentah.reason ?? mentah.rationale)
 
     items.push({
       sub_topic: subTopic,

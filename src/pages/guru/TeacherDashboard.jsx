@@ -670,20 +670,13 @@ function KelolaSoal({ teacherId, category, title }) {
 
   const handlePilihFileJson = async (e) => {
     const file = e.target.files?.[0]
-    e.target.value = ''
     if (!file) return
 
-    const nama = file.name || ''
-    const tipeValid = /\.json$/i.test(nama) || file.type === 'application/json' || file.type === 'text/json'
-    if (!tipeValid) {
-      setImportError('Pilih file berekstensi .json agar dapat dibaca sebagai daftar soal.')
-      setImportErrors([])
-      sound.error()
-      return
-    }
+    const nama = file.name || 'file.json'
     if (file.size > 2 * 1024 * 1024) {
       setImportError('Ukuran file terlalu besar. Maksimal 2 MB per file JSON.')
       setImportErrors([])
+      e.target.value = ''
       sound.error()
       return
     }
@@ -699,6 +692,8 @@ function KelolaSoal({ teacherId, category, title }) {
       setImportError('File JSON gagal dibaca. Pastikan file tidak rusak lalu coba lagi.')
       setImportErrors([])
       sound.error()
+    } finally {
+      e.target.value = ''
     }
   }
 
@@ -915,22 +910,21 @@ function KelolaSoal({ teacherId, category, title }) {
               </label>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <input
+                  id="gameJsonFileInput"
                   ref={fileInputRef}
                   type="file"
-                  accept=".json,application/json"
+                  accept=".json,application/json,text/plain"
                   onChange={handlePilihFileJson}
-                  style={{ display: 'none' }}
+                  style={{ position: 'absolute', width: 1, height: 1, opacity: 0, overflow: 'hidden', pointerEvents: 'none' }}
                   aria-label="Unggah file JSON soal game"
                 />
-                <button
-                  type="button"
+                <label
+                  htmlFor="gameJsonFileInput"
                   className="btn-secondary"
-                  style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
-                  onClick={() => { sound.click(); fileInputRef.current?.click() }}
-                  disabled={importing}
+                  style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36, cursor: importing ? 'not-allowed' : 'pointer', opacity: importing ? 0.6 : 1, display: 'inline-flex', alignItems: 'center', gap: 6 }}
                 >
                   <FileJson size={14} /> Pilih File JSON
-                </button>
+                </label>
                 <button
                   type="button"
                   className="btn-secondary"

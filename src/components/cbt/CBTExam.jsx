@@ -34,6 +34,7 @@ export default function CBTExam({ payload, onSubmitted }) {
   const [saveStatus, setSaveStatus] = useState({ state: 'idle', at: attempt.last_saved_at || null, message: '' })
 
   const deadlineRef = useRef(Date.now() + Math.max(0, Number(attempt.remaining_seconds) || 0) * 1000)
+  const overlayRef = useRef(null)
   const sisaAwal = Math.max(0, Math.ceil(Number(attempt.remaining_seconds) || 0))
   const [sisaDetik, setSisaDetik] = useState(sisaAwal)
   const [waktuHabis, setWaktuHabis] = useState(sisaAwal <= 0)
@@ -41,6 +42,15 @@ export default function CBTExam({ payload, onSubmitted }) {
   const submittingRef = useRef(false)
   const saveChainRef = useRef(Promise.resolve())
   const pendingRef = useRef(0)
+
+  useEffect(() => {
+    const baru = Math.max(0, Number(attempt.remaining_seconds) || 0)
+    deadlineRef.current = Date.now() + baru * 1000
+    setSisaDetik(Math.ceil(baru))
+    const habis = baru <= 0
+    waktuHabisRef.current = habis
+    setWaktuHabis(habis)
+  }, [attempt.id])
 
   useEffect(() => {
     const prev = document.body.style.overflow
@@ -163,6 +173,7 @@ export default function CBTExam({ payload, onSubmitted }) {
     if (next < 0 || next >= total) return
     sound.back()
     setCurrent(next)
+    overlayRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (!soal) {
@@ -178,7 +189,7 @@ export default function CBTExam({ payload, onSubmitted }) {
   }
 
   return createPortal(
-    <div className="cbt-exam-overlay" role="dialog" aria-modal="true" aria-label={`Lembar ujian CBT ${assessment.title}`}>
+    <div ref={overlayRef} className="cbt-exam-overlay" role="dialog" aria-modal="true" aria-label={`Lembar ujian CBT ${assessment.title}`}>
       <header className="cbt-exam-header">
         <div className="cbt-exam-header-inner">
           <div style={{ minWidth: 0 }}>
@@ -272,26 +283,28 @@ export default function CBTExam({ payload, onSubmitted }) {
               </div>
 
               <div role="radiogroup" aria-label={`Pilihan jawaban soal ${current + 1}`} style={{ display: 'grid', gap: 10 }}>
-                {(soal.option_order?.length ? soal.option_order : HURUF).map((key) => {
-                  const teks = soal.options?.[key]
-                  if (!teks) return null
-                  const dipilih = jawabanSoal.selected_answer === key
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="radio"
-                      aria-checked={dipilih}
-                      className={`cbt-option${dipilih ? ' selected' : ''}`}
-                      onClick={() => pilihOpsi(key)}
-                      disabled={terkunci}
-                    >
-                      <span className="cbt-option-letter">{key}</span>
-                      <span style={{ flex: 1, lineHeight: 1.7, fontWeight: 500, color: '#4A2C00' }}>{teks}</span>
-                      {dipilih && <CheckCircle2 size={20} style={{ color: '#1F6FA3', flexShrink: 0 }} />}
-                    </button>
-                  )
-                })}
+                {(soal.option_order?.length ? soal.option_order : HURUF)
+                  .filter((key) => Boolean(soal.options?.[key]))
+                  .map((key, idx) => {
+                    const teks = soal.options[key]
+                    const labelTampil = HURUF[idx] || key
+                    const dipilih = jawabanSoal.selected_answer === key
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="radio"
+                        aria-checked={dipilih}
+                        className={`cbt-option${dipilih ? ' selected' : ''}`}
+                        onClick={() => pilihOpsi(key)}
+                        disabled={terkunci}
+                      >
+                        <span className="cbt-option-letter">{labelTampil}</span>
+                        <span style={{ flex: 1, lineHeight: 1.7, fontWeight: 500, color: '#4A2C00' }}>{teks}</span>
+                        {dipilih && <CheckCircle2 size={20} style={{ color: '#1F6FA3', flexShrink: 0 }} />}
+                      </button>
+                    )
+                  })}
               </div>
 
               <p style={{ margin: '14px 0 0 0', fontSize: 13, color: '#8A6A3E', display: 'flex', alignItems: 'center', gap: 8 }}>
