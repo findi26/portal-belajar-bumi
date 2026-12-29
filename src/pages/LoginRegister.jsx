@@ -1,11 +1,32 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Compass, LogIn, UserPlus, Eye, EyeOff, ArrowLeft } from 'lucide-react'
+import { Compass, LogIn, UserPlus, Eye, EyeOff, ArrowLeft, GraduationCap, Backpack } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import { emailLoginDari } from '../lib/akunSiswa'
 import { useAuth } from '../context/AuthContext'
 import Molie from '../components/Molie'
 import { sound } from '../lib/sound'
+
+// Dua akun demo yang sengaja ditampilkan di halaman login agar dosen/penguji
+// bisa langsung mencoba peran guru dan murid tanpa mengetik atau bolak-balik.
+const DEMO_ACCOUNTS = [
+  {
+    id: 'guru',
+    label: 'Akun Guru',
+    email: 'dosen@portalbelajarbumi.id',
+    sandi: 'DosenBumi2026!',
+    peran: 'guru',
+    warna: 'linear-gradient(180deg, #B07EF0 0%, #9B5DE5 100%)',
+  },
+  {
+    id: 'siswa',
+    label: 'Akun Murid',
+    email: 'muriddosen@portalbelajarbumi.id',
+    sandi: 'MuridDosen2026!',
+    peran: 'siswa',
+    warna: 'linear-gradient(180deg, #4FC3A1 0%, #2BAE8E 100%)',
+  },
+]
 
 export default function LoginRegister({ mode = 'login' }) {
   const navigate = useNavigate()
@@ -28,8 +49,47 @@ export default function LoginRegister({ mode = 'login' }) {
   const [classCode, setClassCode] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [infoMsg, setInfoMsg] = useState('')
+
+  const masukAkunDemo = async (akun) => {
+    if (submitting || demoLoading) return
+    setErrorMsg('')
+    setInfoMsg('')
+    setDemoLoading(akun.id)
+    sound.click()
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email: akun.email, password: akun.sandi })
+      if (error) throw error
+
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .single()
+
+      const meta = data.user?.user_metadata || {}
+      const peran = prof?.role === 'guru' || prof?.role === 'siswa'
+        ? prof.role
+        : (meta.role === 'guru' ? 'guru' : 'siswa')
+
+      sound.success()
+      navigate(tujuanSetelahMasuk(peran), { replace: true })
+    } catch (err) {
+      sound.error()
+      const msg = err?.message || 'Gagal masuk dengan akun demo. Coba lagi sebentar.'
+      if (msg.toLowerCase().includes('invalid login credentials')) {
+        setErrorMsg('Akun demo gagal masuk: email atau kata sandi tidak cocok. Coba isi form manual atau hubungi guru.')
+      } else if (msg.toLowerCase().includes('email not confirmed')) {
+        setErrorMsg('Akun demo belum aktif. Hubungi guru atau admin untuk mengaktifkannya.')
+      } else {
+        setErrorMsg(msg)
+      }
+    } finally {
+      setDemoLoading(null)
+    }
+  }
 
   useEffect(() => { setIsLogin(mode === 'login') }, [mode])
 
@@ -187,6 +247,43 @@ export default function LoginRegister({ mode = 'login' }) {
                 : 'Buat akun dulu supaya kamu bisa membuka materi, simulasi, game, dan menyimpan hasil belajarmu.'}
             </p>
 
+            {isLogin && (
+              <div className="demo-akun" aria-label="Akun demo siap pakai">
+                <div className="demo-akun-head">
+                  <span className="demo-akun-title">Akun demo siap pakai</span>
+                  <span className="demo-akun-sub">Pilih peran, lalu klik Masuk. Tidak perlu mengetik.</span>
+                </div>
+                <div className="demo-akun-list">
+                  {DEMO_ACCOUNTS.map((akun) => {
+                    const Ikon = akun.peran === 'guru' ? GraduationCap : Backpack
+                    const sedangMasuk = demoLoading === akun.id
+                    const nonaktif = submitting || Boolean(demoLoading)
+                    return (
+                      <div key={akun.id} className="demo-akun-card">
+                        <div className="demo-akun-icon" style={{ background: akun.warna }}>
+                          <Ikon size={20} />
+                        </div>
+                        <div className="demo-akun-info">
+                          <div className="demo-akun-role">{akun.label}</div>
+                          <div className="demo-akun-cred">{akun.email}</div>
+                          <div className="demo-akun-cred">Sandi: {akun.sandi}</div>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn-primary demo-akun-btn"
+                          onClick={() => masukAkunDemo(akun)}
+                          disabled={nonaktif}
+                          aria-label={`Masuk sebagai ${akun.label}`}
+                        >
+                          {sedangMasuk ? 'Memproses...' : (<><LogIn size={16} /> Masuk</>)}
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
             {errorMsg && <div className="notice-error" style={{ marginBottom: 14 }}>{errorMsg}</div>}
             {infoMsg && <div className="notice-success" style={{ marginBottom: 14 }}>{infoMsg}</div>}
 
@@ -300,7 +397,7 @@ export default function LoginRegister({ mode = 'login' }) {
                 </>
               )}
 
-              <button type="submit" className="btn-primary" disabled={submitting} style={{ width: '100%', justifyContent: 'center', marginTop: 10 }}>
+              <button type="submit" className="btn-primary" disabled={submitting || Boolean(demoLoading)} style={{ width: '100%', justifyContent: 'center', marginTop: 10 }}>
                 {submitting ? 'Memproses...' : (isLogin ? (<><LogIn size={18} /> Masuk</>) : (<><UserPlus size={18} /> Daftar</>))}
               </button>
             </form>
@@ -342,6 +439,62 @@ export default function LoginRegister({ mode = 'login' }) {
       </div>
 
       <style>{`
+        .demo-akun {
+          margin: 0 0 18px 0;
+          padding: 14px;
+          border-radius: 20px;
+          border: 2px dashed #D9C3F5;
+          background: #FBF6FF;
+        }
+        .demo-akun-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+        .demo-akun-title { font-family: 'Fredoka', sans-serif; font-size: 17px; color: #4A2C00; line-height: 1.3; }
+        .demo-akun-sub { font-size: 13px; color: #7A5A30; line-height: 1.5; }
+        .demo-akun-list { display: flex; flex-direction: column; gap: 10px; }
+        .demo-akun-card {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-wrap: wrap;
+          background: #fff;
+          border: 2px solid #EFE3D2;
+          border-radius: 16px;
+          padding: 10px 12px;
+          box-shadow: 0 4px 0 #EFE3D2;
+        }
+        .demo-akun-icon {
+          width: 38px;
+          height: 38px;
+          border-radius: 12px;
+          color: #fff;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 auto;
+          box-shadow: 0 3px 0 rgba(0, 0, 0, 0.12);
+        }
+        .demo-akun-info { flex: 1 1 150px; min-width: 0; }
+        .demo-akun-role { font-weight: 800; color: #4A2C00; font-size: 15px; line-height: 1.3; }
+        .demo-akun-cred {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: 12.5px;
+          color: #5B4326;
+          line-height: 1.55;
+          word-break: break-all;
+        }
+        .demo-akun-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          flex: 0 0 auto;
+          min-height: 40px;
+          padding: 9px 14px;
+          font-size: 14px;
+        }
+        .demo-akun-btn:disabled { opacity: 0.65; cursor: wait; }
+        @media (max-width: 480px) {
+          .demo-akun-btn { width: 100%; }
+        }
         @media (max-width: 900px) {
           .login-grid { grid-template-columns: 1fr !important; }
         }

@@ -1,6 +1,6 @@
 # Panduan Database Supabase
 
-Folder ini berisi skema dasar, kebijakan RLS, skrip analitik, dan empat migrasi untuk fitur **Bank Soal Mandiri**, **Computer Based Test (CBT)**, serta **Akun Siswa dengan Username**.
+Folder ini berisi skema dasar, kebijakan RLS, skrip analitik, dan lima migrasi untuk fitur **Bank Soal Mandiri**, **Computer Based Test (CBT)**, **Akun Siswa dengan Username**, serta **Bank Soal Tambahan dari Dokumen Struktur Lapisan Bumi**.
 
 ## 1. Urutan Penerapan
 
@@ -13,8 +13,9 @@ Jika proyek Supabase masih kosong, jalankan berkas berikut berurutan di **Supaba
 5. `migrations/202612260002_bank_soal_cbt_rpc.sql`
 6. `migrations/202612260003_seed_soal.sql`
 7. `migrations/202612260004_akun_siswa_username.sql`
+8. `migrations/202612290005_bank_soal_dokumen_dosen.sql`
 
-Untuk proyek yang sudah berjalan (skema dasar, RLS, dan learning analytics sudah terpasang), cukup jalankan empat berkas migrasi pada langkah 4 sampai 7 secara berurutan. Keempat migrasi bersifat idempoten sehingga aman dijalankan ulang. Migrasi 004 juga dapat dijalankan sendiri jika tiga migrasi sebelumnya sudah terpasang.
+Untuk proyek yang sudah berjalan (skema dasar, RLS, dan learning analytics sudah terpasang), cukup jalankan lima berkas migrasi pada langkah 4 sampai 8 secara berurutan. Kelima migrasi bersifat idempoten sehingga aman dijalankan ulang. Migrasi 005 hanya menambah soal dan dapat dijalankan sendiri jika empat migrasi sebelumnya sudah terpasang; database produksi sudah menjalankannya.
 
 > Catatan keamanan: SQL Editor dijalankan oleh pemilik proyek. Jangan menaruh `service_role` key di frontend atau di berkas `.env` Vite. Frontend hanya memakai `VITE_SUPABASE_ANON_KEY` melalui satu instance `supabaseClient`.
 
@@ -26,6 +27,7 @@ Untuk proyek yang sudah berjalan (skema dasar, RLS, dan learning analytics sudah
 | `202612260002_bank_soal_cbt_rpc.sql` | Fungsi internal dan RPC publik CBT (`security definer`), trigger penjaga integritas publikasi/konfigurasi ujian, penjaga pilihan soal, dan pengunci soal CBT yang sudah terpasang pada ujian non-Draft. |
 | `202612260003_seed_soal.sql` | 80 soal awal berkualitas: 40 `bank_soal` dan 40 `cbt`, masing-masing 10 soal untuk setiap subtopik kanonik. Memakai UUID deterministik dan `on conflict (id) do nothing`. |
 | `202612260004_akun_siswa_username.sql` | Menambah kolom `profiles.username` (unik, huruf kecil) dan `profiles.participant_no`; membuat RPC `guru_tambah_siswa` agar guru dapat membuat akun siswa di Supabase Auth dengan email internal tetap `<username>@siswa.portalbelajarbumi.local`; mendaftarkan identitas email dan profil siswa. |
+| `202612290005_bank_soal_dokumen_dosen.sql` | Menambah 20 soal pilihan ganda `bank_soal` dari dokumen Bank Soal Struktur Lapisan Bumi (4 subbab, 5 soal per subbab). Dokumen sumber tidak memuat kunci jawaban, jadi kunci dan pembahasan disusun berdasarkan materi IPAS lalu perlu diperiksa guru. Memakai UUID deterministik dan `on conflict (id) do nothing`, tidak mengubah data lama. |
 
 ## 3. Empat Subtopik Kanonik
 

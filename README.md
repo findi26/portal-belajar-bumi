@@ -80,14 +80,17 @@ Tabel CBT:
 
 ### Migrasi Bank Soal, CBT, dan Akun Siswa
 
-Empat berkas migrasi tersedia di `supabase/migrations/` dan harus dijalankan berurutan di Supabase SQL Editor:
+Lima berkas migrasi tersedia di `supabase/migrations/` dan harus dijalankan berurutan di Supabase SQL Editor:
 
 1. `202612260001_bank_soal_cbt_schema.sql` (tabel, indeks, trigger, RLS)
 2. `202612260002_bank_soal_cbt_rpc.sql` (RPC aman dan trigger integritas publikasi)
 3. `202612260003_seed_soal.sql` (80 soal awal: 40 `bank_soal` dan 40 `cbt`, 10 per subtopik untuk setiap kategori)
 4. `202612260004_akun_siswa_username.sql` (kolom `profiles.username` dan `profiles.participant_no`, indeks unik username, serta RPC `guru_tambah_siswa`)
+5. `202612290005_bank_soal_dokumen_dosen.sql` (20 soal `bank_soal` tambahan dari dokumen Bank Soal Struktur Lapisan Bumi: 4 subbab, 5 soal per subbab; kunci dan pembahasan disusun dari materi IPAS karena dokumen sumber tidak memuat kunci)
 
-Rincian kontrak RPC, kebijakan RLS, dan langkah verifikasi tersedia di [`supabase/README.md`](supabase/README.md). Tanpa menjalankan keempat migrasi tersebut, menu Bank Soal akan kosong, menu Ujian CBT akan menampilkan pesan bahwa fitur belum aktif di database, dan tombol Tambah Akun Siswa Baru akan meminta migrasi 004 dijalankan.
+Rincian kontrak RPC, kebijakan RLS, dan langkah verifikasi tersedia di [`supabase/README.md`](supabase/README.md). Tanpa menjalankan kelima migrasi tersebut, menu Bank Soal akan kosong, menu Ujian CBT akan menampilkan pesan bahwa fitur belum aktif di database, dan tombol Tambah Akun Siswa Baru akan meminta migrasi 004 dijalankan. Database produksi sudah menjalankan migrasi 001 sampai 005.
+
+Halaman `/login` menampilkan panel **Akun demo siap pakai** berisi satu akun guru (`dosen@portalbelajarbumi.id`) dan satu akun murid (`muriddosen@portalbelajarbumi.id`) dengan tombol masuk sekali klik, khusus untuk dosen atau penguji yang ingin mencoba kedua peran tanpa mengetik ulang. Form login manual tetap tersedia.
 
 ---
 
@@ -134,7 +137,8 @@ portal-belajar-bumi/
 │       ├── 202612260001_bank_soal_cbt_schema.sql
 │       ├── 202612260002_bank_soal_cbt_rpc.sql
 │       ├── 202612260003_seed_soal.sql
-│       └── 202612260004_akun_siswa_username.sql
+│       ├── 202612260004_akun_siswa_username.sql
+│       └── 202612290005_bank_soal_dokumen_dosen.sql
 ├── src/
 │   ├── lib/
 │   │   ├── supabaseClient.js       # Konfigurasi koneksi tunggal Supabase
