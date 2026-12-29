@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Compass, LogIn, UserPlus, Eye, EyeOff, ArrowLeft } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import { emailLoginDari } from '../lib/akunSiswa'
@@ -9,7 +9,15 @@ import { sound } from '../lib/sound'
 
 export default function LoginRegister({ mode = 'login' }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const { isAuthenticated, profile, loading: authLoading } = useAuth()
+
+  const tujuanSetelahMasuk = (peran) => {
+    const dasar = peran === 'guru' ? '/guru' : '/siswa'
+    const dari = location.state?.from
+    if (typeof dari === 'string' && (dari === dasar || dari.startsWith(dasar + '?'))) return dari
+    return dasar
+  }
 
   const [isLogin, setIsLogin] = useState(mode === 'login')
   const [fullName, setFullName] = useState('')
@@ -27,9 +35,9 @@ export default function LoginRegister({ mode = 'login' }) {
 
   useEffect(() => {
     if (!authLoading && isAuthenticated && profile) {
-      navigate(profile.role === 'guru' ? '/guru' : '/siswa', { replace: true })
+      navigate(tujuanSetelahMasuk(profile.role), { replace: true })
     }
-  }, [authLoading, isAuthenticated, profile, navigate])
+  }, [authLoading, isAuthenticated, profile, navigate, location.state])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -64,12 +72,12 @@ export default function LoginRegister({ mode = 'login' }) {
             class_id: null,
           })
           sound.success()
-          navigate(fallbackRole === 'guru' ? '/guru' : '/siswa', { replace: true })
+          navigate(tujuanSetelahMasuk(fallbackRole), { replace: true })
           return
         }
 
         sound.success()
-        navigate(prof?.role === 'guru' ? '/guru' : '/siswa', { replace: true })
+        navigate(tujuanSetelahMasuk(prof?.role === 'guru' ? 'guru' : 'siswa'), { replace: true })
         return
       }
 
@@ -114,7 +122,7 @@ export default function LoginRegister({ mode = 'login' }) {
         if (profileError) throw profileError
 
         sound.win()
-        navigate(role === 'guru' ? '/guru' : '/siswa', { replace: true })
+        navigate(tujuanSetelahMasuk(role), { replace: true })
         return
       }
 

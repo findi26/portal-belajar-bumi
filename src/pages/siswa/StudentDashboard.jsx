@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { BookOpen, Image, PlayCircle, Layers, Gamepad2, FileQuestion, ClipboardList, History, LogOut, Compass, User, School, ArrowRightLeft, X, DoorOpen, ExternalLink, MousePointerClick } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
@@ -42,10 +43,16 @@ function menuAwal() {
 
 export default function StudentDashboard() {
   const { profile, signOut, user, refreshProfile } = useAuth()
-  const [active, setActive] = useState(menuAwal)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const fiturUrl = searchParams.get('fitur')
+  const [active, setActive] = useState(() => (MENU.some((m) => m.id === fiturUrl) ? fiturUrl : menuAwal()))
   const [classInfo, setClassInfo] = useState(null)
   const [classLoading, setClassLoading] = useState(false)
   const [openKelas, setOpenKelas] = useState(false)
+
+  useEffect(() => {
+    if (fiturUrl && MENU.some((m) => m.id === fiturUrl)) setActive(fiturUrl)
+  }, [fiturUrl])
 
   useEffect(() => {
     let aktif = true
@@ -76,6 +83,11 @@ export default function StudentDashboard() {
     if (id === active) return
     sound.back()
     setActive(id)
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('fitur', id)
+      return next
+    }, { replace: true })
     try { localStorage.setItem(MENU_STORAGE_KEY, id) } catch { /* localStorage tidak tersedia */ }
   }
 

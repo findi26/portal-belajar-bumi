@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Activity,
   Plus, Pencil, Trash2, Download, RefreshCw, ListChecks, ClipboardList, Trophy, User,
@@ -50,20 +51,36 @@ function makeCode(length = 6) {
 
 export default function TeacherDashboard() {
   const { profile, user, signOut } = useAuth()
-  const [tab, setTab] = useState('kelas')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const fiturUrl = searchParams.get('fitur')
+  const [tab, setTab] = useState(() => (TABS.some((t) => t.id === fiturUrl) ? fiturUrl : 'kelas'))
   const [hasilAssessmentId, setHasilAssessmentId] = useState(null)
+
+  useEffect(() => {
+    if (fiturUrl && TABS.some((t) => t.id === fiturUrl)) setTab(fiturUrl)
+  }, [fiturUrl])
+
+  const tulisFitur = (id) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      next.set('fitur', id)
+      return next
+    }, { replace: true })
+  }
 
   const pindahTab = (id) => {
     if (id === tab) return
     sound.back()
     setHasilAssessmentId(null)
     setTab(id)
+    tulisFitur(id)
   }
 
   const bukaHasilUjian = (assessmentId = null) => {
     sound.click()
     setHasilAssessmentId(assessmentId || null)
     setTab('hasil')
+    tulisFitur('hasil')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
