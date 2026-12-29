@@ -824,6 +824,21 @@ function activityIcon(mode, size){
       <path d="M25 44h14" stroke="#7A5A30" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/>
     </svg>`;
   }
+  if(mode === 'cocok'){
+    return open + `
+      <rect x="7" y="11" width="22" height="15" rx="6" fill="#D9F0FF" stroke="#2E7CB8" stroke-width="2.6"/>
+      <rect x="35" y="38" width="22" height="15" rx="6" fill="#E9F9F0" stroke="#2E8B57" stroke-width="2.6"/>
+      <path d="M17 30c2 5 7 8 13 8h7" fill="none" stroke="#7A5A30" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/>
+      <path d="M47 34c-2-5-7-8-13-8h-7" fill="none" stroke="#7A5A30" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4"/>
+    </svg>`;
+  }
+  if(mode === 'kuis'){
+    return open + `
+      <rect x="10" y="9" width="44" height="46" rx="10" fill="#F3E8FF" stroke="#7A3FC4" stroke-width="2.8"/>
+      <path d="M25 24c0-5 4-8 9-8s9 3 9 8c0 5-6 6-8 10" fill="none" stroke="#5B2A9D" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="34" cy="45" r="3.2" fill="#5B2A9D"/>
+    </svg>`;
+  }
   if(mode === 'lock'){
     return open + `
       <rect x="14" y="27" width="36" height="27" rx="8" fill="#FFE066" stroke="#B8860B" stroke-width="3"/>
@@ -926,7 +941,7 @@ const STORE_KEY='molie-bumi-v1';
 const SCORE_ENDPOINT='https://script.google.com/macros/s/AKfycbxCqm6Yl_5enBE5AZdyG7acGEhQTJCuqlxPm7d8D5yYJCcvh5OLvwEeTIb2_sTIR--2/exec';
 const PENDING_KEY='molie-bumi-pending-v1';
 const state = {
-  levelStars:[0,0,0],
+  levelStars:[0,0,0,0,0],
   visitedPoster:[],
   studentName:'',
   studentClass:'',
@@ -936,9 +951,9 @@ const state = {
     try{
       const s=JSON.parse(localStorage.getItem(STORE_KEY)||'{}');
       Object.assign(this,s);
-      if(!Array.isArray(this.levelStars)) this.levelStars=[0,0,0];
-      if(this.levelStars.length > 3) this.levelStars = this.levelStars.slice(0,3);
-      while(this.levelStars.length < 3) this.levelStars.push(0);
+      if(!Array.isArray(this.levelStars)) this.levelStars=[0,0,0,0,0];
+      if(this.levelStars.length > 5) this.levelStars = this.levelStars.slice(0,5);
+      while(this.levelStars.length < 5) this.levelStars.push(0);
       this.levelStars = this.levelStars.map(v=>Math.max(0, Math.min(3, Number(v)||0)));
       if(!Array.isArray(this.visitedPoster)) this.visitedPoster=[];
       this.studentName=cleanField(this.studentName,40);
@@ -1305,6 +1320,16 @@ const LEVELS = [
     id:2, name:'Level 3: Mengelompokkan', short:'Kelompokkan Bahan', sub:'Pisahkan bahan batuan dan logam',
     color:'#FF4E3A', color2:'#FF7F70', mode:'kelompok', badge:'Ahli Bumi',
     desc:'Masukkan setiap lapisan ke kelompok batuan atau logam yang tepat.'
+  },
+  {
+    id:3, name:'Level 4: Mencocokkan', short:'Mencocokkan', sub:'Cocokkan lapisan dengan ciri utamanya',
+    color:'#3C9AD9', color2:'#6FC3FF', mode:'cocok', badge:'Detektif Bumi',
+    desc:'Cocokkan setiap lapisan bumi dengan ciri utamanya.'
+  },
+  {
+    id:4, name:'Level 5: Kuis', short:'Kuis Petualangan', sub:'Jawab soal kuis dari guru',
+    color:'#2BAE8E', color2:'#5FD9A0', mode:'kuis', badge:'Master Bumi',
+    desc:'Jawab soal pilihan ganda dari guru lalu periksa nilaimu.'
   }
 ];
 
@@ -1434,7 +1459,7 @@ document.getElementById('setMusic').addEventListener('click',()=>{
 document.getElementById('setVoice').addEventListener('click',()=>{ state.voice=!state.voice; state.save(); syncToggleUI(); sfx.pop(); });
 document.getElementById('btnReset').addEventListener('click',()=>{
   showConfirm('Reset semua progres (bintang, lencana, jelajah poster, dan nilai)?', ()=>{
-    state.levelStars=[0,0,0];
+    state.levelStars=[0,0,0,0,0];
     state.visitedPoster=[];
     state.records=[];
     state.save();
@@ -1897,7 +1922,7 @@ function buildKuisChallenge(container){
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'ch-chip';
-      b.style.cssText = 'width:100%;justify-content:flex-start;text-align:left;padding:10px 12px;border-radius:12px;box-shadow:0 3px 0 #E9DCC9;background:#fff;border:2px solid #E4D5C0;';
+      b.style.cssText = 'width:100%;justify-content:flex-start;text-align:left;padding:10px 12px;border-radius:12px;box-shadow:0 3px 0 #E9DCC9;background:#fff;border:2px solid #E4D5C0;color:#4A2C00;font-weight:700;';
       const key = document.createElement('strong');
       key.style.cssText = 'margin-right:8px;color:#7A5A30;';
       key.textContent = (letters[oi] || '') + '.';
@@ -1953,6 +1978,11 @@ function buildKuisChallenge(container){
 }
 
 function finishKuisChallenge(container, stars, correct, total){
+  const idx = LEVELS.findIndex(l => l.mode === 'kuis');
+  if(idx >= 0 && stars > 0){
+    state.levelStars[idx] = Math.max(state.levelStars[idx] || 0, stars);
+    state.save();
+  }
   const ok = stars >= 1;
   showResult(container, ok, ok
     ? 'Benar ' + correct + '/' + total + '! Kamu dapat ' + stars + ' bintang.'
@@ -1961,30 +1991,50 @@ function finishKuisChallenge(container, stars, correct, total){
   if(stars > 0){
     confettiBurst(15 + stars * 5);
     setTimeout(function(){ sfx.twinkle(); }, 200);
-    const rec = {
-      id: newRecordId(),
-      waktu: new Date().toISOString(), nama: state.studentName, kelas: state.studentClass,
-      level: 4, levelNama: 'Kuis Petualangan', aktivitas: 'kuis',
-      bintang: stars, salah: total - correct, nyawa: 0, kombo: 0, skor: stars * 100, benar: correct
-    };
-    state.records.push(rec);
-    state.save();
-    sendScore(rec, true);
+    if(idx >= 0){
+      const rec = {
+        id: newRecordId(),
+        waktu: new Date().toISOString(), nama: state.studentName, kelas: state.studentClass,
+        level: idx + 1, levelNama: LEVELS[idx].short, aktivitas: 'kuis',
+        bintang: stars, salah: total - correct, nyawa: 0, kombo: 0, skor: stars * 100, benar: correct
+      };
+      state.records.push(rec);
+      state.save();
+      sendScore(rec, true);
+    }
+
+    setTimeout(function(){
+      const r = container.querySelector('#chResult');
+      if(!r || r.querySelector('.back-nav')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'back-nav';
+      wrap.style.cssText = 'margin-top:12px;display:flex;flex-direction:column;gap:8px;width:100%;';
+      const nextIdx = idx >= 0 ? idx + 1 : -1;
+      if(nextIdx > 0 && nextIdx < LEVELS.length && isUnlocked(nextIdx)){
+        const btnNext = document.createElement('button');
+        btnNext.className = 'btn btn-green';
+        btnNext.style.width = '100%';
+        btnNext.textContent = '\u27a1\ufe0f ' + LEVELS[nextIdx].short;
+        btnNext.onclick = function(){ startActivity(nextIdx); };
+        wrap.appendChild(btnNext);
+      }
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-ghost';
+      btn.style.width = '100%';
+      btn.textContent = 'Kembali ke Peta';
+      btn.onclick = function(){ go('map'); };
+      wrap.appendChild(btn);
+      r.appendChild(wrap);
+    }, 350);
   }
 
-  setTimeout(function(){
-    const r = container.querySelector('#chResult');
-    if(!r || r.querySelector('.back-nav')) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'back-nav';
-    wrap.style.cssText = 'margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;';
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-ghost';
-    btn.textContent = 'Kembali ke Peta';
-    btn.onclick = function(){ go('map'); };
-    wrap.appendChild(btn);
-    r.appendChild(wrap);
-  }, 350);
+  const meta = document.getElementById('challengeMeta');
+  if(idx >= 0){
+    const s = state.levelStars[idx];
+    meta.innerHTML = `<div class="meta-row">
+      <span class="meta-chip">\u2b50 ${'\u2605'.repeat(s)}${'\u2606'.repeat(3-s)}</span>
+      <span class="meta-chip">\ud83c\udfaf ${LEVELS[idx].sub}</span></div>`;
+  }
 }
 
 function buildUrutChallenge(container){
@@ -2219,23 +2269,7 @@ function buildCocokChallenge(container){
       r.disabled = true;
       sfx.ding();
       if(st.matched.size >= pairs.length){
-        setTimeout(()=>{
-          showResult(container, true, '🎉 Semua cocok! Hebat!');
-          confettiBurst(20);
-          sfx.twinkle();
-          const res = container.querySelector('#chResult');
-          if(res && !res.querySelector('.back-nav')){
-            const nav = document.createElement('div');
-            nav.className = 'back-nav';
-            nav.style.cssText = 'margin-top:12px;display:flex;gap:8px;justify-content:center;';
-            const btnMap = document.createElement('button');
-            btnMap.className = 'btn btn-ghost';
-            btnMap.textContent = '🗺️ Kembali ke Peta';
-            btnMap.onclick = () => go('map');
-            nav.appendChild(btnMap);
-            res.appendChild(nav);
-          }
-        }, 220);
+        setTimeout(()=>finishChallenge(container, 3, pairs.length, pairs.length, 'cocok'), 220);
       }
     } else {
       l.classList.add('ch-fb-fail', 'match-wrong');
@@ -2388,9 +2422,9 @@ const BADGES = [
   {id:'k0', icon:'🪱', name:'Penjelajah Pemula', req:'Selesaikan Aktivitas 1'},
   {id:'k1', icon:'🌋', name:'Sahabat Magma', req:'Selesaikan Aktivitas 2'},
   {id:'k2', icon:'🧲', name:'Ahli Magnet', req:'Selesaikan Aktivitas 3'},
-  {id:'k3', icon:'⚡', name:'Master Bumi', req:'Semua aktivitas 3 ⭐'},
-  {id:'k4', icon:'📖', name:'Kutu Buku', req:'Jelajahi semua titik poster'},
-  {id:'k5', icon:'🌟', name:'Kolektor Bintang', req:'Kumpulkan 9 bintang'}
+  {id:'k3', icon:'\u26a1', name:'Master Bumi', req:'Semua 5 aktivitas 3 bintang'},
+  {id:'k4', icon:'\ud83d\udcd6', name:'Kutu Buku', req:'Jelajahi semua titik poster'},
+  {id:'k5', icon:'\ud83c\udf1f', name:'Kolektor Bintang', req:'Kumpulkan 15 bintang'}
 ];
 function renderProfile(){
   document.getElementById('pStars').textContent = state.totalStars;
@@ -2402,7 +2436,7 @@ function renderProfile(){
   if(state.levelStars[2] >= 1) u.add('k2');
   if(state.levelStars.every(s=>s===3)) u.add('k3');
   if((state.visitedPoster||[]).length >= 4) u.add('k4');
-  if(state.totalStars >= 9) u.add('k5');
+  if(state.totalStars >= 15) u.add('k5');
   BADGES.forEach(b=>{
     const d = document.createElement('div');
     d.className = 'badge' + (u.has(b.id) ? '' : ' locked');

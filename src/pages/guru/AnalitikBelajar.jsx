@@ -10,7 +10,7 @@ const MODUL = [
   { id: 'scrapbook', label: 'Scrapbook Digital' },
   { id: 'poster', label: 'Poster Interaktif' },
   { id: 'video', label: 'Video Pembelajaran' },
-  { id: 'simulasi', label: 'Misi Inti Bumi' },
+  { id: 'simulasi', label: 'Simulasi' },
   { id: 'game', label: 'Game Petualangan' },
   { id: 'banksoal', label: 'Bank Soal' },
   { id: 'cbt', label: 'Ujian CBT' },
@@ -26,7 +26,7 @@ const AKTIVITAS_KE_MODUL = {
 }
 
 const LABEL_AKTIVITAS = {
-  simulasi_drag_drop: 'Misi Inti Bumi',
+  simulasi_drag_drop: 'Simulasi',
   game_petualangan: 'Game',
   bank_soal: 'Bank Soal',
   cbt: 'CBT',
@@ -508,7 +508,7 @@ export default function AnalitikBelajar({ teacherId }) {
                     <th style={th}>Video</th>
                     <th style={th}>Game</th>
                     <th style={th}>Bank Soal</th>
-                    <th style={th}>Misi Inti</th>
+                    <th style={th}>Simulasi</th>
                     <th style={th}>CBT</th>
                     <th style={th}>Completion</th>
                   </tr>

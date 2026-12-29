@@ -18,7 +18,7 @@ const JENIS = {
     color: '#1F6FA3', bg: '#E9F5FF', border: '#B9DFF7',
   },
   simulasi_drag_drop: {
-    label: 'Misi Inti Bumi', short: 'Misi Inti', icon: Layers,
+    label: 'Simulasi', short: 'Simulasi', icon: Layers,
     color: '#B5541A', bg: '#FFF1E4', border: '#FFD3AE',
   },
   cbt: {
@@ -59,7 +59,7 @@ function rincianItem(item) {
   }
   if (item.activity_type === 'simulasi_drag_drop') {
     return {
-      utama: 'Misi Inti Bumi',
+      utama: 'Simulasi',
       tambahan: d.benar != null && d.total != null ? `${d.benar} dari ${d.total} soal benar` : 'Simulasi penampang bumi',
       lulus: null,
     }
@@ -133,7 +133,7 @@ export default function RiwayatNilai({ studentId }) {
               Riwayat Nilai
             </h2>
             <p style={{ margin: 0, color: '#7A5A30', lineHeight: 1.8, maxWidth: 640 }}>
-              Semua nilai dari Game Petualangan, Bank Soal, Misi Inti Bumi, dan Ujian CBT tersimpan di sini. Nilai CBT dihitung di server dan status kelulusannya mengikuti KKM guru.
+              Semua nilai dari Game Petualangan, Bank Soal, Simulasi, dan Ujian CBT tersimpan di sini. Nilai CBT dihitung di server dan status kelulusannya mengikuti KKM guru.
             </p>
           </div>
           <button type="button" className="btn-secondary" style={{ padding: '9px 14px', fontSize: 13, minHeight: 42 }} onClick={() => { sound.click(); muatData() }} disabled={loading}>

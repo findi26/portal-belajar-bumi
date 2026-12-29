@@ -21,7 +21,7 @@ const MENU = [
   { id: 'scrapbook', label: 'Scrapbook Digital', icon: BookOpen, desc: 'Mengenal susunan lapisan bumi' },
   { id: 'poster', label: 'Poster Interaktif', icon: Image, desc: 'Ciri tiap lapisan bumi' },
   { id: 'video', label: 'Video Pembelajaran', icon: PlayCircle, desc: 'Pergerakan mantel dan lempeng' },
-  { id: 'simulasi', label: 'Misi Inti Bumi', icon: Layers, desc: 'Turun dari kerak bumi sampai inti bersama Molie' },
+  { id: 'simulasi', label: 'Simulasi', icon: Layers, desc: 'Turun dari kerak bumi sampai inti bersama Molie' },
   { id: 'game', label: 'Game Petualangan', icon: Gamepad2, desc: 'Belajar lewat permainan' },
   { id: 'banksoal', label: 'Bank Soal', icon: FileQuestion, desc: 'Latihan mandiri 4 subtopik dengan pembahasan' },
   { id: 'cbt', label: 'Ujian CBT', icon: ClipboardList, desc: 'Ujian akhir 40 soal dengan timer dan penilaian server' },

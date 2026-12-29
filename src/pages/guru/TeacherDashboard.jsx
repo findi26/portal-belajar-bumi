@@ -1373,7 +1373,7 @@ function RekapNilai({ teacherId }) {
 
   const kelasTerpilih = classes.find((c) => c.id === classId)
 
-  const headerEkspor = ['Nama Siswa', 'Misi Inti Bumi', 'Game Petualangan', 'Bank Soal', 'Ujian CBT']
+  const headerEkspor = ['Nama Siswa', 'Simulasi', 'Game Petualangan', 'Bank Soal', 'Ujian CBT']
   const barisEkspor = () => rows.map((r) => [r.name, r.simulasi, r.game, r.bank, r.cbt])
 
   const exportCsv = () => {
@@ -1398,7 +1398,7 @@ function RekapNilai({ teacherId }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start', marginBottom: 16 }}>
         <div>
           <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Rekap Nilai Murid</h2>
-          <p style={{ margin: 0, color: '#7A5A30' }}>Lihat nilai Misi Inti Bumi, Game Petualangan, Bank Soal, dan nilai terbaik Ujian CBT per kelas.</p>
+          <p style={{ margin: 0, color: '#7A5A30' }}>Lihat nilai Simulasi, Game Petualangan, Bank Soal, dan nilai terbaik Ujian CBT per kelas.</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button className="btn-secondary" onClick={loadScores}><RefreshCw size={16} /> Muat ulang</button>
@@ -1425,7 +1425,7 @@ function RekapNilai({ teacherId }) {
             <thead>
               <tr style={{ textAlign: 'left', borderBottom: '2px solid #F0E2CD' }}>
                 <th style={th}>Nama Siswa</th>
-                <th style={th}>Misi Inti Bumi</th>
+                <th style={th}>Simulasi</th>
                 <th style={th}>Game Petualangan</th>
                 <th style={th}>Bank Soal</th>
                 <th style={th}>Ujian CBT</th>

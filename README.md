@@ -17,7 +17,7 @@ Seluruh fitur dalam aplikasi dirancang selaras dengan matriks **Pemetaan TPACK M
 | **1. Pengertian dan Susunan Lapisan Bumi** *(Kerak, Mantel, Inti Luar, Inti Dalam)* | Fakta | **Scrapbook Digital** *(Teks singkat & ilustrasi penampang bumi)* | Observasi & tanya jawab interaktif |
 | **2. Karakteristik Tiap Lapisan Bumi** *(Ketebalan, suhu, bahan penyusun)* | Konsep | **Poster Gambar Digital Interaktif** & **Game Kuis Interaktif** | Diskusi kelompok & *Game-Based Learning* |
 | **3. Pergerakan Material Mantel dan Lempeng Bumi** | Prinsip | **Video Interaktif Lumi** | Observasi video & diskusi sebab-akibat |
-| **4. Mengidentifikasi dan Mengurutkan Struktur Bumi** | Prosedural | **Misi Inti Bumi (Journey to Core) & Simulasi Drag & Drop** | Eksplorasi terbimbing, praktik simulasi, & presentasi hasil |
+| **4. Mengidentifikasi dan Mengurutkan Struktur Bumi** | Prosedural | **Simulasi (Journey to Core) & Simulasi Drag & Drop** | Eksplorasi terbimbing, praktik simulasi, & presentasi hasil |
 
 Keempat label subtopik di atas juga menjadi acuan Bank Soal, CBT, dan rekap guru. Setiap subtopik memiliki target 10 soal `bank_soal` (latihan mandiri) dan 10 soal `cbt` (ujian akhir dengan total 40 soal).
 
@@ -33,12 +33,12 @@ Keempat label subtopik di atas juga menjadi acuan Bank Soal, CBT, dan rekap guru
 - **Auth Guard Gatekeeper:** Seluruh tombol dan kartu fitur interaktif di Landing Page terkunci untuk pengunjung anonim; setiap klik akan memunculkan modal ramah anak untuk **Login** atau **Daftar Akun** terlebih dahulu.
 
 ### 2. Dashboard Utama Siswa (`/siswa`)
-Menu siswa: Scrapbook Digital, Poster Interaktif, Video Pembelajaran, Misi Inti Bumi, Game Petualangan, Bank Soal, Ujian CBT, Riwayat Nilai, dan Profil. Menu terakhir yang dibuka diingat oleh perangkat.
+Menu siswa: Scrapbook Digital, Poster Interaktif, Video Pembelajaran, Simulasi, Game Petualangan, Bank Soal, Ujian CBT, Riwayat Nilai, dan Profil. Menu terakhir yang dibuka diingat oleh perangkat.
 
 - **Scrapbook Digital & Poster Interaktif:** Eksplorasi susunan 4 lapisan bumi beserta detail suhu, ketebalan, dan komposisi penyusunnya melalui titik *hotspot* interaktif.
 - **Video Pembelajaran Interaktif:** Video interaktif Lumi beserta panduan observasi sebab-akibat pergerakan material mantel dan lempeng bumi, dengan tombol cadangan untuk membuka di tab baru.
-- **Misi Inti Bumi (Journey to Core):** Perjalanan 2D dari kerak bumi hingga inti bumi dan simulasi drag and drop penampang bumi yang dapat dipresentasikan di depan kelas.
-- **Game Petualangan Bumi:** Permainan edukasi interaktif dengan soal kuis dinamis dari database, efek suara, dan musik latar bersama.
+- **Simulasi (Journey to Core):** Perjalanan 2D dari kerak bumi hingga inti bumi dan simulasi drag and drop penampang bumi yang dapat dipresentasikan di depan kelas.
+- **Game Petualangan Bumi:** Permainan edukasi interaktif dengan 5 level (Drag and Drop, Mengurutkan, Mengelompokkan, Mencocokkan, dan Kuis), soal kuis dinamis dari database, efek suara, dan musik latar bersama.
 - **Bank Soal Mandiri:** Empat kartu subtopik kanonik (`Pengertian dan Susunan Lapisan Bumi`, `Karakteristik Tiap Lapisan Bumi`, `Pergerakan Material Mantel dan Lempeng Bumi`, `Mengidentifikasi dan Mengurutkan Struktur Bumi`). Setiap subtopik berisi 10 soal pilihan ganda A sampai D, tanpa timer, dapat diulang, dilengkapi navigasi soal, progres, nilai langsung 0 sampai 100, kunci jawaban, pembahasan, serta riwayat yang tersimpan di `student_scores`.
 - **Ujian CBT:** Ujian akhir 40 soal (10 soal per subtopik) yang hanya muncul jika sudah dipublikasikan guru untuk kelas siswa. Dilengkapi timer, navigasi nomor 1 sampai 40 dengan penanda status, simpan otomatis, lanjut setelah refresh, kumpul otomatis saat waktu habis, konfirmasi pengumpulan, jawaban terkunci setelah dikumpulkan, nilai dan status LULUS atau BELUM LULUS sesuai KKM, serta pembahasan yang hanya tampil bila guru mengizinkannya. Penilaian sepenuhnya dilakukan di server melalui RPC Supabase.
 - **Riwayat Nilai & Profil:** Riwayat seluruh nilai aktivitas (termasuk CBT), ringkasan capaian, data akun, kelas, dan perubahan nama tampilan.
@@ -53,7 +53,7 @@ Menu guru: Kelas, Bank Soal, Manajemen Soal CBT, Manajemen Ujian CBT, Hasil Ujia
 - **Hasil Ujian CBT (Analisis Hasil Ujian):** Statistik peserta (total peserta, lulus, belum lulus, rata-rata, median, simpangan baku/std. deviasi, tertinggi, terendah, persentase ketuntasan), histogram distribusi rentang nilai, donut ketuntasan Tuntas/Belum Tuntas, tabel analisis butir soal (persentase benar dan tingkat kesukaran Mudah/Sedang/Sukar), filter ujian/kelas/status, pencarian nama, pengurutan nilai, riwayat percobaan per siswa, detail jawaban, serta ekspor CSV (Excel) dan Excel.
 - **Pengelolaan Soal Game:** Mengatur butir soal yang muncul di dalam rintangan game *Petualangan Bumi* secara dinamis.
 - **Pengelolaan Kunci Jawaban:** Mengatur jawaban benar (`A/B/C/D`) serta teks penjelasan untuk Bank Soal, Soal CBT, dan Soal Game. Soal CBT yang sudah terpasang pada ujian berstatus Dipublikasikan atau Ditutup terkunci.
-- **Rekap Nilai Murid:** Rekapitulasi nilai siswa per kelas untuk **Misi Inti Bumi**, **Game Petualangan**, **Bank Soal**, dan nilai terbaik **Ujian CBT**, dapat diekspor ke CSV atau Excel.
+- **Rekap Nilai Murid:** Rekapitulasi nilai siswa per kelas untuk **Simulasi**, **Game Petualangan**, **Bank Soal**, dan nilai terbaik **Ujian CBT**, dapat diekspor ke CSV atau Excel.
 - **Learning Analytics:** Ringkasan aktivitas belajar siswa, termasuk modul CBT.
 - **Profil:** Data akun guru, ringkasan kelas dan soal, serta perubahan nama tampilan.
 

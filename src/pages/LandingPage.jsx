@@ -32,7 +32,7 @@ const MEDIA_PREVIEW = [
   },
   {
     key: 'simulasi',
-    title: 'Misi Inti Bumi',
+    title: 'Simulasi',
     desc: 'Turun bersama Molie dari kerak bumi sampai inti, sambil menyimak cerita tiap lapisan.',
     icon: Layers,
     tone: '#FFF6DC',

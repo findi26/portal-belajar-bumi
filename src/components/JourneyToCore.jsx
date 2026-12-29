@@ -719,7 +719,7 @@ export default function JourneyToCore({ studentId }) {
             <Compass size={14} /> Simulasi Digital
           </p>
           <h2 style={{ margin: 0, fontSize: 32, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00', lineHeight: 1.15 }}>
-            Misi Inti Bumi
+            Simulasi
           </h2>
           <p style={{ margin: '6px 0 0 0', color: '#7A5A30', lineHeight: 1.75, maxWidth: 720 }}>
             Turun bersama Molie dari permukaan Bumi sampai inti. Di setiap persinggahan, dengar ceritanya, catat faktanya,
