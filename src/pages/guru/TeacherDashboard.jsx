@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
   Compass, LogOut, Users, BookOpen, Gamepad2, KeyRound, BarChart3, Activity,
   Plus, Pencil, Trash2, Download, RefreshCw, ListChecks, ClipboardList, Trophy, User,
-  UserPlus, Eye, EyeOff,
+  UserPlus, Eye, EyeOff, Upload, FileJson, ClipboardPaste, Search, CheckCircle2, AlertTriangle, Save,
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
 import { unduhCsv, unduhExcel } from '../../lib/cbt'
 import { normalisasiUsername, validasiAkunSiswa } from '../../lib/akunSiswa'
+import { CONTOH_IMPOR_JSON, parseImporSoal } from '../../lib/questionImport'
 import Modal from '../../components/Modal'
 import AnalitikBelajar from './AnalitikBelajar'
 import QuestionManagement from '../../components/guru/QuestionManagement'
@@ -624,6 +625,15 @@ function KelolaSoal({ teacherId, category, title }) {
   const [form, setForm] = useState(emptyForm)
   const [editingId, setEditingId] = useState(null)
 
+  const [importOpen, setImportOpen] = useState(false)
+  const [importText, setImportText] = useState('')
+  const [importFileName, setImportFileName] = useState('')
+  const [importSubtopic, setImportSubtopic] = useState(SUB_TOPIKS[0])
+  const [importError, setImportError] = useState('')
+  const [importErrors, setImportErrors] = useState([])
+  const [importing, setImporting] = useState(false)
+  const fileInputRef = useRef(null)
+
   const load = async () => {
     setLoading(true)
     setError('')
@@ -638,6 +648,95 @@ function KelolaSoal({ teacherId, category, title }) {
   }
 
   useEffect(() => { load() }, [category])
+
+  const bukaImport = () => {
+    sound.click()
+    setImportOpen(true)
+    setImportText('')
+    setImportFileName('')
+    setImportSubtopic(SUB_TOPIKS[0])
+    setImportError('')
+    setImportErrors([])
+    setMsg('')
+  }
+
+  const tutupImport = () => {
+    if (importing) return
+    setImportOpen(false)
+    setImportFileName('')
+    setImportError('')
+    setImportErrors([])
+  }
+
+  const handlePilihFileJson = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const nama = file.name || ''
+    const tipeValid = /\.json$/i.test(nama) || file.type === 'application/json' || file.type === 'text/json'
+    if (!tipeValid) {
+      setImportError('Pilih file berekstensi .json agar dapat dibaca sebagai daftar soal.')
+      setImportErrors([])
+      sound.error()
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setImportError('Ukuran file terlalu besar. Maksimal 2 MB per file JSON.')
+      setImportErrors([])
+      sound.error()
+      return
+    }
+    try {
+      const isi = (await file.text()).replace(/^\uFEFF/, '')
+      setImportText(isi)
+      setImportFileName(nama)
+      setImportError('')
+      setImportErrors([])
+      sound.click()
+    } catch (err) {
+      console.error('Gagal membaca file JSON game:', err)
+      setImportError('File JSON gagal dibaca. Pastikan file tidak rusak lalu coba lagi.')
+      setImportErrors([])
+      sound.error()
+    }
+  }
+
+  const pratinjauImport = useMemo(() => {
+    if (!importOpen || !importText.trim()) return null
+    return parseImporSoal(importText, { defaultSubtopic: importSubtopic, allowFreeSubtopic: true })
+  }, [importOpen, importText, importSubtopic])
+
+  const imporSoalGame = async (e) => {
+    e.preventDefault()
+    setImportError('')
+    setImportErrors([])
+    setMsg('')
+    const { items: parsed, errors } = parseImporSoal(importText, { defaultSubtopic: importSubtopic, allowFreeSubtopic: true })
+    if (errors.length > 0) {
+      setImportErrors(errors)
+      setImportError(`Masih ada ${errors.length} masalah yang perlu diperbaiki sebelum impor:`)
+      sound.error()
+      return
+    }
+    setImporting(true)
+    const payload = parsed.map((q) => ({ ...q, category, created_by: teacherId }))
+    const { error: err } = await supabase.from('questions').insert(payload)
+    setImporting(false)
+    if (err) {
+      console.error('Gagal mengimpor soal game:', err.message)
+      setImportError('Soal game gagal diimpor. Periksa koneksi lalu coba lagi.')
+      sound.error()
+      return
+    }
+    setImportOpen(false)
+    setImportText('')
+    setImportFileName('')
+    setImportErrors([])
+    setMsg(`${parsed.length} soal berhasil diimpor ke Soal Game.`)
+    sound.success()
+    load()
+  }
 
   const startEdit = (q) => {
     setEditingId(q.id)
@@ -697,8 +796,20 @@ function KelolaSoal({ teacherId, category, title }) {
   return (
     <div style={{ display: 'grid', gap: 20 }}>
       <div className="card-surface" style={{ padding: 20 }}>
-        <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>{title}</h2>
-        <p style={{ margin: '0 0 16px 0', color: '#7A5A30' }}>Isi soal, pilihan jawaban, kunci jawaban, dan pembahasan.</p>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 14 }}>
+          <div>
+            <h2 style={{ margin: '0 0 6px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>{title}</h2>
+            <p style={{ margin: 0, color: '#7A5A30' }}>Isi soal manual atau impor langsung dari file JSON untuk kuis di dalam Game Petualangan Bumi.</p>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="btn-secondary" style={{ padding: '10px 14px', fontSize: 14, minHeight: 44 }} onClick={() => { sound.click(); load() }} disabled={loading}>
+              <RefreshCw size={16} className={loading ? 'spin-slow' : undefined} /> Muat Ulang
+            </button>
+            <button type="button" className="btn-secondary" style={{ padding: '10px 14px', fontSize: 14, minHeight: 44 }} onClick={bukaImport} disabled={loading}>
+              <Upload size={16} /> Impor Soal (JSON)
+            </button>
+          </div>
+        </div>
         {error && <p className="notice-error" style={{ marginBottom: 12 }}>{error}</p>}
         {msg && <p className="notice-success" style={{ marginBottom: 12 }}>{msg}</p>}
 
@@ -743,7 +854,7 @@ function KelolaSoal({ teacherId, category, title }) {
       </div>
 
       <div className="card-surface" style={{ padding: 20 }}>
-        <h3 style={{ margin: '0 0 12px 0', fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Daftar Soal</h3>
+        <h3 style={{ margin: '0 0 12px 0', fontSize: 20, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Daftar Soal ({items.length})</h3>
         {loading ? <p style={{ color: '#7A5A30' }}>Memuat soal...</p> : items.length === 0 ? (
           <p style={{ color: '#7A5A30' }}>Belum ada soal.</p>
         ) : (
@@ -766,37 +877,203 @@ function KelolaSoal({ teacherId, category, title }) {
           </div>
         )}
       </div>
+
+      <Modal
+        open={importOpen}
+        onClose={tutupImport}
+        title="Impor Soal Game (JSON)"
+        subtitle="Pengelolaan Soal Game"
+        maxWidth={780}
+      >
+        <form onSubmit={imporSoalGame} style={{ display: 'grid', gap: 12 }}>
+          {(importErrors.length > 0 || pratinjauImport?.errors?.length > 0) && (
+            <div className="notice-error" style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <strong style={{ display: 'block', marginBottom: 4 }}>
+                  {importErrors.length > 0 ? importError : 'Periksa kembali JSON berikut sebelum mengimpor:'}
+                </strong>
+                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 13 }}>
+                  {(importErrors.length > 0 ? importErrors : pratinjauImport.errors).slice(0, 12).map((pesan, i) => (
+                    <li key={i}>{pesan}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+          {importError && importErrors.length === 0 && (
+            <div className="notice-error" style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{importError}</span>
+            </div>
+          )}
+
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
+              <label htmlFor="gameImportJson" style={{ fontWeight: 700, color: '#5B4326', fontSize: 14 }}>
+                Pilih file .json atau tempel array JSON soal di bawah ini
+              </label>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handlePilihFileJson}
+                  style={{ display: 'none' }}
+                  aria-label="Unggah file JSON soal game"
+                />
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
+                  onClick={() => { sound.click(); fileInputRef.current?.click() }}
+                  disabled={importing}
+                >
+                  <FileJson size={14} /> Pilih File JSON
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
+                  onClick={() => { sound.click(); setImportText(CONTOH_IMPOR_JSON); setImportFileName(''); setImportError(''); setImportErrors([]) }}
+                  disabled={importing}
+                >
+                  <ClipboardPaste size={14} /> Gunakan Contoh
+                </button>
+              </div>
+            </div>
+            {importFileName && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, padding: '6px 10px', borderRadius: 10, background: '#FFF3D6', border: '1.5px solid #F3D48E', fontSize: 12.5, color: '#5B4326' }}>
+                <FileJson size={14} style={{ flexShrink: 0, color: '#946200' }} />
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  File dimuat: <strong>{importFileName}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '2px 6px', fontSize: 12, color: '#946200', minHeight: 'auto' }}
+                  onClick={() => { setImportFileName(''); setImportText(''); setImportError(''); setImportErrors([]) }}
+                >
+                  Hapus
+                </button>
+              </div>
+            )}
+            <textarea
+              id="gameImportJson"
+              className="input-field"
+              rows={10}
+              value={importText}
+              onChange={(e) => { setImportText(e.target.value); setImportFileName(''); setImportError(''); setImportErrors([]) }}
+              placeholder={CONTOH_IMPOR_JSON}
+              spellCheck={false}
+              style={{ resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: 13, lineHeight: 1.6 }}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="gameImportSubtopic" style={{ display: 'block', fontWeight: 700, marginBottom: 6, color: '#5B4326', fontSize: 14 }}>
+              Sub-topik default (jika soal di JSON tidak mencantumkan <code>sub_topic</code>)
+            </label>
+            <select
+              id="gameImportSubtopic"
+              className="input-field"
+              value={importSubtopic}
+              onChange={(e) => { setImportSubtopic(e.target.value); setImportError(''); setImportErrors([]) }}
+            >
+              {SUB_TOPIKS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </div>
+
+          {pratinjauImport && pratinjauImport.errors.length === 0 && (
+            <div className="notice-success" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <CheckCircle2 size={17} style={{ flexShrink: 0 }} />
+              Terbaca {pratinjauImport.items.length} soal game yang siap diimpor.
+            </div>
+          )}
+
+          <div className="app-modal-footer" style={{ marginTop: 6 }}>
+            <button type="button" className="btn-secondary" onClick={tutupImport} disabled={importing}>Batal</button>
+            <button type="submit" className="btn-primary" disabled={importing}>
+              {importing ? <RefreshCw size={17} className="spin-slow" /> : <Upload size={17} />}
+              {importing ? 'Mengimpor...' : 'Impor Sekarang'}
+            </button>
+          </div>
+        </form>
+      </Modal>
       <style>{`@media (max-width: 900px){ form > div[style*="grid-template-columns"]{ grid-template-columns: 1fr !important; } }`}</style>
     </div>
   )
 }
 
-function KelolaKunci({ teacherId }) {
+function KelolaKunci() {
   const [items, setItems] = useState([])
+  const [originals, setOriginals] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [msg, setMsg] = useState('')
   const [savingId, setSavingId] = useState(null)
+  const [activeCategory, setActiveCategory] = useState('bank_soal')
+  const [filterSubtopic, setFilterSubtopic] = useState('semua')
+  const [search, setSearch] = useState('')
 
   const load = async () => {
-    setLoading(true); setError('')
+    setLoading(true)
+    setError('')
     const { data, error: err } = await supabase
       .from('questions')
       .select('id, category, sub_topic, question_text, options, correct_answer, explanation')
-      .order('category', { ascending: true })
       .order('created_at', { ascending: false })
-    if (err) setError('Gagal memuat data soal.')
-    else setItems(data || [])
+    if (err) {
+      setError('Gagal memuat data soal.')
+    } else {
+      const daftar = data || []
+      setItems(daftar)
+      const petaAwal = {}
+      for (const q of daftar) {
+        petaAwal[q.id] = { correct_answer: q.correct_answer || 'A', explanation: q.explanation || '' }
+      }
+      setOriginals(petaAwal)
+    }
     setLoading(false)
   }
   useEffect(() => { load() }, [])
 
+  const jumlahPerKategori = useMemo(() => ({
+    bank_soal: items.filter((q) => q.category === 'bank_soal').length,
+    cbt: items.filter((q) => q.category === 'cbt').length,
+    game_kuis: items.filter((q) => q.category === 'game_kuis').length,
+  }), [items])
+
+  const subtopikTersedia = useMemo(() => {
+    const set = new Set(items.filter((q) => q.category === activeCategory).map((q) => q.sub_topic).filter(Boolean))
+    return Array.from(set).sort()
+  }, [items, activeCategory])
+
+  const daftarTampil = useMemo(() => {
+    const kata = search.trim().toLowerCase()
+    return items.filter((q) => {
+      if (q.category !== activeCategory) return false
+      if (filterSubtopic !== 'semua' && q.sub_topic !== filterSubtopic) return false
+      if (!kata) return true
+      const teks = `${q.question_text || ''} ${q.sub_topic || ''} ${q.explanation || ''} ${q.options?.A || ''} ${q.options?.B || ''} ${q.options?.C || ''} ${q.options?.D || ''}`.toLowerCase()
+      return teks.includes(kata)
+    })
+  }, [items, activeCategory, filterSubtopic, search])
+
   const updateItem = (id, patch) => {
-    setItems((prev) => prev.map((q) => q.id === id ? { ...q, ...patch } : q))
+    setItems((prev) => prev.map((q) => (q.id === id ? { ...q, ...patch } : q)))
+  }
+
+  const sudahBerubah = (q) => {
+    const awal = originals[q.id]
+    if (!awal) return false
+    return (q.correct_answer || 'A') !== awal.correct_answer || (q.explanation || '') !== awal.explanation
   }
 
   const save = async (q) => {
-    setSavingId(q.id); setError(''); setMsg('')
+    setSavingId(q.id)
+    setError('')
+    setMsg('')
     const { error: err } = await supabase
       .from('questions')
       .update({ correct_answer: q.correct_answer, explanation: q.explanation })
@@ -809,44 +1086,234 @@ function KelolaKunci({ teacherId }) {
       } else {
         setError('Gagal menyimpan perubahan kunci jawaban.')
       }
+      sound.error()
     } else {
-      setMsg('Kunci jawaban berhasil diperbarui.')
+      setOriginals((prev) => ({
+        ...prev,
+        [q.id]: { correct_answer: q.correct_answer || 'A', explanation: q.explanation || '' },
+      }))
+      setMsg(`Kunci jawaban (${LABEL_KATEGORI[q.category] || q.category}) berhasil diperbarui.`)
       sound.success()
     }
   }
 
+  const tabKategori = [
+    { id: 'bank_soal', label: 'Bank Soal', icon: BookOpen, warna: '#9B5DE5', bayangan: '#7A3FC4', desc: 'Kunci jawaban dan pembahasan untuk latihan mandiri siswa.' },
+    { id: 'cbt', label: 'Soal CBT', icon: ListChecks, warna: '#3C9AD9', bayangan: '#1F6FA3', desc: 'Soal CBT yang sudah terpasang pada ujian Dipublikasikan atau Ditutup terkunci otomatis.' },
+    { id: 'game_kuis', label: 'Soal Game', icon: Gamepad2, warna: '#2BAE8E', bayangan: '#1E826B', desc: 'Kunci jawaban untuk kuis di dalam Game Petualangan Bumi.' },
+  ]
+  const tabAktif = tabKategori.find((t) => t.id === activeCategory) || tabKategori[0]
+
   return (
-    <div className="card-surface" style={{ padding: 20 }}>
-      <h2 style={{ margin: '0 0 8px 0', fontSize: 24, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Pengelolaan Kunci Jawaban</h2>
-      <p style={{ margin: '0 0 16px 0', color: '#7A5A30' }}>Perbarui kunci jawaban dan pembahasan untuk soal Bank Soal, Soal CBT, maupun soal game. Soal CBT yang sudah terpasang pada ujian berstatus Dipublikasikan atau Ditutup terkunci demi keadilan penilaian.</p>
-      {error && <p className="notice-error" style={{ marginBottom: 12 }}>{error}</p>}
-      {msg && <p className="notice-success" style={{ marginBottom: 12 }}>{msg}</p>}
-      {loading ? <p style={{ color: '#7A5A30' }}>Memuat soal...</p> : items.length === 0 ? <p style={{ color: '#7A5A30' }}>Belum ada soal.</p> : (
-        <div style={{ display: 'grid', gap: 12 }}>
-          {items.map((q) => (
-            <div key={q.id} style={{ border: '2px solid #F0E2CD', borderRadius: 14, padding: 14 }}>
-              <p style={{ margin: '0 0 4px 0', fontSize: 12, color: '#8A6A3E', fontWeight: 700 }}>{LABEL_KATEGORI[q.category] || q.category} / {q.sub_topic}</p>
-              <p style={{ margin: '0 0 10px 0', color: '#4A2C00', lineHeight: 1.7 }}>{q.question_text}</p>
-              <div style={{ display: 'grid', gridTemplateColumns: '140px minmax(0,1fr) auto', gap: 10, alignItems: 'end' }}>
-                <div>
-                  <label style={labelStyle}>Kunci</label>
-                  <select className="input-field" value={q.correct_answer} onChange={(e) => updateItem(q.id, { correct_answer: e.target.value })}>
-                    {['A','B','C','D'].map((k) => <option key={k} value={k}>{k}</option>)}
-                  </select>
+    <div style={{ display: 'grid', gap: 18 }}>
+      <section className="card-surface" style={{ padding: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap', marginBottom: 14 }}>
+          <div>
+            <p className="label-pill" style={{ margin: '0 0 8px 0', fontSize: 12 }}>
+              <KeyRound size={14} /> Bank Kunci & Pembahasan
+            </p>
+            <h2 style={{ margin: '0 0 6px 0', fontSize: 25, fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Pengelolaan Kunci Jawaban</h2>
+            <p style={{ margin: 0, color: '#7A5A30', lineHeight: 1.75, maxWidth: 680 }}>
+              Pilih kategori soal terlebih dahulu agar kunci jawaban Bank Soal, Soal CBT, dan Soal Game terpisah rapi dan mudah diperiksa.
+            </p>
+          </div>
+          <button type="button" className="btn-secondary" style={{ padding: '10px 14px', fontSize: 14, minHeight: 44 }} onClick={() => { sound.click(); load() }} disabled={loading}>
+            <RefreshCw size={16} className={loading ? 'spin-slow' : undefined} /> Muat Ulang
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
+          {tabKategori.map((t) => {
+            const Icon = t.icon
+            const aktif = activeCategory === t.id
+            const jumlah = jumlahPerKategori[t.id] || 0
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => { sound.click(); setActiveCategory(t.id); setFilterSubtopic('semua'); setSearch('') }}
+                aria-pressed={aktif}
+                style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10,
+                  padding: '13px 16px', borderRadius: 16, border: aktif ? 'none' : '2px solid #EFE3D2',
+                  background: aktif ? t.warna : '#FFFBF0',
+                  color: aktif ? '#FFFFFF' : '#4A2C00',
+                  cursor: 'pointer', fontFamily: 'Fredoka, sans-serif', fontSize: 15.5, fontWeight: 700,
+                  boxShadow: aktif ? `0 5px 0 ${t.bayangan}` : '0 3px 0 #EFE3D2',
+                  transition: 'transform .12s ease, box-shadow .12s ease',
+                }}
+              >
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                  <Icon size={18} /> {t.label}
+                </span>
+                <span style={{
+                  padding: '2px 9px', borderRadius: 999, fontSize: 12.5, fontWeight: 800,
+                  background: aktif ? 'rgba(255,255,255,0.24)' : '#F0E2CD',
+                  color: aktif ? '#FFFFFF' : '#5B4326',
+                }}>
+                  {jumlah}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+
+        <div style={{ marginTop: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <div style={{ position: 'relative', flex: '1 1 260px', minWidth: 200 }}>
+            <Search size={17} style={{ position: 'absolute', left: 13, top: '50%', transform: 'translateY(-50%)', color: '#A58A68', pointerEvents: 'none' }} />
+            <input
+              className="input-field"
+              style={{ paddingLeft: 40, minHeight: 44, fontSize: 14 }}
+              placeholder={`Cari soal di ${tabAktif.label}...`}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              aria-label="Cari kunci jawaban"
+            />
+          </div>
+          {subtopikTersedia.length > 1 && (
+            <select
+              className="input-field"
+              style={{ flex: '0 1 320px', minHeight: 44, fontSize: 14 }}
+              value={filterSubtopic}
+              onChange={(e) => setFilterSubtopic(e.target.value)}
+              aria-label="Filter subtopik"
+            >
+              <option value="semua">Semua Subtopik ({jumlahPerKategori[activeCategory] || 0})</option>
+              {subtopikTersedia.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          )}
+        </div>
+
+        <p style={{ margin: '10px 0 0 0', fontSize: 13, color: '#7A5A30' }}>
+          {tabAktif.desc} Menampilkan <strong>{daftarTampil.length}</strong> soal.
+        </p>
+
+        {error && <div className="notice-error" style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8 }}><AlertTriangle size={17} /> {error}</div>}
+        {msg && <div className="notice-success" style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8 }}><CheckCircle2 size={17} /> {msg}</div>}
+      </section>
+
+      {loading ? (
+        <div className="card-surface" style={{ padding: 24, color: '#7A5A30', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <RefreshCw size={18} className="spin-slow" /> Memuat kunci jawaban...
+        </div>
+      ) : daftarTampil.length === 0 ? (
+        <div className="card-surface" style={{ padding: 26, textAlign: 'center', color: '#7A5A30' }}>
+          Tidak ada soal di kategori <strong>{tabAktif.label}</strong> yang cocok dengan filter saat ini.
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gap: 14 }}>
+          {daftarTampil.map((q, idx) => {
+            const berubah = sudahBerubah(q)
+            return (
+              <article
+                key={q.id}
+                className="card-surface"
+                style={{
+                  padding: 18,
+                  borderLeft: `6px solid ${tabAktif.warna}`,
+                  boxShadow: berubah ? '0 0 0 2px #F3D48E, 0 8px 18px rgba(74,44,0,.06)' : undefined,
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap', marginBottom: 8 }}>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                    <span style={{
+                      minWidth: 30, height: 30, borderRadius: 10, background: tabAktif.warna, color: '#fff',
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                      fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 14, padding: '0 8px',
+                    }}>
+                      {idx + 1}
+                    </span>
+                    <span style={{ fontSize: 12, fontWeight: 800, padding: '4px 10px', borderRadius: 999, background: '#FFF3D6', color: '#8A5A00', border: '1.5px solid #F3D48E' }}>
+                      {q.sub_topic || 'Umum'}
+                    </span>
+                    {berubah && (
+                      <span style={{ fontSize: 11.5, fontWeight: 800, padding: '3px 9px', borderRadius: 999, background: '#FFEFE0', color: '#A6503C', border: '1.5px solid #F5C3B5' }}>
+                        Belum disimpan
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    style={{ padding: '8px 16px', fontSize: 13.5, minHeight: 40, opacity: savingId === q.id ? 0.7 : 1 }}
+                    onClick={() => save(q)}
+                    disabled={savingId === q.id}
+                  >
+                    {savingId === q.id ? <RefreshCw size={15} className="spin-slow" /> : <Save size={15} />}
+                    {savingId === q.id ? 'Menyimpan...' : 'Simpan'}
+                  </button>
                 </div>
-                <div>
-                  <label style={labelStyle}>Pembahasan</label>
-                  <input className="input-field" value={q.explanation || ''} onChange={(e) => updateItem(q.id, { explanation: e.target.value })} />
+
+                <p style={{ margin: '0 0 12px 0', color: '#4A2C00', lineHeight: 1.75, fontWeight: 600, fontSize: 15.5 }}>
+                  {q.question_text}
+                </p>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, marginBottom: 12 }}>
+                  {['A', 'B', 'C', 'D'].map((k) => {
+                    const terpilih = q.correct_answer === k
+                    const teksOpsi = q.options?.[k]
+                    if (!teksOpsi) return null
+                    return (
+                      <div
+                        key={k}
+                        onClick={() => updateItem(q.id, { correct_answer: k })}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); updateItem(q.id, { correct_answer: k }) } }}
+                        title="Klik untuk jadikan kunci jawaban"
+                        style={{
+                          display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 11px', borderRadius: 12,
+                          cursor: 'pointer',
+                          background: terpilih ? '#E8F8F0' : '#FFFBF0',
+                          border: `2px solid ${terpilih ? '#5AC48A' : '#EFE3D2'}`,
+                          fontSize: 13.5, color: terpilih ? '#1F5E3E' : '#5B4326', lineHeight: 1.55,
+                          transition: 'background .15s ease, border-color .15s ease',
+                        }}
+                      >
+                        <strong style={{ flexShrink: 0 }}>{k}.</strong>
+                        <span style={{ flex: 1 }}>{teksOpsi}</span>
+                        {terpilih && <span style={{ fontSize: 11, fontWeight: 800, color: '#257A52', whiteSpace: 'nowrap' }}>Kunci</span>}
+                      </div>
+                    )
+                  })}
                 </div>
-                <button className="btn-primary" style={{ padding: '12px 16px' }} onClick={() => save(q)} disabled={savingId === q.id}>
-                  {savingId === q.id ? 'Menyimpan...' : 'Simpan'}
-                </button>
-              </div>
-            </div>
-          ))}
+
+                <div className="kunci-edit-grid">
+                  <div>
+                    <label style={labelStyle}>Kunci jawaban</label>
+                    <select
+                      className="input-field"
+                      value={q.correct_answer}
+                      onChange={(e) => updateItem(q.id, { correct_answer: e.target.value })}
+                    >
+                      {['A', 'B', 'C', 'D'].map((k) => <option key={k} value={k}>Pilihan {k}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label style={labelStyle}>Pembahasan</label>
+                    <textarea
+                      className="input-field"
+                      rows={2}
+                      value={q.explanation || ''}
+                      onChange={(e) => updateItem(q.id, { explanation: e.target.value })}
+                      placeholder="Tulis penjelasan singkat mengapa jawaban ini benar..."
+                      style={{ resize: 'vertical', lineHeight: 1.6 }}
+                    />
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
-      <style>{`@media (max-width: 900px){ .card-surface div[style*="grid-template-columns: 140px"]{ grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`
+        .kunci-edit-grid { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: start; }
+        @media (max-width: 720px) {
+          .kunci-edit-grid { grid-template-columns: 1fr; }
+        }
+      `}</style>
     </div>
   )
 }

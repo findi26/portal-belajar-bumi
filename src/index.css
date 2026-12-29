@@ -243,7 +243,7 @@ textarea.input-field {
   from { opacity: 0; transform: translateY(18px) scale(.98); }
   to { opacity: 1; transform: none; }
 }
-.animate-in { animation: screenIn .4s cubic-bezier(.2,1.2,.4,1) both; }
+.animate-in { animation: screenIn .4s cubic-bezier(.2,1.2,.4,1); }
 
 @keyframes bob {
   0%, 100% { transform: translateY(0) rotate(-1deg); }

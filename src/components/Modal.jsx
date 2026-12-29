@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 
 /**
@@ -30,7 +31,7 @@ export default function Modal({
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <div className="app-modal-overlay" onClick={onClose} role="presentation">
       <div
         className="app-modal-card card-surface"
@@ -60,6 +61,7 @@ export default function Modal({
         <div style={{ marginTop: title || subtitle ? 14 : 0 }}>{children}</div>
         {footer && <div className="app-modal-footer">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

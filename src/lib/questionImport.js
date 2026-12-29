@@ -87,8 +87,10 @@ const TIPE_DIDUKUNG = new Set(['', 'multiple_choice', 'multiplechoice', 'pilihan
  * @param {{ defaultSubtopic?: string }} opsi sub_topik untuk soal yang tidak mencantumkan subtopik
  * @returns {{ items: Array<object>, errors: string[] }}
  */
-export function parseImporSoal(teks, { defaultSubtopic } = {}) {
-  const subtopikDefault = SUBTOPIC_LABELS.includes(defaultSubtopic) ? defaultSubtopic : SUBTOPIC_LABELS[0]
+export function parseImporSoal(teks, { defaultSubtopic, allowFreeSubtopic = false } = {}) {
+  const subtopikDefault = allowFreeSubtopic
+    ? (teksAman(defaultSubtopic) || SUBTOPIC_LABELS[0])
+    : (SUBTOPIC_LABELS.includes(defaultSubtopic) ? defaultSubtopic : SUBTOPIC_LABELS[0])
   const masukan = typeof teks === 'string' ? teks.replace(/^\uFEFF/, '').trim() : ''
   if (!masukan) return { items: [], errors: ['Pilih file .json atau tempel terlebih dahulu array JSON soal yang akan diimpor.'] }
 
@@ -166,11 +168,14 @@ export function parseImporSoal(teks, { defaultSubtopic } = {}) {
     const subtopikMentah = teksAman(mentah.sub_topic ?? mentah.subtopic ?? mentah.subTopic ?? mentah.subtopik)
     if (subtopikMentah) {
       const cocok = cariSubtopic(subtopikMentah)
-      if (!cocok) {
+      if (cocok) {
+        subTopic = cocok
+      } else if (allowFreeSubtopic) {
+        subTopic = subtopikMentah
+      } else {
         catat(`subtopik "${subtopikMentah}" tidak dikenali. Gunakan salah satu dari empat subtopik kurikulum atau kosongkan agar memakai subtopik default.`)
         return
       }
-      subTopic = cocok
     }
 
     const explanation = teksAman(mentah.explanation ?? mentah.pembahasan)

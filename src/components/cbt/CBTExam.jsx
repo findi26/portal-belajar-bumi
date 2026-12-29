@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Flag, ChevronLeft, ChevronRight, Send, Clock, Save, RefreshCw, AlertTriangle, CheckCircle2, Timer, ShieldCheck } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
@@ -165,17 +166,18 @@ export default function CBTExam({ payload, onSubmitted }) {
   }
 
   if (!soal) {
-    return (
+    return createPortal(
       <div className="cbt-exam-overlay" role="dialog" aria-modal="true" aria-label="Lembar ujian CBT">
         <div className="card-surface" style={{ maxWidth: 480, margin: '18vh auto 0', padding: 24, textAlign: 'center' }}>
           <h2 style={{ margin: '0 0 8px 0', fontFamily: 'Fredoka, sans-serif', color: '#4A2C00' }}>Soal ujian tidak dapat dimuat</h2>
           <p style={{ margin: 0, color: '#7A5A30' }}>Silakan muat ulang halaman untuk melanjutkan ujian.</p>
         </div>
-      </div>
+      </div>,
+      document.body
     )
   }
 
-  return (
+  return createPortal(
     <div className="cbt-exam-overlay" role="dialog" aria-modal="true" aria-label={`Lembar ujian CBT ${assessment.title}`}>
       <header className="cbt-exam-header">
         <div className="cbt-exam-header-inner">
@@ -402,6 +404,7 @@ export default function CBTExam({ payload, onSubmitted }) {
           Setelah dikumpulkan, jawabanmu dikunci dan dinilai di server. Nilai serta status LULUS atau BELUM LULUS akan langsung ditampilkan.
         </p>
       </Modal>
-    </div>
+    </div>,
+    document.body
   )
 }
