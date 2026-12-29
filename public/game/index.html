@@ -368,8 +368,8 @@
   .ch-desc{font-size:.9rem;opacity:.8;margin:4px 0 0;line-height:1.4;}
   .ch-board-desc{font-size:.88rem;opacity:.8;margin:0 0 12px;}
   .ch-result{display:flex;align-items:center;justify-content:center;gap:10px;}
-  .ch-result .fb-ico{flex:0 0 auto;width:30px;height:30px;}
-  .ch-result .fb-ico svg{width:100%;height:100%;display:block;}
+  .ch-result .fb-ico{display:inline-flex;align-items:center;justify-content:center;flex:0 0 28px;width:28px;height:28px;}
+  .ch-result .fb-ico svg{width:28px;height:28px;max-width:28px;max-height:28px;display:block;}
   .level-card .emoji-badge svg{width:44px;height:44px;display:block;}
   .pi-emoji svg{width:42px;height:42px;border-radius:10px;display:block;box-shadow:0 3px 8px rgba(0,0,0,.15);}
   .guide-art{display:flex;justify-content:center;gap:8px;margin:0 0 14px;}
@@ -2291,7 +2291,7 @@ function buildCocokChallenge(container){
 function showResult(container, ok, msg){
   const r = container.querySelector('#chResult');
   if(!r) return;
-  r.style.display = 'block';
+  r.style.display = 'flex';
   r.className = 'ch-result ' + (ok ? 'ok' : 'fail');
   r.innerHTML = `${feedbackIcon(ok)} <span>${msg}</span>`;
   if(ok) sfx.ding(); else sfx.boing();
