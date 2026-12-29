@@ -89,8 +89,8 @@ const TIPE_DIDUKUNG = new Set(['', 'multiple_choice', 'multiplechoice', 'pilihan
  */
 export function parseImporSoal(teks, { defaultSubtopic } = {}) {
   const subtopikDefault = SUBTOPIC_LABELS.includes(defaultSubtopic) ? defaultSubtopic : SUBTOPIC_LABELS[0]
-  const masukan = typeof teks === 'string' ? teks.trim() : ''
-  if (!masukan) return { items: [], errors: ['Tempel terlebih dahulu array JSON soal yang akan diimpor.'] }
+  const masukan = typeof teks === 'string' ? teks.replace(/^\uFEFF/, '').trim() : ''
+  if (!masukan) return { items: [], errors: ['Pilih file .json atau tempel terlebih dahulu array JSON soal yang akan diimpor.'] }
 
   let data
   try {
@@ -103,6 +103,8 @@ export function parseImporSoal(teks, { defaultSubtopic } = {}) {
   if (data && !Array.isArray(data) && typeof data === 'object') {
     if (Array.isArray(data.questions)) daftar = data.questions
     else if (Array.isArray(data.soal)) daftar = data.soal
+    else if (Array.isArray(data.items)) daftar = data.items
+    else if (Array.isArray(data.data)) daftar = data.data
   }
   if (!Array.isArray(daftar)) {
     return { items: [], errors: ['JSON harus berupa array soal, contoh: [{ "text": "...", "options": { ... }, "correctAnswer": "A" }].'] }

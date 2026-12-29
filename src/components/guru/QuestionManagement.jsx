@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Plus, Pencil, Trash2, RefreshCw, Search, CheckCircle2, AlertTriangle,
-  Save, Info, ListChecks, MessageSquareText, Upload, ClipboardPaste,
+  Save, Info, ListChecks, MessageSquareText, Upload, ClipboardPaste, FileJson,
 } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { sound } from '../../lib/sound'
@@ -70,10 +70,12 @@ export default function QuestionManagement({ teacherId, category, title, descrip
 
   const [importOpen, setImportOpen] = useState(false)
   const [importText, setImportText] = useState('')
+  const [importFileName, setImportFileName] = useState('')
   const [importSubtopic, setImportSubtopic] = useState(SUBTOPIC_LABELS[0])
   const [importError, setImportError] = useState('')
   const [importErrors, setImportErrors] = useState([])
   const [importing, setImporting] = useState(false)
+  const fileInputRef = useRef(null)
 
   const muatData = useCallback(async () => {
     setLoading(true)
@@ -251,6 +253,7 @@ export default function QuestionManagement({ teacherId, category, title, descrip
     sound.click()
     setImportOpen(true)
     setImportText('')
+    setImportFileName('')
     setImportSubtopic(filterSubtopic !== 'semua' ? filterSubtopic : SUBTOPIC_LABELS[0])
     setImportError('')
     setImportErrors([])
@@ -260,8 +263,44 @@ export default function QuestionManagement({ teacherId, category, title, descrip
   const tutupImport = () => {
     if (importing) return
     setImportOpen(false)
+    setImportFileName('')
     setImportError('')
     setImportErrors([])
+  }
+
+  const handlePilihFileJson = async (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    const nama = file.name || ''
+    const tipeValid = /\.json$/i.test(nama) || file.type === 'application/json' || file.type === 'text/json'
+    if (!tipeValid) {
+      setImportError('Pilih file berekstensi .json agar dapat dibaca sebagai daftar soal.')
+      setImportErrors([])
+      sound.error()
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setImportError('Ukuran file terlalu besar. Maksimal 2 MB per file JSON.')
+      setImportErrors([])
+      sound.error()
+      return
+    }
+
+    try {
+      const isi = (await file.text()).replace(/^\uFEFF/, '')
+      setImportText(isi)
+      setImportFileName(nama)
+      setImportError('')
+      setImportErrors([])
+      sound.click()
+    } catch (err) {
+      console.error('Gagal membaca file JSON:', err)
+      setImportError('File JSON gagal dibaca. Pastikan file tidak rusak lalu coba lagi.')
+      setImportErrors([])
+      sound.error()
+    }
   }
 
   const pratinjauImport = useMemo(() => {
@@ -293,6 +332,7 @@ export default function QuestionManagement({ teacherId, category, title, descrip
     }
     setImportOpen(false)
     setImportText('')
+    setImportFileName('')
     setImportErrors([])
     setMsg(`${items.length} soal berhasil diimpor ke ${isCbt ? 'bank soal CBT' : 'Bank Soal'}.`)
     sound.success()
@@ -671,23 +711,59 @@ export default function QuestionManagement({ teacherId, category, title, descrip
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
               <label htmlFor="mgmtImportJson" style={{ fontWeight: 700, color: '#5B4326', fontSize: 14 }}>
-                Tempel array JSON soal di bawah ini
+                Pilih file .json atau tempel array JSON soal di bawah ini
               </label>
-              <button
-                type="button"
-                className="btn-secondary"
-                style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
-                onClick={() => { sound.click(); setImportText(CONTOH_IMPOR_JSON); setImportError(''); setImportErrors([]) }}
-              >
-                <ClipboardPaste size={14} /> Gunakan Contoh
-              </button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  onChange={handlePilihFileJson}
+                  style={{ display: 'none' }}
+                  aria-label="Unggah file JSON soal"
+                />
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
+                  onClick={() => { sound.click(); fileInputRef.current?.click() }}
+                  disabled={importing}
+                >
+                  <FileJson size={14} /> Pilih File JSON
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ padding: '6px 11px', fontSize: 12.5, minHeight: 36 }}
+                  onClick={() => { sound.click(); setImportText(CONTOH_IMPOR_JSON); setImportFileName(''); setImportError(''); setImportErrors([]) }}
+                  disabled={importing}
+                >
+                  <ClipboardPaste size={14} /> Gunakan Contoh
+                </button>
+              </div>
             </div>
+            {importFileName && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, padding: '6px 10px', borderRadius: 10, background: '#FFF3D6', border: '1.5px solid #F3D48E', fontSize: 12.5, color: '#5B4326' }}>
+                <FileJson size={14} style={{ flexShrink: 0, color: '#946200' }} />
+                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  File dimuat: <strong>{importFileName}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  style={{ padding: '2px 6px', fontSize: 12, color: '#946200', minHeight: 'auto' }}
+                  onClick={() => { setImportFileName(''); setImportText(''); setImportError(''); setImportErrors([]) }}
+                >
+                  Hapus
+                </button>
+              </div>
+            )}
             <textarea
               id="mgmtImportJson"
               className="input-field"
               rows={11}
               value={importText}
-              onChange={(e) => { setImportText(e.target.value); setImportError(''); setImportErrors([]) }}
+              onChange={(e) => { setImportText(e.target.value); setImportFileName(''); setImportError(''); setImportErrors([]) }}
               placeholder={CONTOH_IMPOR_JSON}
               spellCheck={false}
               style={{ resize: 'vertical', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', fontSize: 13, lineHeight: 1.6 }}

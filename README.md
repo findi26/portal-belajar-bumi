@@ -90,7 +90,7 @@ Lima berkas migrasi tersedia di `supabase/migrations/` dan harus dijalankan beru
 
 Rincian kontrak RPC, kebijakan RLS, dan langkah verifikasi tersedia di [`supabase/README.md`](supabase/README.md). Tanpa menjalankan kelima migrasi tersebut, menu Bank Soal akan kosong, menu Ujian CBT akan menampilkan pesan bahwa fitur belum aktif di database, dan tombol Tambah Akun Siswa Baru akan meminta migrasi 004 dijalankan. Database produksi sudah menjalankan migrasi 001 sampai 005.
 
-Halaman `/login` menampilkan panel **Akun demo siap pakai** berisi satu akun guru (`dosen@portalbelajarbumi.id`) dan satu akun murid (`muriddosen@portalbelajarbumi.id`) dengan tombol masuk sekali klik, khusus untuk dosen atau penguji yang ingin mencoba kedua peran tanpa mengetik ulang. Form login manual tetap tersedia.
+Halaman `/login` menampilkan panel **Akun demo siap pakai** berisi satu akun guru (`dairyfindi@gmail.com`) dan satu akun murid (`findiani2606@gmail.com`) dengan tombol masuk sekali klik, khusus untuk presentasi atau dosen/penguji yang ingin mencoba kedua peran tanpa mengetik ulang. Form login manual tetap tersedia.
 
 ---
 
